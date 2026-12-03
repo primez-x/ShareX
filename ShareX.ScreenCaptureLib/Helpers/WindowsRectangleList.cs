@@ -34,7 +34,11 @@ namespace ShareX.ScreenCaptureLib
 {
     public class WindowsRectangleList
     {
-        public List<IntPtr> IgnoreHandleList { get; set; } = new List<IntPtr>();
+        /// <summary>
+        /// Returns true for a window that detection skips. Detection calls this check on the enumeration thread. A
+        /// skipped window does not hide the controls of the windows below.
+        /// </summary>
+        public Func<IntPtr, bool> IgnoreWindow { get; set; }
         public List<string> IgnoreClassNameList { get; set; } = new List<string>()
         {
             "CEF-OSC-WIDGET" // NVIDIA GeForce Overlay DT
@@ -108,7 +112,7 @@ namespace ShareX.ScreenCaptureLib
                 return false;
             }
 
-            if (IgnoreHandleList.Contains(handle))
+            if (IgnoreWindow?.Invoke(handle) == true)
             {
                 return true;
             }

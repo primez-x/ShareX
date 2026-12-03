@@ -114,7 +114,18 @@ public static class RegionCaptureIntegration
         List<Task<AvaloniaRegionCaptureResult?>> captures = [];
         IReadOnlyList<SimpleWindowInfo>? windowRegions = null;
 
-        // Window detection skips every selection window, including the windows that open after the detection starts.
+        // Window detection skips every selection window, including the windows that open while detection runs. A
+        // selection window covers a whole monitor, so detection must skip the window during the enumeration: a detected
+        // selection window hides every control on the monitor, for example the page area of a browser.
+        HashSet<IntPtr> overlayHandles = [];
+        bool IsOverlay(IntPtr handle)
+        {
+            lock (overlayHandles)
+            {
+                return overlayHandles.Contains(handle);
+            }
+        }
+
         void ApplyWindowRegions()
         {
             if (windowRegions == null)
@@ -122,13 +133,10 @@ public static class RegionCaptureIntegration
                 return;
             }
 
-            HashSet<IntPtr> overlays = windows.Select(window => window.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero).ToHashSet();
-            List<SimpleWindowInfo> regions = windowRegions.Where(region => !overlays.Contains(region.Handle)).ToList();
             foreach (RegionCaptureWindow window in windows)
             {
-                window.SetWindowRegions(regions);
-            }
-        }
+                window.SetWindowRegions(windowRegions);
+            }        }
 
         void Show(AvaloniaRegionCaptureRequest monitorRequest)
         {
@@ -138,6 +146,11 @@ public static class RegionCaptureIntegration
             try
             {
                 window ??= new RegionCaptureWindow();
+                lock (overlayHandles)
+                {
+                    overlayHandles.Add(window.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero);
+                }
+
                 captures.Add(window.CaptureAsync(monitorRequest));
             }
             catch
@@ -196,7 +209,7 @@ public static class RegionCaptureIntegration
 
             if (request.RegionCaptureOptions.DetectWindows)
             {
-                _ = LoadWindowRegionsAsync(request.RegionCaptureOptions, regions =>
+                _ = LoadWindowRegionsAsync(request.RegionCaptureOptions, IsOverlay, regions =>
                 {
                     windowRegions = regions;
                     ApplyWindowRegions();
@@ -311,12 +324,14 @@ public static class RegionCaptureIntegration
             .ToArray();
     }
 
-    private static async Task LoadWindowRegionsAsync(RegionCaptureOptions options, Action<IReadOnlyList<SimpleWindowInfo>> loaded)
+    private static async Task LoadWindowRegionsAsync(RegionCaptureOptions options, Func<IntPtr, bool> ignoreWindow,
+        Action<IReadOnlyList<SimpleWindowInfo>> loaded)
     {
         try
         {
             WindowsRectangleList list = new WindowsRectangleList
             {
+                IgnoreWindow = ignoreWindow,
                 IncludeChildWindows = options.DetectControls,
                 Timeout = 5000
             };
