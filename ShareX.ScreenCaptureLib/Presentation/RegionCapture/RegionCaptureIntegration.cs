@@ -360,7 +360,7 @@ public static class RegionCaptureIntegration
     /// Lets the user draw a rectangle over the live desktop and returns it in screen pixels, or null when cancelled.
     /// The selection window is closed when the task completes, so the caller can capture the screen right after.
     /// </summary>
-    public static Task<Rectangle?> SelectTransparentRegionAsync(Rectangle screenBounds, bool lockCursorToWindow)
+    public static Task<Rectangle?> SelectTransparentRegionAsync(Rectangle screenBounds)
     {
         AvaloniaBootstrapper.EnsureInitialized();
 
@@ -370,7 +370,7 @@ public static class RegionCaptureIntegration
         {
             try
             {
-                RegionCaptureTransparentWindow window = new(screenBounds, lockCursorToWindow);
+                RegionCaptureTransparentWindow window = new(screenBounds);
                 Rectangle? selection = await window.SelectAsync();
 
                 if (selection is Rectangle rectangle)

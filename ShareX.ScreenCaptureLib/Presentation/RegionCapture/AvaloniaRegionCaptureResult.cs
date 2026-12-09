@@ -37,5 +37,4 @@ public sealed record AvaloniaRegionCaptureResult(
     SKBitmap Image,
     Rectangle ScreenRectangle,
     WindowInfo? WindowInfo,
-    bool ImageModified,
     IntPtr WindowHandle = default);

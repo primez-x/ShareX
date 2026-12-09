@@ -769,7 +769,7 @@ internal static class DisplayDiagnosticsCollector
         Line(report, "Show cursor", YesNo(capture.ShowCursor));
         Line(report, "Capture transparent", YesNo(capture.CaptureTransparent));
         Line(report, "HDR colour correction", YesNo(capture.HDRScreenshotColorCorrection));
-        Line(report, "Restrict to active monitor", YesNo(capture.RegionCaptureOptions.ActiveMonitorMode));
+        Line(report, "One selection window per monitor", YesNo(capture.RegionCaptureOptions.ActiveMonitorOnly));
         Line(report, "Detect windows", YesNo(capture.RegionCaptureOptions.DetectWindows));
         Line(report, "Detect controls", YesNo(capture.RegionCaptureOptions.DetectControls));
         Line(report, "Show magnifier", YesNo(capture.RegionCaptureOptions.ShowMagnifier));

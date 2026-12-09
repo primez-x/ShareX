@@ -58,13 +58,13 @@ namespace ShareX
             Screenshot screenshot = TaskHelpers.GetScreenshot(taskSettings);
             screenshot.CaptureCursor = false;
 
-            bool activeMonitorMode = taskSettings.CaptureSettings.RegionCaptureOptions.ActiveMonitorMode;
-            Rectangle screenBounds = activeMonitorMode
+            bool activeMonitorOnly = taskSettings.CaptureSettings.RegionCaptureOptions.ActiveMonitorOnly;
+            Rectangle screenBounds = activeMonitorOnly
                 ? CaptureHelpers.GetActiveScreenBounds()
                 : CaptureHelpers.GetScreenBounds();
 
             // The capture is already a new bitmap owned by this request, so it is handed over without a copy.
-            SKBitmap frozenScreenshot = activeMonitorMode
+            SKBitmap frozenScreenshot = activeMonitorOnly
                 ? screenshot.CaptureMonitor(screenBounds)
                 : screenshot.CaptureRectangle(screenBounds);
 
@@ -91,11 +91,12 @@ namespace ShareX
                 ScreenBounds = screenBounds,
                 RegionCaptureOptions = taskSettings.CaptureSettingsReference.RegionCaptureOptions,
                 ImageEditorOptions = taskSettings.ToolsSettingsReference.ImageEditorOptions,
-                EnableAnnotations = !taskSettings.AdvancedSettings.RegionCaptureDisableAnnotation,
+                // The editor is the single annotation surface. The user opens the editor from the capture preview.
+                EnableAnnotations = false,
                 AllowMultipleRegions = true,
                 CursorBitmap = cursorBitmap,
                 CursorPosition = cursorPosition,
-                CaptureMonitor = activeMonitorMode ? screenshot.CaptureMonitor : null,
+                CaptureMonitor = activeMonitorOnly ? screenshot.CaptureMonitor : null,
                 StartTimestamp = startTimestamp
             };
 
@@ -116,11 +117,6 @@ namespace ShareX
 
                 output ??= result.Image.Copy();
                 TaskMetadata metadata = new TaskMetadata(output);
-
-                if (result.ImageModified)
-                {
-                    AllowAnnotation = false;
-                }
 
                 if (result.WindowInfo != null)
                 {

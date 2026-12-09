@@ -137,12 +137,12 @@ public static class RegionCaptureTasks
             CaptureCursor = false
         };
 
-        Rectangle screenBounds = options.ActiveMonitorMode
+        Rectangle screenBounds = options.ActiveMonitorOnly
             ? CaptureHelpers.GetActiveScreenBounds()
             : CaptureHelpers.GetScreenBounds();
 
         // The capture is already a new bitmap owned by this request, so it is handed over without a copy.
-        SKBitmap frozenScreenshot = options.ActiveMonitorMode
+        SKBitmap frozenScreenshot = options.ActiveMonitorOnly
             ? screenshot.CaptureMonitor(screenBounds)
             : screenshot.CaptureRectangle(screenBounds);
 
@@ -155,7 +155,7 @@ public static class RegionCaptureTasks
             RegionCaptureOptions = options,
             ImageEditorOptions = new ImageEditorOptions(),
             EnableAnnotations = false,
-            CaptureMonitor = options.ActiveMonitorMode ? screenshot.CaptureMonitor : null,
+            CaptureMonitor = options.ActiveMonitorOnly ? screenshot.CaptureMonitor : null,
             StartTimestamp = startTimestamp
         };
 

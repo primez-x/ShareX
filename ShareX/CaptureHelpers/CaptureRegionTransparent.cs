@@ -46,12 +46,8 @@ namespace ShareX
 
         protected override async Task<TaskMetadata> ExecuteAsync(TaskSettings taskSettings)
         {
-            bool activeMonitorMode = taskSettings.CaptureSettings.RegionCaptureOptions.ActiveMonitorMode;
-            Rectangle screenBounds = activeMonitorMode
-                ? CaptureHelpers.GetActiveScreenBounds()
-                : CaptureHelpers.GetScreenBounds();
-
-            Rectangle? selection = await RegionCaptureIntegration.SelectTransparentRegionAsync(screenBounds, activeMonitorMode);
+            // The selection covers every monitor, so the cursor moves freely and a region can span monitors.
+            Rectangle? selection = await RegionCaptureIntegration.SelectTransparentRegionAsync(CaptureHelpers.GetScreenBounds());
 
             if (selection is not Rectangle rect)
             {
