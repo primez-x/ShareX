@@ -272,6 +272,12 @@ public partial class RegionCaptureWindow : Window
             return;
         }
 
+        // Ctrl switches the highlight between the control and the whole window.
+        if (e.Key is Key.LeftCtrl or Key.RightCtrl)
+        {
+            UpdateHover(_lastPointerPoint);
+        }
+
         if (_regionToolActive && _interaction == RegionInteraction.Creating &&
             (e.Key is Key.LeftShift or Key.RightShift))
         {
@@ -341,6 +347,11 @@ public partial class RegionCaptureWindow : Window
         {
             _isMovingSelectionDuringCreation = false;
             _wasControlHeldDuringCreation = false;
+        }
+
+        if (!_closing && (e.Key is Key.LeftCtrl or Key.RightCtrl))
+        {
+            UpdateHover(_lastPointerPoint);
         }
 
         if (_keyboardInputEnabled && !_closing && _request != null && _regionToolActive &&
@@ -1702,8 +1713,7 @@ public partial class RegionCaptureWindow : Window
 
         double screenX = _request.ScreenBounds.X + Math.Round(imagePoint.X);
         double screenY = _request.ScreenBounds.Y + Math.Round(imagePoint.Y);
-        SimpleWindowInfo? candidate = _windows.FirstOrDefault(window =>
-            ContainsPoint(window.Rectangle, screenX, screenY));
+        SimpleWindowInfo? candidate = FindHoverCandidate(screenX, screenY);
 
         if (candidate == null)
         {
@@ -1726,6 +1736,50 @@ public partial class RegionCaptureWindow : Window
         _hoverCandidate = RegionSelectionOverlay.IsValid(hover) ? candidate : null;
         _regionOverlay.HoverRectangle = hover;
     }
+
+    /// <summary>
+    /// Returns the window or control to highlight at a screen point. Detection lists the controls and the client area of
+    /// each window before the window itself, so the topmost window under the point owns the entries from the first match
+    /// up to the window entry. The smallest of those entries under the point wins, because sibling surfaces can cover the
+    /// content: the Chromium D3D surface covers the tabs and the page area. Ctrl selects the whole window.
+    /// </summary>
+    private SimpleWindowInfo? FindHoverCandidate(double screenX, double screenY)
+    {
+        int first = -1;
+        for (int i = 0; i < _windows.Count && first < 0; i++)
+        {
+            if (ContainsPoint(_windows[i].Rectangle, screenX, screenY))
+            {
+                first = i;
+            }
+        }
+
+        if (first < 0)
+        {
+            return null;
+        }
+
+        bool wholeWindow = OperatingSystem.IsWindows() &&
+            (NativeMethods.GetKeyState((int)VirtualKeyCode.CONTROL) & 0x8000) != 0;
+        SimpleWindowInfo candidate = _windows[first];
+        for (int i = first; i < _windows.Count; i++)
+        {
+            SimpleWindowInfo window = _windows[i];
+            if (window.IsWindow)
+            {
+                return wholeWindow ? window : candidate;
+            }
+
+            if (!wholeWindow && ContainsPoint(window.Rectangle, screenX, screenY) && GetArea(window.Rectangle) < GetArea(candidate.Rectangle))
+            {
+                candidate = window;
+            }
+        }
+
+        return candidate;
+    }
+
+    private static long GetArea(DrawingRectangle rectangle) => (long)rectangle.Width * rectangle.Height;
 
     private static bool ContainsPoint(DrawingRectangle rectangle, double x, double y)
     {

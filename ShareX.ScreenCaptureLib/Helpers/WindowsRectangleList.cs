@@ -86,9 +86,11 @@ namespace ShareX.ScreenCaptureLib
 
                 if (!window.IsWindow)
                 {
+                    // Only a window above hides a control. A sibling control or the client area of the same window does
+                    // not: the Chromium D3D surface contains the page area of the browser.
                     foreach (SimpleWindowInfo window2 in result)
                     {
-                        if (window2.Rectangle.Contains(window.Rectangle))
+                        if (window2.IsWindow && window2.Rectangle.Contains(window.Rectangle))
                         {
                             rectVisible = false;
                             break;
