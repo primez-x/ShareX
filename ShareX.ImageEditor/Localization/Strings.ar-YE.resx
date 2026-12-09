@@ -417,9 +417,6 @@
   <data name="EditorView_Undo" xml:space="preserve">
     <value>تراجع</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>رفع الصورة (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>لا يشير عنوان URL إلى صورة صالحة.</value>
   </data>
@@ -1226,9 +1223,6 @@
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>تم تغيير حجم اللوحة.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>متابعة (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>مسار الملف: {0}</value>

@@ -5145,5 +5145,7 @@ namespace ShareX.Localization {
         public static string TaskSettingsWindow_CompactImageEditorToolbar => ResourceManager.GetString("TaskSettingsWindow_CompactImageEditorToolbar", resourceCulture);
         public static string TaskSettingsWindow_FFmpegRecorderOnly => ResourceManager.GetString("TaskSettingsWindow_FFmpegRecorderOnly", resourceCulture);
         public static string WorkerTask_DestinationBlockedByUploadPolicy => ResourceManager.GetString("WorkerTask_DestinationBlockedByUploadPolicy", resourceCulture);
+        public static string TaskSettingsWindow_CopyImageBeforeEditor => ResourceManager.GetString("TaskSettingsWindow_CopyImageBeforeEditor", resourceCulture);
+        public static string TaskSettingsWindow_OpenEditorAfterCapture => ResourceManager.GetString("TaskSettingsWindow_OpenEditorAfterCapture", resourceCulture);
     }
 }

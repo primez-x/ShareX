@@ -417,9 +417,6 @@
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Отменить</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Загрузить изображение (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>URL-адрес не указывает на допустимое изображение.</value>
   </data>
@@ -1226,9 +1223,6 @@
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Размер холста изменён.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Продолжить (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Путь к файлу: {0}</value>

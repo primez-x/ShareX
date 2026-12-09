@@ -417,9 +417,6 @@
   <data name="EditorView_Undo" xml:space="preserve">
     <value>برگرداندن</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>بارگذاری تصویر (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>نشانی URL به تصویر معتبری اشاره نمی‌کند.</value>
   </data>
@@ -1226,9 +1223,6 @@
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>اندازه بوم تغییر کرد.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>ادامه (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>مسیر فایل: {0}</value>

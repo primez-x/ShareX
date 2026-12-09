@@ -39,10 +39,23 @@
                 <Setter Property="Margin" Value="4,0"/>
             </Style>
 
+            <Style Selector="^ Panel.task-buttons-host">
+                <Setter Property="Margin" Value="4,0,10,0"/>
+            </Style>
+
             <Style Selector="^ Grid.task-buttons">
                 <Setter Property="Width" Value="90"/>
                 <Setter Property="Height" Value="40"/>
-                <Setter Property="Margin" Value="4,0,10,0"/>
+            </Style>
+
+            <Style Selector="^ StackPanel.task-labeled-buttons">
+                <Setter Property="Spacing" Value="4"/>
+            </Style>
+
+            <Style Selector="^ Button.task-labeled-button">
+                <Setter Property="Height" Value="40"/>
+                <Setter Property="Padding" Value="12,0"/>
+                <Setter Property="CornerRadius" Value="4"/>
             </Style>
 
             <Style Selector="^ Button.cancel-task">
@@ -91,10 +104,23 @@
                 <Setter Property="Margin" Value="2,0"/>
             </Style>
 
+            <Style Selector="^ Panel.task-buttons-host">
+                <Setter Property="Margin" Value="2,0,4,0"/>
+            </Style>
+
             <Style Selector="^ Grid.task-buttons">
                 <Setter Property="Width" Value="62"/>
                 <Setter Property="Height" Value="28"/>
-                <Setter Property="Margin" Value="2,0,4,0"/>
+            </Style>
+
+            <Style Selector="^ StackPanel.task-labeled-buttons">
+                <Setter Property="Spacing" Value="2"/>
+            </Style>
+
+            <Style Selector="^ Button.task-labeled-button">
+                <Setter Property="Height" Value="28"/>
+                <Setter Property="Padding" Value="8,0"/>
+                <Setter Property="CornerRadius" Value="3"/>
             </Style>
 
             <Style Selector="^ Button.cancel-task">
@@ -184,39 +210,80 @@
                         Background="{DynamicResource ShareX.Brush.Separator}"
                         IsVisible="{Binding ShowBottomToolbar}"/>
 
-                <Grid Classes="task-buttons"
-                      ClipToBounds="False"
-                      VerticalAlignment="Bottom"
-                      IsVisible="{Binding ShowTaskButtons}">
-                    <Button Command="{Binding CancelCommand}"
-                            Classes="task-mode-button danger cancel-task"
-                            BorderThickness="1"
-                            VerticalAlignment="Bottom"
-                            HorizontalAlignment="Right"
-                            ToolTip.Tip="{x:Static res:Strings.EditorView_CancelEsc}"
-                            ToolTip.Placement="Top"
-                            ToolTip.VerticalOffset="-5"
-                            ZIndex="0">
-                        <iconControls:IconPresenter Icon="{x:Static editorTheming:EditorIcons.ActionCancel}"
-                                                    Classes="bottom-toolbar-icon"
-                                                    VerticalAlignment="Center"/>
-                    </Button>
+                <Panel Classes="task-buttons-host"
+                       ClipToBounds="False"
+                       VerticalAlignment="Bottom"
+                       IsVisible="{Binding ShowTaskButtons}">
+                    <!-- Task mode: labeled buttons, so the user knows that Close keeps the capture. -->
+                    <StackPanel Classes="task-labeled-buttons"
+                                Orientation="Horizontal"
+                                IsVisible="{Binding UseContinueWorkflow}">
+                        <Button Command="{Binding ContinueCommand}"
+                                Classes="task-mode-button success task-labeled-button"
+                                BorderThickness="1"
+                                ToolTip.Tip="{x:Static res:Strings.MainViewModel_KeepEditsContinueEnter}"
+                                ToolTip.Placement="Top"
+                                ToolTip.VerticalOffset="-5"
+                                AutomationProperties.Name="{x:Static res:Strings.EditorView_Done}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <iconControls:IconPresenter Icon="{x:Static editorTheming:EditorIcons.ActionContinue}"
+                                                            Classes="bottom-toolbar-icon"
+                                                            VerticalAlignment="Center"/>
+                                <TextBlock Text="{x:Static res:Strings.EditorView_Done}"
+                                           Foreground="{DynamicResource ShareX.Brush.TaskMode.Foreground}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
 
-                    <Button Command="{Binding ContinueCommand}"
-                            Classes="task-mode-button success continue-task"
-                            BorderThickness="1"
-                            HorizontalAlignment="Left"
-                            VerticalAlignment="Bottom"
-                            ToolTip.Tip="{Binding ContinueButtonTooltip}"
-                            ToolTip.Placement="Top"
-                            ToolTip.VerticalOffset="-5"
-                            ZIndex="20">
-                        <iconControls:IconPresenter Icon="{x:Static editorTheming:EditorIcons.ActionContinue}"
-                                                    Classes="bottom-toolbar-icon"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"/>
-                    </Button>
-                </Grid>
+                        <Button Command="{Binding CancelCommand}"
+                                Classes="task-labeled-button"
+                                ToolTip.Tip="{x:Static res:Strings.EditorView_CloseKeepsCaptureEsc}"
+                                ToolTip.Placement="Top"
+                                ToolTip.VerticalOffset="-5"
+                                AutomationProperties.Name="{x:Static res:Strings.EditorView_Close}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <iconControls:IconPresenter Icon="{x:Static editorTheming:EditorIcons.ActionCancel}"
+                                                            Classes="bottom-toolbar-icon"
+                                                            VerticalAlignment="Center"/>
+                                <TextBlock Text="{x:Static res:Strings.EditorView_Close}"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+
+                    <Grid Classes="task-buttons"
+                          ClipToBounds="False"
+                          IsVisible="{Binding !UseContinueWorkflow}">
+                        <Button Command="{Binding CancelCommand}"
+                                Classes="task-mode-button danger cancel-task"
+                                BorderThickness="1"
+                                VerticalAlignment="Bottom"
+                                HorizontalAlignment="Right"
+                                ToolTip.Tip="{x:Static res:Strings.EditorView_CancelEsc}"
+                                ToolTip.Placement="Top"
+                                ToolTip.VerticalOffset="-5"
+                                ZIndex="0">
+                            <iconControls:IconPresenter Icon="{x:Static editorTheming:EditorIcons.ActionCancel}"
+                                                        Classes="bottom-toolbar-icon"
+                                                        VerticalAlignment="Center"/>
+                        </Button>
+
+                        <Button Command="{Binding ContinueCommand}"
+                                Classes="task-mode-button success continue-task"
+                                BorderThickness="1"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Bottom"
+                                ToolTip.Tip="{x:Static res:Strings.MainViewModel_RunAfterCaptureTasksEnter}"
+                                ToolTip.Placement="Top"
+                                ToolTip.VerticalOffset="-5"
+                                ZIndex="20">
+                            <iconControls:IconPresenter Icon="{x:Static editorTheming:EditorIcons.ActionContinue}"
+                                                        Classes="bottom-toolbar-icon"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center"/>
+                        </Button>
+                    </Grid>
+                </Panel>
 
                 <Button Classes="bottom-toolbar-button"
                         Command="{Binding CopyCommand}"
@@ -273,8 +340,8 @@
                 <Button Classes="bottom-toolbar-button"
                         Command="{Binding UploadCommand}"
                         IsEnabled="{Binding HasPreviewImage}"
-                        IsVisible="{Binding ShowBottomToolbar}"
-                        ToolTip.Tip="{x:Static res:Strings.EditorView_UploadimageCtrlU}"
+                        IsVisible="{Binding ShowUploadButton}"
+                        ToolTip.Tip="{x:Static res:Strings.EditorView_ShareImageCtrlU}"
                         ToolTip.Placement="Top"
                         ToolTip.VerticalOffset="-5">
                     <iconControls:IconPresenter Icon="{x:Static editorTheming:EditorIcons.ActionUpload}"

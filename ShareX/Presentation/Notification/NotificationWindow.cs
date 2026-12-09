@@ -636,7 +636,7 @@ public partial class NotificationWindow : Window
                     }
                     else if (!string.IsNullOrEmpty(config.FilePath) && FileHelpers.IsImageFile(config.FilePath))
                     {
-                        TaskHelpers.AnnotateImageFromFile(config.FilePath);
+                        TaskHelpers.EditCaptureFile(config.FilePath);
                     }
                     break;
                 case ToastClickAction.CopyImageToClipboard:

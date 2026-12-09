@@ -417,9 +417,6 @@ Gli appunti non contengono un’immagine.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Annulla</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Carica immagine (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>L’URL non punta a un’immagine valida.</value>
   </data>
@@ -1226,9 +1223,6 @@ Gli appunti non contengono un’immagine.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Tela ridimensionata.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Continua (Invio)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Percorso file: {0}</value>

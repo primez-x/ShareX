@@ -417,9 +417,6 @@ Urklipp innehåller ingen bild.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Ångra</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Ladda upp bild (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>URL:en pekar inte på en giltig bild.</value>
   </data>
@@ -1226,9 +1223,6 @@ Urklipp innehåller ingen bild.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Arbetsytans storlek ändrades.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Fortsätt (Retur)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Filsökväg: {0}</value>

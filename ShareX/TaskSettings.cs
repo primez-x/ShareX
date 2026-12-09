@@ -54,6 +54,8 @@ namespace ShareX
 
         public bool UseDefaultAfterCaptureJob = true;
         public AfterCaptureTasks AfterCaptureJob = AfterCaptureTasks.CopyImageToClipboard | AfterCaptureTasks.SaveImageToFile;
+        public bool OpenEditorAfterCapture = false;
+        public bool CopyImageBeforeEditor = true;
 
         public bool UseDefaultAfterUploadJob = true;
         public AfterUploadTasks AfterUploadJob = AfterUploadTasks.CopyURLToClipboard;
@@ -194,6 +196,8 @@ namespace ShareX
                 if (UseDefaultAfterCaptureJob)
                 {
                     AfterCaptureJob = defaultTaskSettings.AfterCaptureJob;
+                    OpenEditorAfterCapture = defaultTaskSettings.OpenEditorAfterCapture;
+                    CopyImageBeforeEditor = defaultTaskSettings.CopyImageBeforeEditor;
                 }
 
                 if (UseDefaultAfterUploadJob)
@@ -340,7 +344,7 @@ namespace ShareX
         public ToastWindowMonitor ToastWindowMonitor = ToastWindowMonitor.ActiveMonitor;
         public string ToastWindowMonitorDeviceName = "";
         public Size ToastWindowSize = new Size(400, 300);
-        public ToastClickAction ToastWindowLeftClickAction = ToastClickAction.OpenUrl;
+        public ToastClickAction ToastWindowLeftClickAction = ToastClickAction.AnnotateImage;
         public ToastClickAction ToastWindowRightClickAction = ToastClickAction.CloseNotification;
         public ToastClickAction ToastWindowMiddleClickAction = ToastClickAction.AnnotateImage;
         public int ToastWindowButtonSize = 40;

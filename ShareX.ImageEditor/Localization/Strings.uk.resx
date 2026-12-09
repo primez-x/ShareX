@@ -417,9 +417,6 @@
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Скасувати</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Завантажити зображення (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>URL-адреса не вказує на дійсне зображення.</value>
   </data>
@@ -1226,9 +1223,6 @@
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Розмір полотна змінено.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Продовжити (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Шлях до файлу: {0}</value>

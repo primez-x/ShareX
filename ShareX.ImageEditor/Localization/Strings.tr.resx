@@ -417,9 +417,6 @@ Panoda görüntü yok.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Geri al</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Resmi yükle (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>URL geçerli bir görüntüyü işaret etmiyor.</value>
   </data>
@@ -1226,9 +1223,6 @@ Panoda görüntü yok.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Tuval yeniden boyutlandırıldı.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Devam et (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Dosya yolu: {0}</value>

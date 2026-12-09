@@ -417,9 +417,6 @@ Clipboardul nu conține nicio imagine.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Anulare</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Încărcare imagine (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>Adresa URL nu indică o imagine validă.</value>
   </data>
@@ -1226,9 +1223,6 @@ Clipboardul nu conține nicio imagine.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Pânză redimensionată.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Continuă (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Calea fișierului: {0}</value>

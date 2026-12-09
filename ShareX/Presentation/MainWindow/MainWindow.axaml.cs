@@ -478,6 +478,21 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         OnPropertyChanged(nameof(ImagePreviewPaneHeight));
     }
 
+    // An edit wrote the file again, so the tasks and the preview that show the file load the image again.
+    internal void RefreshCaptureFile(string filePath)
+    {
+        foreach (ThumbnailItemViewModel item in ThumbnailItems)
+        {
+            if (string.Equals(item.Task.Info?.FilePath, filePath, StringComparison.OrdinalIgnoreCase)) item.Refresh();
+        }
+
+        if (string.Equals(_imagePreviewPath, filePath, StringComparison.OrdinalIgnoreCase))
+        {
+            _imagePreviewPath = null;
+            ScheduleImagePreviewUpdate();
+        }
+    }
+
     private void ScheduleImagePreviewUpdate()
     {
         if (_imagePreviewUpdatePending)
@@ -1890,7 +1905,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 URLHelpers.OpenURL(info.Result?.ToString());
                 break;
             case ThumbnailViewClickAction.EditImage:
-                if (File.Exists(filePath) && FileHelpers.IsImageFile(filePath)) TaskHelpers.AnnotateImageFromFile(filePath);
+                if (File.Exists(filePath) && FileHelpers.IsImageFile(filePath)) TaskHelpers.EditCaptureFile(filePath);
                 break;
         }
     }

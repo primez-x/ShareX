@@ -417,9 +417,6 @@ El portapapeles no contiene ninguna imagen.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Deshacer</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Subir imagen (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>La URL no apunta a una imagen válida.</value>
   </data>
@@ -1226,9 +1223,6 @@ El portapapeles no contiene ninguna imagen.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Tamaño del lienzo cambiado.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Continuar (Entrar)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Ruta del archivo: {0}</value>

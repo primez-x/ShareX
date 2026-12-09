@@ -417,9 +417,6 @@
   <data name="EditorView_Undo" xml:space="preserve">
     <value>復原</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>上傳影像 (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>該 URL 未指向有效的影像。</value>
   </data>
@@ -1226,9 +1223,6 @@
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>已調整畫布大小。</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>繼續 (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>檔案路徑：{0}</value>

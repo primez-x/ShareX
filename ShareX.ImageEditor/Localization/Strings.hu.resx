@@ -417,9 +417,6 @@ A vágólap nem tartalmaz képet.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Visszavonás</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Kép feltöltése (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>Az URL nem érvényes képre mutat.</value>
   </data>
@@ -1226,9 +1223,6 @@ A vágólap nem tartalmaz képet.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Vászon átméretezve.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Folytatás (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Fájl elérési útja: {0}</value>

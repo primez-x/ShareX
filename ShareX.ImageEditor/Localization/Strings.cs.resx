@@ -417,9 +417,6 @@ Schránka neobsahuje obrázek.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Zpět</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Nahrát obrázek (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>Adresa URL neodkazuje na platný obrázek.</value>
   </data>
@@ -1226,9 +1223,6 @@ Schránka neobsahuje obrázek.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Velikost plátna byla změněna.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Pokračovat (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Cesta k souboru: {0}</value>

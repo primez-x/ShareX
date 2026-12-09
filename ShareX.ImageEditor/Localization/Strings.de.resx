@@ -417,9 +417,6 @@ Die Zwischenablage enthält kein Bild.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Rückgängig</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Bild hochladen (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>Die URL verweist nicht auf ein gültiges Bild.</value>
   </data>
@@ -1226,9 +1223,6 @@ Die Zwischenablage enthält kein Bild.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Größe der Zeichenfläche geändert.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Fortfahren (Eingabe)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Dateipfad: {0}</value>

@@ -417,9 +417,6 @@ Bảng nhớ tạm không chứa ảnh.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Hoàn tác</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Tải hình ảnh lên (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>URL không trỏ đến ảnh hợp lệ.</value>
   </data>
@@ -1226,9 +1223,6 @@ Bảng nhớ tạm không chứa ảnh.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Đã đổi kích thước vùng vẽ.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Tiếp tục (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Đường dẫn tệp: {0}</value>

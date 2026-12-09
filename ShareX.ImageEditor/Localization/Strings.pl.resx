@@ -417,9 +417,6 @@ Schowek nie zawiera obrazu.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Cofnij</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Prześlij obraz (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>Adres URL nie wskazuje prawidłowego obrazu.</value>
   </data>
@@ -1226,9 +1223,6 @@ Schowek nie zawiera obrazu.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Zmieniono rozmiar płótna.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Kontynuuj (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Ścieżka pliku: {0}</value>

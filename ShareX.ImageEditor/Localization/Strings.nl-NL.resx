@@ -417,9 +417,6 @@ Het klembord bevat geen afbeelding.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Ongedaan maken</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Afbeelding uploaden (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>De URL verwijst niet naar een geldige afbeelding.</value>
   </data>
@@ -1226,9 +1223,6 @@ Het klembord bevat geen afbeelding.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Canvas vergroot of verkleind.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Doorgaan (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Bestandspad: {0}</value>

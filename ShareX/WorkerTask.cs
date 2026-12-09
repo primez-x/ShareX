@@ -578,13 +578,38 @@ namespace ShareX
                 }
             }
 
+            ImageData imageData = null;
+            bool copyImage = Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.CopyImageToClipboard);
+            bool imageCopiedBeforeEditor = false;
+            bool imageEdited = false;
+
+            if (Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.AnnotateImage, AfterCaptureTasks.OpenInPhotoEditor))
+            {
+                // Save the capture before an editor opens, so closing the editor never loses the capture.
+                if (Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.AnalyzeImage))
+                {
+                    imageData = PrepareImageData();
+                    SaveImageToScreenshotsFolder(imageData);
+                }
+
+                // The editor stays open until the user closes the editor, so the capture can be pasted while the editor is open.
+                if (copyImage && Info.TaskSettings.CopyImageBeforeEditor)
+                {
+                    CopyImageToClipboard();
+                    imageCopiedBeforeEditor = true;
+                }
+            }
+
             if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.AnnotateImage))
             {
-                Image = TaskHelpers.AnnotateImage(Image, null, Info.TaskSettings, true);
+                // The editor saves to the capture file path. A null result means the editor closed without edits: keep the original image.
+                Bitmap editedImage = TaskHelpers.AnnotateImage(Image, Info.FilePath, Info.TaskSettings, true);
 
-                if (Image == null)
+                if (editedImage != null)
                 {
-                    return false;
+                    Image.Dispose();
+                    Image = editedImage;
+                    imageEdited = true;
                 }
             }
 
@@ -596,13 +621,32 @@ namespace ShareX
                 {
                     Image.Dispose();
                     Image = editedImage;
+                    imageEdited = true;
                 }
             }
 
-            if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.CopyImageToClipboard))
+            if (imageEdited && imageData != null)
             {
-                ClipboardHelpers.CopyImage(Image, Info.FileName);
-                DebugHelper.WriteLine("Image copied to clipboard.");
+                // Write the edits back to the same file, in the same format as the first save.
+                EImageFormat imageFormat = imageData.ImageFormat;
+                imageData.Dispose();
+                imageData = new ImageData
+                {
+                    ImageStream = TaskHelpers.SaveImageAsStream(Image, imageFormat, Info.TaskSettings),
+                    ImageFormat = imageFormat
+                };
+
+                if (!string.IsNullOrEmpty(Info.FilePath) && imageData.Write(Info.FilePath))
+                {
+                    DebugHelper.WriteLine("Edited image saved to file: " + Info.FilePath);
+                    MainWindowIntegration.RefreshCaptureFile(Info.FilePath);
+                }
+            }
+
+            // After an early copy, copy again only when the user edited the image, so the clipboard matches the saved file.
+            if (copyImage && (!imageCopiedBeforeEditor || imageEdited))
+            {
+                CopyImageToClipboard();
             }
 
             if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.PinToScreen))
@@ -621,21 +665,14 @@ namespace ShareX
             if (Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.SaveImageToFileWithDialog, AfterCaptureTasks.DoOCR,
                 AfterCaptureTasks.UploadImageToHost, AfterCaptureTasks.AnalyzeImage))
             {
-                ImageData imageData = TaskHelpers.PrepareImage(Image, Info.TaskSettings);
+                // A save before the editor already prepared and wrote the image.
+                bool imageSavedBeforeEditor = imageData != null;
+                imageData ??= PrepareImageData();
                 Data = imageData.ImageStream;
-                Info.FileName = Path.ChangeExtension(Info.FileName, imageData.ImageFormat.GetFileExtension());
 
-                if (Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.AnalyzeImage))
+                if (!imageSavedBeforeEditor && Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.AnalyzeImage))
                 {
-                    string screenshotsFolder = TaskHelpers.GetScreenshotsFolder(Info.TaskSettings, Info.Metadata);
-                    string filePath = TaskHelpers.HandleExistsFile(screenshotsFolder, Info.FileName, Info.TaskSettings);
-
-                    if (!string.IsNullOrEmpty(filePath))
-                    {
-                        Info.FilePath = filePath;
-                        imageData.Write(Info.FilePath);
-                        DebugHelper.WriteLine("Image saved to file: " + Info.FilePath);
-                    }
+                    SaveImageToScreenshotsFolder(imageData);
                 }
 
                 if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.SaveImageToFileWithDialog))
@@ -695,6 +732,32 @@ namespace ShareX
             }
 
             return true;
+        }
+
+        private void CopyImageToClipboard()
+        {
+            ClipboardHelpers.CopyImage(Image, Info.FileName);
+            DebugHelper.WriteLine("Image copied to clipboard.");
+        }
+
+        private ImageData PrepareImageData()
+        {
+            ImageData imageData = TaskHelpers.PrepareImage(Image, Info.TaskSettings);
+            Info.FileName = Path.ChangeExtension(Info.FileName, imageData.ImageFormat.GetFileExtension());
+            return imageData;
+        }
+
+        private void SaveImageToScreenshotsFolder(ImageData imageData)
+        {
+            string screenshotsFolder = TaskHelpers.GetScreenshotsFolder(Info.TaskSettings, Info.Metadata);
+            string filePath = TaskHelpers.HandleExistsFile(screenshotsFolder, Info.FileName, Info.TaskSettings);
+
+            if (!string.IsNullOrEmpty(filePath))
+            {
+                Info.FilePath = filePath;
+                imageData.Write(Info.FilePath);
+                DebugHelper.WriteLine("Image saved to file: " + Info.FilePath);
+            }
         }
 
         private bool DoFileJobs()

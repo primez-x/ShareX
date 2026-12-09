@@ -128,6 +128,8 @@ public static class MainWindowIntegration
 
     public static void RefreshMenus() => RunOnUiThread(() => _window?.RefreshMenus());
 
+    public static void RefreshCaptureFile(string filePath) => RunOnUiThread(() => _window?.RefreshCaptureFile(filePath));
+
     internal static void SetScreenshotDelay(decimal delay)
     {
         ApplicationState.DefaultTaskSettings.CaptureSettings.ScreenshotDelay = delay;

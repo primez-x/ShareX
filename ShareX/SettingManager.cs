@@ -243,6 +243,19 @@ namespace ShareX
         {
             DefaultTaskSettings.EnforceUploadPolicy(true);
 
+            // A capture saves and shows a preview, and a click on the preview opens the editor. Apply these defaults one time.
+            // Keep a left click action that the user changed from the old default.
+            if (!Settings.PreviewEditDefaultsApplied)
+            {
+                Settings.PreviewEditDefaultsApplied = true;
+                DefaultTaskSettings.OpenEditorAfterCapture = false;
+
+                if (DefaultTaskSettings.GeneralSettings.ToastWindowLeftClickAction == ToastClickAction.OpenUrl)
+                {
+                    DefaultTaskSettings.GeneralSettings.ToastWindowLeftClickAction = ToastClickAction.AnnotateImage;
+                }
+            }
+
             foreach (QuickTaskInfo preset in Settings.QuickTaskPresets ?? [])
             {
                 preset.AfterUploadTasks = preset.AfterUploadTasks.Remove(AfterUploadTasks.UseURLShortener, AfterUploadTasks.ShareURL);

@@ -417,9 +417,6 @@ Le presse-papiers ne contient aucune image.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Annuler</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Téléverser l’image (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>L’URL ne pointe pas vers une image valide.</value>
   </data>
@@ -1226,9 +1223,6 @@ Le presse-papiers ne contient aucune image.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Canevas redimensionné.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Continuer (Entrée)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Chemin du fichier : {0}</value>

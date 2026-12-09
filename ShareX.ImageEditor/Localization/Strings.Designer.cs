@@ -610,11 +610,6 @@ namespace ShareX.ImageEditor.Localization {
                 return ResourceManager.GetString("EditorView_Undo", resourceCulture);
             }
         }
-        public static string EditorView_UploadimageCtrlU {
-            get {
-                return ResourceManager.GetString("EditorView_UploadimageCtrlU", resourceCulture);
-            }
-        }
         public static string EditorView_ZoomCtrlWheel {
             get {
                 return ResourceManager.GetString("EditorView_ZoomCtrlWheel", resourceCulture);
@@ -1158,11 +1153,6 @@ namespace ShareX.ImageEditor.Localization {
         public static string MainViewModel_ShowToolbars {
             get {
                 return ResourceManager.GetString("MainViewModel_ShowToolbars", resourceCulture);
-            }
-        }
-        public static string MainViewModel_ContinueEnter {
-            get {
-                return ResourceManager.GetString("MainViewModel_ContinueEnter", resourceCulture);
             }
         }
         public static string MainViewModel_RunAfterCaptureTasksEnter {
@@ -2523,6 +2513,31 @@ namespace ShareX.ImageEditor.Localization {
         public static string ToolbarCustomizationDialogView_SpacerWidth {
             get {
                 return ResourceManager.GetString("ToolbarCustomizationDialogView_SpacerWidth", resourceCulture);
+            }
+        }
+        public static string EditorView_Close {
+            get {
+                return ResourceManager.GetString("EditorView_Close", resourceCulture);
+            }
+        }
+        public static string EditorView_CloseKeepsCaptureEsc {
+            get {
+                return ResourceManager.GetString("EditorView_CloseKeepsCaptureEsc", resourceCulture);
+            }
+        }
+        public static string EditorView_Done {
+            get {
+                return ResourceManager.GetString("EditorView_Done", resourceCulture);
+            }
+        }
+        public static string EditorView_ShareImageCtrlU {
+            get {
+                return ResourceManager.GetString("EditorView_ShareImageCtrlU", resourceCulture);
+            }
+        }
+        public static string MainViewModel_KeepEditsContinueEnter {
+            get {
+                return ResourceManager.GetString("MainViewModel_KeepEditsContinueEnter", resourceCulture);
             }
         }
     }

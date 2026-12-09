@@ -417,9 +417,6 @@ Papan klip tidak berisi gambar.</value>
   <data name="EditorView_Undo" xml:space="preserve">
     <value>Urungkan</value>
   </data>
-  <data name="EditorView_UploadimageCtrlU" xml:space="preserve">
-    <value>Unggah gambar (Ctrl+U)</value>
-  </data>
   <data name="EditorView_UrlDoesNotPointToValidImage" xml:space="preserve">
     <value>URL tidak mengarah ke gambar yang valid.</value>
   </data>
@@ -1226,9 +1223,6 @@ Papan klip tidak berisi gambar.</value>
   </data>
   <data name="MainViewModel_CanvasResized" xml:space="preserve">
     <value>Ukuran kanvas diubah.</value>
-  </data>
-  <data name="MainViewModel_ContinueEnter" xml:space="preserve">
-    <value>Lanjutkan (Enter)</value>
   </data>
   <data name="MainViewModel_FilePathFormat" xml:space="preserve">
     <value>Lokasi file: {0}</value>
