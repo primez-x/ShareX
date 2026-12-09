@@ -129,8 +129,22 @@ public partial class RegionCaptureWindow : Window
     private bool _annotationRightButtonPressed;
     private bool _workspaceOwnsScreenshot;
     private bool _closing;
+    private bool _pointerInside;
     private Exception? _startupException;
     private double _appliedPixelScaling;
+
+    /// <summary>Raised when a left-button press starts a selection, so the other monitors' windows clear theirs.</summary>
+    internal event EventHandler? SelectionStarted;
+
+    /// <summary>Returns true while the window of another monitor keeps the keyboard, see <see cref="KeepsKeyboard"/>.</summary>
+    internal Func<bool>? OtherWindowKeepsKeyboard { get; set; }
+
+    /// <summary>
+    /// True while the window has a selection, regions, or annotations in progress. The keyboard then stays with the window
+    /// when the cursor moves to another monitor, so Enter, Space and typed text apply to this window.
+    /// </summary>
+    internal bool KeepsKeyboard => !_closing && _request != null &&
+        (!_regionToolActive || HasAnyRegion() || _interaction != RegionInteraction.None);
 
     public RegionCaptureWindow()
     {
@@ -146,25 +160,25 @@ public partial class RegionCaptureWindow : Window
         AddHandler(KeyDownEvent, OnCaptureHostKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
-    public RegionCaptureWindow(AvaloniaRegionCaptureRequest request) : this()
+    /// <summary>Shows the window for one capture request. A window shows one request only.</summary>
+    public Task<AvaloniaRegionCaptureResult?> CaptureAsync(AvaloniaRegionCaptureRequest request)
     {
-        _request = request ?? throw new ArgumentNullException(nameof(request));
+        ArgumentNullException.ThrowIfNull(request);
+        if (_request != null)
+        {
+            throw new InvalidOperationException("The window already shows a capture request.");
+        }
+
+        // A window can be built before the capture, so the window takes the current theme here.
+        RequestedThemeVariant = ThemeManager.GetCurrentTheme();
+        _request = request;
         _imageWidth = Math.Max(1, request.ScreenBounds.Width);
         _imageHeight = Math.Max(1, request.ScreenBounds.Height);
-        if (request.RegionCaptureOptions.ActiveMonitorMode)
-        {
-            Helpers.LockCursorToWindow(this);
-        }
+        // With one window per monitor, only the window under the cursor takes the keyboard when the windows open.
+        _pointerInside = request.ScreenBounds.Contains(CaptureHelpers.GetCursorPosition());
+        ShowActivated = _pointerInside;
         InitializeCaptureWorkspace();
         Opened += OnOpened;
-    }
-
-    public Task<AvaloniaRegionCaptureResult?> CaptureAsync()
-    {
-        if (_request == null)
-        {
-            throw new InvalidOperationException("A capture request is required.");
-        }
 
         ConfigureInitialPixelBounds();
 
@@ -258,6 +272,12 @@ public partial class RegionCaptureWindow : Window
             return;
         }
 
+        // Ctrl switches the highlight between the control and the whole window.
+        if (e.Key is Key.LeftCtrl or Key.RightCtrl)
+        {
+            UpdateHover(_lastPointerPoint);
+        }
+
         if (_regionToolActive && _interaction == RegionInteraction.Creating &&
             (e.Key is Key.LeftShift or Key.RightShift))
         {
@@ -327,6 +347,11 @@ public partial class RegionCaptureWindow : Window
         {
             _isMovingSelectionDuringCreation = false;
             _wasControlHeldDuringCreation = false;
+        }
+
+        if (!_closing && (e.Key is Key.LeftCtrl or Key.RightCtrl))
+        {
+            UpdateHover(_lastPointerPoint);
         }
 
         if (_keyboardInputEnabled && !_closing && _request != null && _regionToolActive &&
@@ -516,27 +541,6 @@ public partial class RegionCaptureWindow : Window
     }
 
     /// <summary>
-    /// Runs the open path on a tiny workspace without showing the window: XAML, styles, templates, view model,
-    /// toolbar, icons and one layout pass. Used once at idle time so the first real capture opens as fast as later ones.
-    /// </summary>
-    internal void WarmUpHidden()
-    {
-        PrepareWorkspace();
-        ApplyPixelSize();
-
-        // A window that was never shown is invisible, so layout skips it. Measure and render its content directly.
-        if (Content is Control content)
-        {
-            Size size = new Size(Width, Height);
-            content.Measure(size);
-            content.Arrange(new Rect(size));
-            using RenderTargetBitmap target = new RenderTargetBitmap(
-                new PixelSize(Math.Max(1, (int)Math.Ceiling(size.Width)), Math.Max(1, (int)Math.Ceiling(size.Height))));
-            target.Render(content);
-        }
-    }
-
-    /// <summary>
     /// Loads the screenshot before the window is shown, so the first layout pass and the first
     /// rendered frame already contain it. OnOpened only corrects the scale if the monitor DPI differs.
     /// </summary>
@@ -585,18 +589,23 @@ public partial class RegionCaptureWindow : Window
                 ActivateRegionTool();
             }
 
-            Activate();
-            Focus();
+            if (_pointerInside)
+            {
+                Activate();
+                Focus();
+            }
+
             _regionInputSurface.Focus();
 
             DrawingPoint cursorPosition = CaptureHelpers.GetCursorPosition();
             _lastPointerPoint = ClampPoint(new Point(
                 cursorPosition.X - _request.ScreenBounds.X,
                 cursorPosition.Y - _request.ScreenBounds.Y));
-            UpdateToolbarPosition(new PixelPoint(cursorPosition.X, cursorPosition.Y));
+            DrawingRectangle bounds = _request.ScreenBounds;
+            UpdateToolbarPosition(_pointerInside
+                ? new PixelPoint(cursorPosition.X, cursorPosition.Y)
+                : new PixelPoint(bounds.X + bounds.Width / 2, bounds.Y + bounds.Height / 2));
             UpdateHud(_lastPointerPoint);
-
-            _ = LoadWindowRegionsAsync();
 
             int inputDelay = Math.Max(0, RegionCaptureOptions.InputDelay);
             if (inputDelay > 0)
@@ -616,38 +625,69 @@ public partial class RegionCaptureWindow : Window
         }
     }
 
-    private async Task LoadWindowRegionsAsync()
+    /// <summary>Sets the window and control rectangles that region selection highlights under the cursor.</summary>
+    internal void SetWindowRegions(IReadOnlyList<SimpleWindowInfo> windows)
     {
-        if (_request == null || !_request.RegionCaptureOptions.DetectWindows)
+        if (!_closing)
+        {
+            _windows = windows;
+            UpdateHover(_lastPointerPoint);
+        }
+    }
+
+    protected override void OnPointerEntered(PointerEventArgs e)
+    {
+        base.OnPointerEntered(e);
+
+        if (_closing || _request == null)
         {
             return;
         }
 
-        try
+        _pointerInside = true;
+        _regionOverlay.ShowCursorCrosshair = _regionToolActive && _request.RegionCaptureOptions.ShowScreenCrosshair;
+        // A magnifier resized on another monitor changes the shared options.
+        ApplyMagnifierShape();
+        if (!IsActive && OtherWindowKeepsKeyboard?.Invoke() != true)
         {
-            IntPtr ignoredHandle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
-            WindowsRectangleList windows = new WindowsRectangleList
-            {
-                IncludeChildWindows = _request.RegionCaptureOptions.DetectControls,
-                Timeout = 5000
-            };
-
-            if (ignoredHandle != IntPtr.Zero)
-            {
-                windows.IgnoreHandleList.Add(ignoredHandle);
-            }
-
-            IReadOnlyList<SimpleWindowInfo> result = await Task.Run(windows.GetWindowInfoList);
-            if (!_closing)
-            {
-                _windows = result;
-                UpdateHover(_lastPointerPoint);
-            }
+            // Esc and the arrow keys must work on the monitor under the cursor before the first click.
+            Activate();
         }
-        catch (Exception ex)
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+
+        if (_closing || _interaction != RegionInteraction.None)
         {
-            DebugHelper.WriteException(ex);
+            return;
         }
+
+        _pointerInside = false;
+        HidePointerHud();
+    }
+
+    /// <summary>Hides the magnifier, crosshair, and window highlight while the cursor is on another monitor.</summary>
+    private void HidePointerHud()
+    {
+        _magnifierPanel.IsVisible = false;
+        _regionOverlay.ShowCursorCrosshair = false;
+        _regionOverlay.HoverRectangle = default;
+        _hoverCandidate = null;
+    }
+
+    /// <summary>Clears the selection and the added regions on this monitor because a selection started on another monitor.</summary>
+    internal void ClearSelectionForOtherMonitor()
+    {
+        if (_closing || (!HasAnyRegion() && _interaction == RegionInteraction.None))
+        {
+            return;
+        }
+
+        _regions.Clear();
+        _regionOverlay.Regions = [];
+        ClearSelection();
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
@@ -833,6 +873,8 @@ public partial class RegionCaptureWindow : Window
 
             SetInteraction(RegionInteraction.Creating);
         }
+
+        SelectionStarted?.Invoke(this, EventArgs.Empty);
 
         if (_interaction is RegionInteraction.Creating or RegionInteraction.PendingHover)
         {
@@ -1129,8 +1171,9 @@ public partial class RegionCaptureWindow : Window
         DrawingPoint saved = _request.RegionCaptureOptions.ToolbarPosition;
         if (!saved.IsEmpty)
         {
+            // With one window per monitor, a position saved on another monitor stays with that monitor's window.
             PixelPoint savedPoint = new(saved.X, saved.Y);
-            if (Screens.All.Any(screen => screen.Bounds.Contains(savedPoint)))
+            if (_request.ScreenBounds.Contains(saved) && Screens.All.Any(screen => screen.Bounds.Contains(savedPoint)))
             {
                 SetCaptureToolbarAnchor(
                     (saved.X - _request.ScreenBounds.X) / scale,
@@ -1218,7 +1261,7 @@ public partial class RegionCaptureWindow : Window
     }
 
     /// <summary>
-    /// The overlay is one window across all monitors, so Windows gives it a single scaling, from the monitor it
+    /// An overlay across all monitors is one window, so Windows gives it a single scaling, from the monitor it
     /// overlaps most (see ConfigureInitialPixelBounds). The toolbar, magnifier and info labels are scaled by
     /// this factor so they match the scaling of the monitor they are shown on in mixed DPI setups.
     /// </summary>
@@ -1660,7 +1703,7 @@ public partial class RegionCaptureWindow : Window
     private void UpdateHoverRectangle(Point imagePoint)
     {
         bool hoverBlocked = IsMultiRegionMode ? IsPointInAnyRegion(imagePoint) : HasValidSelection();
-        if (_request == null || hoverBlocked || _interaction != RegionInteraction.None ||
+        if (_request == null || !_pointerInside || hoverBlocked || _interaction != RegionInteraction.None ||
             _regionShape == RegionShape.Freehand)
         {
             _regionOverlay.HoverRectangle = default;
@@ -1670,8 +1713,7 @@ public partial class RegionCaptureWindow : Window
 
         double screenX = _request.ScreenBounds.X + Math.Round(imagePoint.X);
         double screenY = _request.ScreenBounds.Y + Math.Round(imagePoint.Y);
-        SimpleWindowInfo? candidate = _windows.FirstOrDefault(window =>
-            ContainsPoint(window.Rectangle, screenX, screenY));
+        SimpleWindowInfo? candidate = FindHoverCandidate(screenX, screenY);
 
         if (candidate == null)
         {
@@ -1694,6 +1736,50 @@ public partial class RegionCaptureWindow : Window
         _hoverCandidate = RegionSelectionOverlay.IsValid(hover) ? candidate : null;
         _regionOverlay.HoverRectangle = hover;
     }
+
+    /// <summary>
+    /// Returns the window or control to highlight at a screen point. Detection lists the controls and the client area of
+    /// each window before the window itself, so the topmost window under the point owns the entries from the first match
+    /// up to the window entry. The smallest of those entries under the point wins, because sibling surfaces can cover the
+    /// content: the Chromium D3D surface covers the tabs and the page area. Ctrl selects the whole window.
+    /// </summary>
+    private SimpleWindowInfo? FindHoverCandidate(double screenX, double screenY)
+    {
+        int first = -1;
+        for (int i = 0; i < _windows.Count && first < 0; i++)
+        {
+            if (ContainsPoint(_windows[i].Rectangle, screenX, screenY))
+            {
+                first = i;
+            }
+        }
+
+        if (first < 0)
+        {
+            return null;
+        }
+
+        bool wholeWindow = OperatingSystem.IsWindows() &&
+            (NativeMethods.GetKeyState((int)VirtualKeyCode.CONTROL) & 0x8000) != 0;
+        SimpleWindowInfo candidate = _windows[first];
+        for (int i = first; i < _windows.Count; i++)
+        {
+            SimpleWindowInfo window = _windows[i];
+            if (window.IsWindow)
+            {
+                return wholeWindow ? window : candidate;
+            }
+
+            if (!wholeWindow && ContainsPoint(window.Rectangle, screenX, screenY) && GetArea(window.Rectangle) < GetArea(candidate.Rectangle))
+            {
+                candidate = window;
+            }
+        }
+
+        return candidate;
+    }
+
+    private static long GetArea(DrawingRectangle rectangle) => (long)rectangle.Width * rectangle.Height;
 
     private static bool ContainsPoint(DrawingRectangle rectangle, double x, double y)
     {
@@ -1856,6 +1942,13 @@ public partial class RegionCaptureWindow : Window
     {
         if (_request == null)
         {
+            return;
+        }
+
+        if (!_pointerInside)
+        {
+            HidePointerHud();
+            UpdateSelectionInfo();
             return;
         }
 
@@ -2376,7 +2469,6 @@ public partial class RegionCaptureWindow : Window
             output,
             screenRectangle,
             windowInfo,
-            _viewModel?.IsDirty == true,
             windowHandle);
         RegionCaptureIntegration.SetLastRegion(screenRectangle, regions.Select(ToScreenRectangle).ToArray());
         _closing = true;
@@ -2433,7 +2525,7 @@ public partial class RegionCaptureWindow : Window
         return _windows.FirstOrDefault(window => window.IsWindow && window.Rectangle.Contains(point))?.GetWindowInfo();
     }
 
-    private void CancelCapture()
+    internal void CancelCapture()
     {
         if (_closing)
         {

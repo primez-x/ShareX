@@ -34,6 +34,10 @@ namespace ShareX.ScreenCaptureLib
 {
     public class WindowsRectangleList
     {
+        /// <summary>
+        /// Windows that detection skips. A skipped window does not hide the controls of the windows below. To add a window
+        /// while <see cref="GetWindowInfoList"/> runs on another thread, lock the list.
+        /// </summary>
         public List<IntPtr> IgnoreHandleList { get; set; } = new List<IntPtr>();
         public List<string> IgnoreClassNameList { get; set; } = new List<string>()
         {
@@ -82,9 +86,11 @@ namespace ShareX.ScreenCaptureLib
 
                 if (!window.IsWindow)
                 {
+                    // Only a window above hides a control. A sibling control or the client area of the same window does
+                    // not: the Chromium D3D surface contains the page area of the browser.
                     foreach (SimpleWindowInfo window2 in result)
                     {
-                        if (window2.Rectangle.Contains(window.Rectangle))
+                        if (window2.IsWindow && window2.Rectangle.Contains(window.Rectangle))
                         {
                             rectVisible = false;
                             break;
@@ -108,9 +114,12 @@ namespace ShareX.ScreenCaptureLib
                 return false;
             }
 
-            if (IgnoreHandleList.Contains(handle))
+            lock (IgnoreHandleList)
             {
-                return true;
+                if (IgnoreHandleList.Contains(handle))
+                {
+                    return true;
+                }
             }
 
             WindowInfo windowInfo = new WindowInfo(handle);

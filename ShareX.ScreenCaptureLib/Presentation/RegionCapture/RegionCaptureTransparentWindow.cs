@@ -58,7 +58,7 @@ public sealed class RegionCaptureTransparentWindow : Window
     private bool _closing;
     private DrawingRectangle? _result;
 
-    public RegionCaptureTransparentWindow(DrawingRectangle screenBounds, bool lockCursorToWindow)
+    public RegionCaptureTransparentWindow(DrawingRectangle screenBounds)
     {
         _screenBounds = screenBounds;
 
@@ -75,11 +75,6 @@ public sealed class RegionCaptureTransparentWindow : Window
 
         _surface = new SelectionSurface { IsHitTestVisible = false };
         Content = _surface;
-
-        if (lockCursorToWindow)
-        {
-            Helpers.LockCursorToWindow(this);
-        }
 
         ApplyToolWindowStyle();
         Opened += OnOpened;

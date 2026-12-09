@@ -57,7 +57,7 @@ public static class WindowsImageInterop
         return new Size(info.Width, info.Height);
     }
 
-    public static SKBitmap FromHBitmap(IntPtr handle, bool preserveAlpha = false)
+    public static unsafe SKBitmap FromHBitmap(IntPtr handle, bool preserveAlpha = false)
     {
         Size size = GetBitmapSize(handle);
         SKBitmap result = new(new SKImageInfo(size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul));
@@ -67,7 +67,11 @@ public static class WindowsImageInterop
             BITMAPINFOHEADER header = new(size.Width, -size.Height, 32) { biSize = 40, biSizeImage = checked((uint)size.Width * (uint)size.Height * 4) };
             if (GetDIBits(dc, handle, 0, (uint)size.Height, result.GetPixels(), ref header, 0) != size.Height)
                 throw new Win32Exception();
-            if (!preserveAlpha) SetOpaque(result);
+            if (!preserveAlpha)
+            {
+                Span<uint> pixels = new((void*)result.GetPixels(), size.Width * size.Height);
+                SetOpaque(pixels, pixels);
+            }
             return result;
         }
         catch { result.Dispose(); throw; }
@@ -82,7 +86,7 @@ public static class WindowsImageInterop
         if (source == IntPtr.Zero) throw new Win32Exception();
         try
         {
-            // No background erase: BitBlt covers the whole surface, the DIB section starts zeroed and SetOpaque turns any gap black.
+            // BitBlt writes every pixel, so the capture skips the background fill.
             return DrawNative(rectangle.Size, null, dc =>
             {
                 if (!NativeMethods.BitBlt(dc, 0, 0, rectangle.Width, rectangle.Height, source,
@@ -105,22 +109,26 @@ public static class WindowsImageInterop
             handle = NativeMethods.CreateDIBSection(dc, ref header, 0, out IntPtr pixels, IntPtr.Zero, 0);
             if (handle == IntPtr.Zero) throw new Win32Exception();
             previous = NativeMethods.SelectObject(dc, handle);
-            using SKBitmap surface = new();
-            if (!surface.InstallPixels(new SKImageInfo(size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul), pixels, size.Width * 4))
-                throw new InvalidOperationException("Unable to access Windows image pixels.");
-            if (background is SKColor color) surface.Erase(color);
-            if (drawBackground != null)
+            if (background != null || drawBackground != null)
             {
-                using SKCanvas canvas = new(surface);
-                drawBackground(canvas);
-                canvas.Flush();
+                using SKBitmap surface = new();
+                if (!surface.InstallPixels(new SKImageInfo(size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul), pixels, size.Width * 4))
+                    throw new InvalidOperationException("Unable to access Windows image pixels.");
+                surface.Erase(background ?? SKColors.Black);
+                if (drawBackground != null)
+                {
+                    using SKCanvas canvas = new(surface);
+                    drawBackground(canvas);
+                    canvas.Flush();
+                }
             }
             draw(dc);
             GdiFlush();
-            // GDI mask operations can clear alpha. Restore it before Skia copies
-            // the pixels, otherwise transparent RGB values are discarded.
-            SetOpaque(surface);
-            return CopyPixels(surface);
+            // GDI clears alpha. Copy the pixels out of the GDI bitmap and make every pixel opaque in the same pass.
+            SKBitmap result = new(new SKImageInfo(size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul));
+            int count = size.Width * size.Height;
+            SetOpaque(new ReadOnlySpan<uint>((void*)pixels, count), new Span<uint>((void*)result.GetPixels(), count));
+            return result;
         }
         finally
         {
@@ -195,43 +203,20 @@ public static class WindowsImageInterop
         return (System.Drawing.Icon)icon.Clone();
     }
 
-    // Width, Height, RowBytes and GetPixels are native calls, so read them once instead of per pixel.
-    private static unsafe void SetOpaque(SKBitmap bitmap)
+    /// <summary>Copies BGRA pixels and sets alpha to 255. The source and the target can be the same pixels.</summary>
+    private static void SetOpaque(ReadOnlySpan<uint> source, Span<uint> target)
     {
-        int width = bitmap.Width, height = bitmap.Height, rowBytes = bitmap.RowBytes;
-        byte* pixels = (byte*)bitmap.GetPixels();
-        Vector<uint> alpha = new(0xFF000000);
-        for (int y = 0; y < height; y++)
+        const uint Alpha = 0xFF000000;
+        Vector<uint> alpha = new(Alpha);
+        int index = 0;
+        for (; index <= source.Length - Vector<uint>.Count; index += Vector<uint>.Count)
         {
-            Span<uint> row = new(pixels + (nint)y * rowBytes, width);
-            Span<Vector<uint>> vectors = MemoryMarshal.Cast<uint, Vector<uint>>(row);
-            for (int i = 0; i < vectors.Length; i++) vectors[i] |= alpha;
-            for (int x = vectors.Length * Vector<uint>.Count; x < width; x++) row[x] |= 0xFF000000;
+            (new Vector<uint>(source[index..]) | alpha).CopyTo(target[index..]);
         }
-        bitmap.NotifyPixelsChanged();
-    }
 
-    // SKBitmap.Copy draws through a shader, which is several times slower than copying the rows for a same-format clone.
-    private static unsafe SKBitmap CopyPixels(SKBitmap source)
-    {
-        SKBitmap result = new(source.Info);
-        try
+        for (; index < source.Length; index++)
         {
-            int height = source.Height, sourceRowBytes = source.RowBytes, resultRowBytes = result.RowBytes;
-            int rowLength = source.Width * source.BytesPerPixel;
-            byte* from = (byte*)source.GetPixels(), to = (byte*)result.GetPixels();
-            if (sourceRowBytes == resultRowBytes)
-            {
-                Buffer.MemoryCopy(from, to, (long)resultRowBytes * height, (long)sourceRowBytes * height);
-            }
-            else
-            {
-                for (int y = 0; y < height; y++)
-                    Buffer.MemoryCopy(from + (nint)y * sourceRowBytes, to + (nint)y * resultRowBytes, resultRowBytes, rowLength);
-            }
-            result.NotifyPixelsChanged();
-            return result;
+            target[index] = source[index] | Alpha;
         }
-        catch { result.Dispose(); throw; }
     }
 }

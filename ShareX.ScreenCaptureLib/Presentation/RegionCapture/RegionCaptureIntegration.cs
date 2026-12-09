@@ -32,7 +32,9 @@ using ShareX.ImageEditor.Integration;
 using SkiaSharp;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace ShareX.ScreenCaptureLib.Presentation.RegionCapture;
@@ -52,6 +54,11 @@ public static class RegionCaptureIntegration
         LastRegionRectangles = regions;
     }
 
+    /// <summary>
+    /// Shows region selection for a frozen screenshot. When <see cref="AvaloniaRegionCaptureRequest.CaptureMonitor"/>
+    /// is set, every monitor gets its own window: the cursor moves freely between monitors, and only the window
+    /// under the cursor redraws during a drag.
+    /// </summary>
     public static Task<AvaloniaRegionCaptureResult?> CaptureAsync(AvaloniaRegionCaptureRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -62,8 +69,7 @@ public static class RegionCaptureIntegration
         }
         catch (Exception ex)
         {
-            request.Screenshot.Dispose();
-            request.CursorBitmap?.Dispose();
+            DisposeRequest(request);
             return Task.FromException<AvaloniaRegionCaptureResult?>(ex);
         }
 
@@ -72,22 +78,12 @@ public static class RegionCaptureIntegration
 
         Dispatcher.UIThread.Post(async () =>
         {
-            RegionCaptureWindow? window = null;
-
             try
             {
-                ImageEditorIntegration.Initialize();
-                window = new RegionCaptureWindow(request);
-                completion.TrySetResult(await window.CaptureAsync());
+                completion.TrySetResult(await ShowWindowsAsync(request));
             }
             catch (Exception ex)
             {
-                if (window == null || !window.IsVisible)
-                {
-                    request.Screenshot.Dispose();
-                    request.CursorBitmap?.Dispose();
-                }
-
                 completion.TrySetException(ex);
             }
         });
@@ -95,65 +91,276 @@ public static class RegionCaptureIntegration
         return completion.Task;
     }
 
+    // A selection window that is built and not shown yet. The window layout takes 40-110 ms to build.
+    private static RegionCaptureWindow? _spareWindow;
+
     /// <summary>
-    /// Builds a region capture window once without showing it, so the first capture after startup does not pay
-    /// for JIT, XAML loading, styles, templates, icons and font enumeration. Must run on the UI thread.
-    /// Uses default options so the user's settings are never touched.
+    /// Builds a selection window while the app is idle. The next region capture shows this window, so the capture does
+    /// not wait for the window layout to build. Must run on the UI thread.
     /// </summary>
     public static void WarmUp()
     {
-        RegionCaptureWindow? window = null;
+        if (_spareWindow != null)
+        {
+            return;
+        }
 
         try
         {
             AvaloniaBootstrapper.EnsureInitialized();
             ImageEditorIntegration.Initialize();
-
-            const int size = 64;
-            SKBitmap screenshot = new SKBitmap(size, size);
-
-            try
-            {
-                window = new RegionCaptureWindow(new AvaloniaRegionCaptureRequest
-                {
-                    Screenshot = screenshot,
-                    ScreenBounds = new Rectangle(0, 0, size, size),
-                    RegionCaptureOptions = new RegionCaptureOptions(),
-                    ImageEditorOptions = new ImageEditorOptions()
-                });
-            }
-            catch
-            {
-                screenshot.Dispose();
-                throw;
-            }
-
-            window.WarmUpHidden();
+            _spareWindow = new RegionCaptureWindow();
         }
         catch (Exception e)
         {
             DebugHelper.WriteException(e, "Region capture warm-up failed.");
         }
-        finally
+    }
+
+    private static async Task<AvaloniaRegionCaptureResult?> ShowWindowsAsync(AvaloniaRegionCaptureRequest request)
+    {
+        List<RegionCaptureWindow> windows = [];
+        List<Task<AvaloniaRegionCaptureResult?>> captures = [];
+        IReadOnlyList<SimpleWindowInfo>? windowRegions = null;
+
+        // Window detection skips every selection window, including the windows that open while detection runs. A
+        // selection window covers a whole monitor, so detection must skip the window during the enumeration: a detected
+        // selection window hides every control on the monitor, for example the page area of a browser.
+        List<IntPtr> overlayHandles = [];
+
+        void ApplyWindowRegions()
+        {
+            if (windowRegions == null)
+            {
+                return;
+            }
+
+            foreach (RegionCaptureWindow window in windows)
+            {
+                window.SetWindowRegions(windowRegions);
+            }
+        }
+
+        void Show(AvaloniaRegionCaptureRequest monitorRequest)
+        {
+            RegionCaptureWindow? window = _spareWindow;
+            _spareWindow = null;
+
+            try
+            {
+                window ??= new RegionCaptureWindow();
+                lock (overlayHandles)
+                {
+                    overlayHandles.Add(window.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero);
+                }
+
+                captures.Add(window.CaptureAsync(monitorRequest));
+            }
+            catch
+            {
+                if (window == null || !window.IsVisible)
+                {
+                    window?.Close();
+                    DisposeRequest(monitorRequest);
+                }
+                else
+                {
+                    window.CancelCapture();
+                }
+
+                throw;
+            }
+
+            windows.Add(window);
+            window.OtherWindowKeepsKeyboard = () => windows.Any(other => other != window && other.KeepsKeyboard);
+            window.SelectionStarted += (sender, e) =>
+            {
+                foreach (RegionCaptureWindow other in windows.Where(other => other != sender))
+                {
+                    other.ClearSelectionForOtherMonitor();
+                }
+            };
+            ApplyWindowRegions();
+        }
+
+        // Screenshots of the other monitors that no window owns yet.
+        Queue<(Rectangle Bounds, Task<SKBitmap?> Screenshot)> otherMonitors = new();
+
+        try
         {
             try
             {
-                // Closing a window that was never shown releases its native handle and runs OnClosed,
-                // which disposes the workspace, the screenshot and the view model.
-                window?.Close();
+                ImageEditorIntegration.Initialize();
             }
-            catch (Exception e)
+            catch
             {
-                DebugHelper.WriteException(e, "Region capture warm-up cleanup failed.");
+                DisposeRequest(request);
+                throw;
+            }
+
+            // Capture the other monitors off the UI thread while the first window opens. All monitors then show the
+            // same moment, and a slow USB (DisplayLink) monitor does not delay the first window.
+            if (request.CaptureMonitor is { } captureMonitor)
+            {
+                foreach (Rectangle bounds in GetOtherMonitors(request.ScreenBounds))
+                {
+                    otherMonitors.Enqueue((bounds, Task.Run<SKBitmap?>(() => captureMonitor(bounds))));
+                }
+            }
+
+            Show(request);
+            LogFirstDraw(windows[0], request.StartTimestamp);
+
+            if (request.RegionCaptureOptions.DetectWindows)
+            {
+                _ = LoadWindowRegionsAsync(request.RegionCaptureOptions, overlayHandles, regions =>
+                {
+                    windowRegions = regions;
+                    ApplyWindowRegions();
+                });
+            }
+
+            while (otherMonitors.TryPeek(out (Rectangle Bounds, Task<SKBitmap?> Screenshot) monitor))
+            {
+                // Let the open windows draw before the next window takes the UI thread, so the monitor under the cursor
+                // shows first and stays responsive while the other windows open.
+                await WhenDrawnAsync(windows[^1], captures[^1]);
+
+                SKBitmap? screenshot;
+                try
+                {
+                    screenshot = await monitor.Screenshot;
+                }
+                catch (Exception ex)
+                {
+                    // Keep selection on the monitors that opened, for example when a monitor disconnects.
+                    DebugHelper.WriteException(ex);
+                    screenshot = null;
+                }
+
+                otherMonitors.Dequeue();
+
+                if (screenshot == null)
+                {
+                    continue;
+                }
+
+                // The user can finish or cancel on the first monitor before every monitor opens.
+                if (captures.Any(capture => capture.IsCompleted))
+                {
+                    screenshot.Dispose();
+                    continue;
+                }
+
+                Show(new AvaloniaRegionCaptureRequest
+                {
+                    Screenshot = screenshot,
+                    ScreenshotIsOpaque = request.ScreenshotIsOpaque,
+                    ScreenBounds = monitor.Bounds,
+                    RegionCaptureOptions = request.RegionCaptureOptions,
+                    ImageEditorOptions = request.ImageEditorOptions,
+                    EnableAnnotations = request.EnableAnnotations,
+                    AllowMultipleRegions = request.AllowMultipleRegions
+                });
             }
         }
+        catch
+        {
+            foreach ((Rectangle _, Task<SKBitmap?> screenshot) in otherMonitors)
+            {
+                _ = screenshot.ContinueWith(task => task.Result?.Dispose(), TaskContinuationOptions.OnlyOnRanToCompletion);
+            }
+
+            foreach (RegionCaptureWindow window in windows)
+            {
+                window.CancelCapture();
+            }
+
+            throw;
+        }
+
+        Task<AvaloniaRegionCaptureResult?> first = await Task.WhenAny(captures);
+        foreach (RegionCaptureWindow window in windows)
+        {
+            window.CancelCapture();
+        }
+
+        Dispatcher.UIThread.Post(WarmUp, DispatcherPriority.ApplicationIdle);
+
+        foreach (Task<AvaloniaRegionCaptureResult?> capture in captures.Where(capture => capture != first))
+        {
+            _ = capture.ContinueWith(task => DebugHelper.WriteException(task.Exception!),
+                TaskContinuationOptions.OnlyOnFaulted);
+        }
+
+        return await first;
+    }
+
+    // The second animation frame starts after the first frame of the window drew.
+    private static void LogFirstDraw(RegionCaptureWindow window, long startTimestamp)
+    {
+        window.RequestAnimationFrame(_ =>
+        {
+            if (window.IsVisible)
+            {
+                window.RequestAnimationFrame(_ => DebugHelper.WriteLine(
+                    $"Region capture shown in {Stopwatch.GetElapsedTime(startTimestamp).TotalMilliseconds:F0} ms."));
+            }
+        });
+    }
+
+    // Esc can close a window before the window draws, so the window result also ends the wait.
+    private static Task WhenDrawnAsync(RegionCaptureWindow window, Task<AvaloniaRegionCaptureResult?> capture)
+    {
+        if (capture.IsCompleted)
+        {
+            return Task.CompletedTask;
+        }
+
+        TaskCompletionSource drawn = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        window.RequestAnimationFrame(_ => drawn.TrySetResult());
+        return Task.WhenAny(drawn.Task, capture);
+    }
+
+    private static Rectangle[] GetOtherMonitors(Rectangle shown)
+    {
+        return DesktopScreen.AllScreens
+            .Select(screen => screen.Bounds)
+            .Where(bounds => bounds != shown && bounds.Width > 0 && bounds.Height > 0)
+            .ToArray();
+    }
+
+    private static async Task LoadWindowRegionsAsync(RegionCaptureOptions options, List<IntPtr> ignoreHandles,
+        Action<IReadOnlyList<SimpleWindowInfo>> loaded)
+    {
+        try
+        {
+            WindowsRectangleList list = new WindowsRectangleList
+            {
+                IgnoreHandleList = ignoreHandles,
+                IncludeChildWindows = options.DetectControls,
+                Timeout = 5000
+            };
+
+            loaded(await Task.Run(list.GetWindowInfoList));
+        }
+        catch (Exception ex)
+        {
+            DebugHelper.WriteException(ex);
+        }
+    }
+
+    private static void DisposeRequest(AvaloniaRegionCaptureRequest request)
+    {
+        request.Screenshot.Dispose();
+        request.CursorBitmap?.Dispose();
     }
 
     /// <summary>
     /// Lets the user draw a rectangle over the live desktop and returns it in screen pixels, or null when cancelled.
     /// The selection window is closed when the task completes, so the caller can capture the screen right after.
     /// </summary>
-    public static Task<Rectangle?> SelectTransparentRegionAsync(Rectangle screenBounds, bool lockCursorToWindow)
+    public static Task<Rectangle?> SelectTransparentRegionAsync(Rectangle screenBounds)
     {
         AvaloniaBootstrapper.EnsureInitialized();
 
@@ -163,7 +370,7 @@ public static class RegionCaptureIntegration
         {
             try
             {
-                RegionCaptureTransparentWindow window = new(screenBounds, lockCursorToWindow);
+                RegionCaptureTransparentWindow window = new(screenBounds);
                 Rectangle? selection = await window.SelectAsync();
 
                 if (selection is Rectangle rectangle)

@@ -30,6 +30,7 @@ using ShareX.ImageEditor.Integration;
 using ShareX.ScreenCaptureLib.Presentation.RegionCapture;
 using SkiaSharp;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
 using Bitmap = SkiaSharp.SKBitmap;
@@ -128,6 +129,7 @@ public static class RegionCaptureTasks
 
     private static async Task<AvaloniaRegionCaptureResult?> CaptureAsync(RegionCaptureOptions? options)
     {
+        long startTimestamp = Stopwatch.GetTimestamp();
         options ??= new RegionCaptureOptions();
 
         Screenshot screenshot = new Screenshot
@@ -135,14 +137,14 @@ public static class RegionCaptureTasks
             CaptureCursor = false
         };
 
-        Rectangle screenBounds = options.ActiveMonitorMode
+        Rectangle screenBounds = options.ActiveMonitorOnly
             ? CaptureHelpers.GetActiveScreenBounds()
             : CaptureHelpers.GetScreenBounds();
 
         // The capture is already a new bitmap owned by this request, so it is handed over without a copy.
-        SKBitmap frozenScreenshot = options.ActiveMonitorMode
-            ? screenshot.CaptureActiveMonitor()
-            : screenshot.CaptureFullscreen();
+        SKBitmap frozenScreenshot = options.ActiveMonitorOnly
+            ? screenshot.CaptureMonitor(screenBounds)
+            : screenshot.CaptureRectangle(screenBounds);
 
         AvaloniaRegionCaptureRequest request = new AvaloniaRegionCaptureRequest
         {
@@ -152,7 +154,9 @@ public static class RegionCaptureTasks
             ScreenBounds = screenBounds,
             RegionCaptureOptions = options,
             ImageEditorOptions = new ImageEditorOptions(),
-            EnableAnnotations = false
+            EnableAnnotations = false,
+            CaptureMonitor = options.ActiveMonitorOnly ? screenshot.CaptureMonitor : null,
+            StartTimestamp = startTimestamp
         };
 
         return await RegionCaptureIntegration.CaptureAsync(request);
