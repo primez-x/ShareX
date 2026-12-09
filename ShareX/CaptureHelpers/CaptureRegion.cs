@@ -28,6 +28,7 @@ using ShareX.ScreenCaptureLib;
 using ShareX.ScreenCaptureLib.Presentation.RegionCapture;
 using SkiaSharp;
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
 using Bitmap = SkiaSharp.SKBitmap;
@@ -53,6 +54,7 @@ namespace ShareX
 
         protected async Task<TaskMetadata> ExecuteRegionCaptureAvaloniaAsync(TaskSettings taskSettings)
         {
+            long startTimestamp = Stopwatch.GetTimestamp();
             Screenshot screenshot = TaskHelpers.GetScreenshot(taskSettings);
             screenshot.CaptureCursor = false;
 
@@ -63,8 +65,8 @@ namespace ShareX
 
             // The capture is already a new bitmap owned by this request, so it is handed over without a copy.
             SKBitmap frozenScreenshot = activeMonitorMode
-                ? screenshot.CaptureActiveMonitor()
-                : screenshot.CaptureFullscreen();
+                ? screenshot.CaptureMonitor(screenBounds)
+                : screenshot.CaptureRectangle(screenBounds);
 
             SKBitmap cursorBitmap = null;
             Point cursorPosition = Point.Empty;
@@ -92,7 +94,9 @@ namespace ShareX
                 EnableAnnotations = !taskSettings.AdvancedSettings.RegionCaptureDisableAnnotation,
                 AllowMultipleRegions = true,
                 CursorBitmap = cursorBitmap,
-                CursorPosition = cursorPosition
+                CursorPosition = cursorPosition,
+                CaptureMonitor = activeMonitorMode ? screenshot.CaptureMonitor : null,
+                StartTimestamp = startTimestamp
             };
 
             AvaloniaRegionCaptureResult result = await RegionCaptureIntegration.CaptureAsync(request);

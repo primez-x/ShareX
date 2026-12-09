@@ -34,6 +34,10 @@ namespace ShareX.ScreenCaptureLib
 {
     public class WindowsRectangleList
     {
+        /// <summary>
+        /// Windows that detection skips. A skipped window does not hide the controls of the windows below. To add a window
+        /// while <see cref="GetWindowInfoList"/> runs on another thread, lock the list.
+        /// </summary>
         public List<IntPtr> IgnoreHandleList { get; set; } = new List<IntPtr>();
         public List<string> IgnoreClassNameList { get; set; } = new List<string>()
         {
@@ -108,9 +112,12 @@ namespace ShareX.ScreenCaptureLib
                 return false;
             }
 
-            if (IgnoreHandleList.Contains(handle))
+            lock (IgnoreHandleList)
             {
-                return true;
+                if (IgnoreHandleList.Contains(handle))
+                {
+                    return true;
+                }
             }
 
             WindowInfo windowInfo = new WindowInfo(handle);
