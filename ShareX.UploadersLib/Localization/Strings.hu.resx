@@ -265,15 +265,6 @@
   <data name="DestinationSettings_Category_File_uploaders" xml:space="preserve">
     <value>Fájlfeltöltők</value>
   </data>
-  <data name="DestinationSettings_Category_Image_uploaders" xml:space="preserve">
-    <value>Képfeltöltők</value>
-  </data>
-  <data name="DestinationSettings_Category_Text_uploaders" xml:space="preserve">
-    <value>Szövegfeltöltők</value>
-  </data>
-  <data name="DestinationSettings_Category_URL_shorteners" xml:space="preserve">
-    <value>URL-rövidítők</value>
-  </data>
   <data name="DestinationSettings_Complete_authorization" xml:space="preserve">
     <value>Engedélyezés befejezése</value>
   </data>

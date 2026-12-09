@@ -265,15 +265,6 @@
   <data name="DestinationSettings_Category_File_uploaders" xml:space="preserve">
     <value>파일 업로더</value>
   </data>
-  <data name="DestinationSettings_Category_Image_uploaders" xml:space="preserve">
-    <value>이미지 업로더</value>
-  </data>
-  <data name="DestinationSettings_Category_Text_uploaders" xml:space="preserve">
-    <value>텍스트 업로더</value>
-  </data>
-  <data name="DestinationSettings_Category_URL_shorteners" xml:space="preserve">
-    <value>URL 단축 서비스</value>
-  </data>
   <data name="DestinationSettings_Complete_authorization" xml:space="preserve">
     <value>인증 완료</value>
   </data>

@@ -68,7 +68,6 @@ internal sealed class MainMenuBuilder
             new(Strings.MainMenuBuilder_TaskSettings, AppIcons.Sliders, () => Run(MainFormCommand.TaskSettings)),
             new(Strings.MainMenuBuilder_HotkeySettings, AppIcons.Keyboard, () => Run(MainFormCommand.HotkeySettings)),
             new(Strings.MainMenuBuilder_DestinationSettings, AppIcons.DestinationSettings, () => Run(MainFormCommand.DestinationSettings), uploadsEnabled),
-            new(Strings.MainMenuBuilder_CustomUploaderSettings, AppIcons.CustomUploaderSettings, () => Run(MainFormCommand.CustomUploaderSettings), uploadsEnabled),
             new(Strings.MainMenuBuilder_ScreenshotsFolder, AppIcons.ScreenshotsFolder, () => Run(MainFormCommand.ScreenshotsFolder)),
             new(Strings.MainMenuBuilder_History, AppIcons.History, () => Run(MainFormCommand.History)),
             new(Strings.MainMenuBuilder_ImageHistory, AppIcons.ImageHistory, () => Run(MainFormCommand.ImageHistory)),
@@ -102,7 +101,6 @@ internal sealed class MainMenuBuilder
                 ApplicationState.Settings.DisableHotkeys ? AppIcons.Keyboard : AppIcons.KeyboardOff,
                 () => TaskHelpers.ToggleHotkeys()),
             Item(Strings.MainMenuBuilder_DestinationSettings, AppIcons.DestinationSettings, () => Run(MainFormCommand.DestinationSettings), uploadsEnabled),
-            Item(Strings.MainMenuBuilder_CustomUploaderSettings, AppIcons.CustomUploaderSettings, () => Run(MainFormCommand.CustomUploaderSettings), uploadsEnabled),
             MainMenuEntry.Separator(),
             Item(Strings.MainMenuBuilder_ScreenshotsFolder, AppIcons.ScreenshotsFolder, () => Run(MainFormCommand.ScreenshotsFolder)),
             Item(Strings.MainMenuBuilder_History, AppIcons.History, () => Run(MainFormCommand.History)),
@@ -234,8 +232,7 @@ internal sealed class MainMenuBuilder
             Item(Strings.MainMenuBuilder_UploadClipboard, AppIcons.UploadClipboard, () => UploadManager.ClipboardUploadMainWindow()),
             Item(Strings.MainMenuBuilder_UploadText, AppIcons.FileText, async () => await UploadManager.ShowTextUploadDialog()),
             Item(Strings.MainMenuBuilder_UploadUrl, AppIcons.Link, async () => await UploadManager.UploadURL()),
-            Item(Strings.MainMenuBuilder_DragAndDropUpload, AppIcons.DragDropUpload, () => TaskHelpers.OpenDropWindow()),
-            Item(Strings.MainMenuBuilder_ShortenUrl, AppIcons.ShortLink, async () => await UploadManager.ShowShortenURLDialog())
+            Item(Strings.MainMenuBuilder_DragAndDropUpload, AppIcons.DragDropUpload, () => TaskHelpers.OpenDropWindow())
         };
     }
 
@@ -425,8 +422,10 @@ internal sealed class MainMenuBuilder
             boldWhenChecked: true)).ToArray();
     }
 
+    // URL shortening and URL sharing send the link to a public service, so UploadPolicy blocks them.
     internal static IReadOnlyList<(AfterUploadTasks Task, string Header, string Icon)> GetAfterUploadTaskMenuOptions() =>
         Helpers.GetEnums<AfterUploadTasks>().Skip(1)
+            .Where(task => task is not (AfterUploadTasks.UseURLShortener or AfterUploadTasks.ShareURL))
             .Select(task => (task, task.GetLocalizedDescription(), GetAfterUploadTaskIcon(task)))
             .ToArray();
 
@@ -461,8 +460,6 @@ internal sealed class MainMenuBuilder
     private static string GetAfterUploadTaskIcon(AfterUploadTasks task) => task switch
     {
         AfterUploadTasks.ShowAfterUploadWindow => AppIcons.Window,
-        AfterUploadTasks.UseURLShortener => AppIcons.ShortLink,
-        AfterUploadTasks.ShareURL => AppIcons.Share,
         AfterUploadTasks.CopyURLToClipboard => AppIcons.ClipboardLink,
         AfterUploadTasks.OpenURL => AppIcons.ExternalLink,
         AfterUploadTasks.ShowQRCode => AppIcons.QrCode,
@@ -477,85 +474,35 @@ internal sealed class MainMenuBuilder
         return new List<MainMenuEntry>
         {
             Parent(Strings.TaskSettingsForm_UpdateUploaderMenuNames_Image_uploader___0_,
-                () => GetImageUploaderName(settings), AppIcons.Image, () => BuildImageDestinations(settings)),
+                () => settings.ImageFileDestination.GetLocalizedDescription(), AppIcons.Image, () => BuildFileDestinations(
+                settings.ImageFileDestination,
+                value =>
+                {
+                    settings.ImageDestination = ImageDestination.FileUploader;
+                    settings.ImageFileDestination = value;
+                })),
             Parent(Strings.TaskSettingsForm_UpdateUploaderMenuNames_Text_uploader___0_,
-                () => GetTextUploaderName(settings), AppIcons.FileText, () => BuildTextDestinations(settings)),
+                () => settings.TextFileDestination.GetLocalizedDescription(), AppIcons.FileText, () => BuildFileDestinations(
+                settings.TextFileDestination,
+                value =>
+                {
+                    settings.TextDestination = TextDestination.FileUploader;
+                    settings.TextFileDestination = value;
+                })),
             Parent(Strings.TaskSettingsForm_UpdateUploaderMenuNames_File_uploader___0_,
-                () => settings.FileDestination.GetLocalizedDescription(), AppIcons.FileUpload, () => BuildEnumDestinations(
+                () => settings.FileDestination.GetLocalizedDescription(), AppIcons.FileUpload, () => BuildFileDestinations(
                 settings.FileDestination,
-                value => settings.FileDestination = value)),
-            Parent(Strings.TaskSettingsForm_UpdateUploaderMenuNames_URL_shortener___0_,
-                () => settings.URLShortenerDestination.GetLocalizedDescription(), AppIcons.ShortLink, () => BuildEnumDestinations(
-                settings.URLShortenerDestination,
-                value => settings.URLShortenerDestination = value)),
-            Parent(Strings.TaskSettingsForm_UpdateUploaderMenuNames_URL_sharing_service___0_,
-                () => settings.URLSharingServiceDestination.GetLocalizedDescription(), AppIcons.Share, () => BuildEnumDestinations(
-                settings.URLSharingServiceDestination,
-                value => settings.URLSharingServiceDestination = value))
+                value => settings.FileDestination = value))
         };
     }
 
-    private static string GetImageUploaderName(TaskSettings settings)
+    private static IReadOnlyList<MainMenuEntry> BuildFileDestinations(FileDestination selected, Action<FileDestination> setValue)
     {
-        return settings.ImageDestination == ImageDestination.FileUploader
-            ? settings.ImageFileDestination.GetLocalizedDescription()
-            : settings.ImageDestination.GetLocalizedDescription();
-    }
-
-    private static string GetTextUploaderName(TaskSettings settings)
-    {
-        return settings.TextDestination == TextDestination.FileUploader
-            ? settings.TextFileDestination.GetLocalizedDescription()
-            : settings.TextDestination.GetLocalizedDescription();
-    }
-
-    private static IReadOnlyList<MainMenuEntry> BuildImageDestinations(TaskSettings settings)
-    {
-        return Helpers.GetEnums<ImageDestination>().Select(value => new MainMenuEntry(
-            value.GetLocalizedDescription(),
-            string.Empty,
-            () => settings.ImageDestination = value,
-            createChildren: value == ImageDestination.FileUploader
-                ? () => BuildEnumDestinations(settings.ImageFileDestination,
-                    selected =>
-                    {
-                        settings.ImageDestination = ImageDestination.FileUploader;
-                        settings.ImageFileDestination = selected;
-                    })
-                : null,
-            isChecked: settings.ImageDestination == value,
-            toggleType: MainMenuToggleType.Radio,
-            staysOpenOnClick: true,
-            boldWhenChecked: true)).ToArray();
-    }
-
-    private static IReadOnlyList<MainMenuEntry> BuildTextDestinations(TaskSettings settings)
-    {
-        return Helpers.GetEnums<TextDestination>().Select(value => new MainMenuEntry(
-            value.GetLocalizedDescription(),
-            string.Empty,
-            () => settings.TextDestination = value,
-            createChildren: value == TextDestination.FileUploader
-                ? () => BuildEnumDestinations(settings.TextFileDestination,
-                    selected =>
-                    {
-                        settings.TextDestination = TextDestination.FileUploader;
-                        settings.TextFileDestination = selected;
-                    })
-                : null,
-            isChecked: settings.TextDestination == value,
-            toggleType: MainMenuToggleType.Radio,
-            staysOpenOnClick: true,
-            boldWhenChecked: true)).ToArray();
-    }
-
-    private static IReadOnlyList<MainMenuEntry> BuildEnumDestinations<T>(T selected, Action<T> setValue) where T : struct, Enum
-    {
-        return Helpers.GetEnums<T>().Select(value => new MainMenuEntry(
+        return UploadPolicy.GetAllowed<FileDestination>().Select(value => new MainMenuEntry(
             value.GetLocalizedDescription(),
             string.Empty,
             () => setValue(value),
-            isChecked: EqualityComparer<T>.Default.Equals(selected, value),
+            isChecked: selected == value,
             toggleType: MainMenuToggleType.Radio,
             staysOpenOnClick: true,
             boldWhenChecked: true)).ToArray();
@@ -570,9 +517,7 @@ internal sealed class MainMenuBuilder
             Item(Strings.MainMenuBuilder_DisplayDiagnostics, AppIcons.Monitor, () => Run(MainFormCommand.DisplayDiagnostics)),
             Item(Strings.MainMenuBuilder_TestImageUpload, AppIcons.ImageUpload, () => Run(MainFormCommand.TestImageUpload), uploadsEnabled),
             Item(Strings.MainMenuBuilder_TestTextUpload, AppIcons.FileUpload, () => Run(MainFormCommand.TestTextUpload), uploadsEnabled),
-            Item(Strings.MainMenuBuilder_TestFileUpload, AppIcons.Upload, () => Run(MainFormCommand.TestFileUpload), uploadsEnabled),
-            Item(Strings.MainMenuBuilder_TestUrlShortener, AppIcons.ShortLink, () => Run(MainFormCommand.TestUrlShortener), uploadsEnabled),
-            Item(Strings.MainMenuBuilder_TestUrlSharing, AppIcons.Share, () => Run(MainFormCommand.TestUrlSharing), uploadsEnabled)
+            Item(Strings.MainMenuBuilder_TestFileUpload, AppIcons.Upload, () => Run(MainFormCommand.TestFileUpload), uploadsEnabled)
         };
     }
 

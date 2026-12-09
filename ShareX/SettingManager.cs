@@ -241,6 +241,13 @@ namespace ShareX
 
         private static void ApplicationConfigBackwardCompatibilityTasks()
         {
+            DefaultTaskSettings.EnforceUploadPolicy(true);
+
+            foreach (QuickTaskInfo preset in Settings.QuickTaskPresets ?? [])
+            {
+                preset.AfterUploadTasks = preset.AfterUploadTasks.Remove(AfterUploadTasks.UseURLShortener, AfterUploadTasks.ShareURL);
+            }
+
             if (SystemOptions.DisableUpload)
             {
                 DefaultTaskSettings.AfterCaptureJob = DefaultTaskSettings.AfterCaptureJob.Remove(AfterCaptureTasks.UploadImageToHost);
@@ -329,6 +336,11 @@ namespace ShareX
 
         private static void HotkeysConfigBackwardCompatibilityTasks()
         {
+            foreach (TaskSettings taskSettings in HotkeysConfig.Hotkeys.Select(x => x.TaskSettings).Where(x => x != null))
+            {
+                taskSettings.EnforceUploadPolicy(!taskSettings.UseDefaultDestinations);
+            }
+
             if (SystemOptions.DisableUpload)
             {
                 foreach (TaskSettings taskSettings in HotkeysConfig.Hotkeys.Select(x => x.TaskSettings))

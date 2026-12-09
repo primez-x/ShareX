@@ -265,15 +265,6 @@
   <data name="DestinationSettings_Category_File_uploaders" xml:space="preserve">
     <value>ตัวอัปโหลดไฟล์</value>
   </data>
-  <data name="DestinationSettings_Category_Image_uploaders" xml:space="preserve">
-    <value>ตัวอัปโหลดรูปภาพ</value>
-  </data>
-  <data name="DestinationSettings_Category_Text_uploaders" xml:space="preserve">
-    <value>ตัวอัปโหลดข้อความ</value>
-  </data>
-  <data name="DestinationSettings_Category_URL_shorteners" xml:space="preserve">
-    <value>ตัวย่อ URL</value>
-  </data>
   <data name="DestinationSettings_Complete_authorization" xml:space="preserve">
     <value>เสร็จสมบูรณ์ การอนุญาต</value>
   </data>

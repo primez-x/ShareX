@@ -172,8 +172,8 @@ public partial class QuickTaskMenuEditorWindow : Window
             ? Strings.QuickTaskMenuEditorWindow_AddQuickTask
             : Strings.QuickTaskMenuEditorWindow_EditQuickTask;
         TaskNameBox.Text = task.Name ?? string.Empty;
-        _afterCaptureOptions = CreateFlagOptions(task.AfterCaptureTasks);
-        _afterUploadOptions = CreateFlagOptions(task.AfterUploadTasks);
+        _afterCaptureOptions = CreateFlagOptions(task.AfterCaptureTasks, Enum.GetValues<AfterCaptureTasks>());
+        _afterUploadOptions = CreateFlagOptions(task.AfterUploadTasks, MainMenuBuilder.GetAfterUploadTaskMenuOptions().Select(option => option.Task));
         AfterCaptureTaskOptions.ItemsSource = _afterCaptureOptions;
         AfterUploadTaskOptions.ItemsSource = _afterUploadOptions;
         UpdateEditorPreview();
@@ -186,12 +186,12 @@ public partial class QuickTaskMenuEditorWindow : Window
         }, DispatcherPriority.Input);
     }
 
-    private ObservableCollection<QuickTaskFlagItem> CreateFlagOptions<T>(T selected) where T : struct, Enum
+    private ObservableCollection<QuickTaskFlagItem> CreateFlagOptions<T>(T selected, IEnumerable<T> values) where T : struct, Enum
     {
         long selectedValue = Convert.ToInt64(selected);
         ObservableCollection<QuickTaskFlagItem> items = [];
 
-        foreach (T value in Enum.GetValues<T>().Where(value => Convert.ToInt64(value) != 0))
+        foreach (T value in values.Where(value => Convert.ToInt64(value) != 0))
         {
             long flag = Convert.ToInt64(value);
             QuickTaskFlagItem item = new(flag, value.GetLocalizedDescription(), (selectedValue & flag) == flag);

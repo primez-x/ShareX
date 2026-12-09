@@ -172,9 +172,6 @@
   <data name="AfterCaptureWindow_CopyPreviewImage" xml:space="preserve">
     <value>کپی تصویر پیش‌نمایش</value>
   </data>
-  <data name="AfterCaptureWindow_CustomUploader" xml:space="preserve">
-    <value>سفارشی [{0}]</value>
-  </data>
   <data name="AfterCaptureWindow_Destinations" xml:space="preserve">
     <value>مقصدها</value>
   </data>
@@ -931,9 +928,6 @@
   <data name="BeforeUploadWindow_CopyPreviewImage" xml:space="preserve">
     <value>کپی تصویر پیش‌نمایش</value>
   </data>
-  <data name="BeforeUploadWindow_CustomUploader" xml:space="preserve">
-    <value>سفارشی [{0}]</value>
-  </data>
   <data name="BeforeUploadWindow_Destination" xml:space="preserve">
     <value>مقصد</value>
   </data>
@@ -987,300 +981,6 @@
   </data>
   <data name="Confirmation" xml:space="preserve">
     <value>تأیید</value>
-  </data>
-  <data name="CustomUploaderKeyValueEditor_Add" xml:space="preserve">
-    <value>افزودن</value>
-  </data>
-  <data name="CustomUploaderKeyValueEditor_Name" xml:space="preserve">
-    <value>نام</value>
-  </data>
-  <data name="CustomUploaderKeyValueEditor_Remove" xml:space="preserve">
-    <value>حذف</value>
-  </data>
-  <data name="CustomUploaderKeyValueEditor_Value" xml:space="preserve">
-    <value>مقدار</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_AllRemoved" xml:space="preserve">
-    <value>همه بارگذارهای سفارشی حذف شدند.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Arguments" xml:space="preserve">
-    <value>آرگومان‌ها</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Base64Encoding" xml:space="preserve">
-    <value>رمزگذاری Base64</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Beautify" xml:space="preserve">
-    <value>زیباسازی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Body" xml:space="preserve">
-    <value>بدنه</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_BodyType" xml:space="preserve">
-    <value>نوع بدنه</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Capabilities" xml:space="preserve">
-    <value>قابلیت‌ها</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ChangesApplied" xml:space="preserve">
-    <value>تغییرات بلافاصله اعمال می‌شوند.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ClearAll" xml:space="preserve">
-    <value>پاک کردن همه...</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ClearConfirmation" xml:space="preserve">
-    <value>همه بارگذارهای سفارشی حذف شوند؟</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Close" xml:space="preserve">
-    <value>بستن</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ConfirmationTitle" xml:space="preserve">
-    <value>ShareX - تأیید</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_CreateOrImport" xml:space="preserve">
-    <value>یک بارگذار سفارشی بسازید یا فایل .sxcu را درون‌ریزی کنید.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_CustomUploaderFileType" xml:space="preserve">
-    <value>بارگذار سفارشی ShareX</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_DeletionURL" xml:space="preserve">
-    <value>نشانی حذف</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_DestinationRequired" xml:space="preserve">
-    <value>پیش از برون‌بری باید حداقل یک نوع مقصد انتخاب شود.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_DisplayOutputText" xml:space="preserve">
-    <value>نمایش متن خروجی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Duplicate" xml:space="preserve">
-    <value>تکثیر بارگذار انتخاب‌شده</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_DuplicateNamesNotAllowed" xml:space="preserve">
-    <value>نام تکراری مجاز نیست.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Duplicated" xml:space="preserve">
-    <value>بارگذار سفارشی تکثیر شد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Endpoint" xml:space="preserve">
-    <value>نقطه پایانی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Error" xml:space="preserve">
-    <value>خطا</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ErrorMessage" xml:space="preserve">
-    <value>پیام خطا</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Export" xml:space="preserve">
-    <value>برون‌ریزی بارگذار انتخاب‌شده...</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ExportAll" xml:space="preserve">
-    <value>برون‌ریزی همه...</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ExportAllDialogTitle" xml:space="preserve">
-    <value>برون‌بری همه بارگذارهای سفارشی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ExportDialogTitle" xml:space="preserve">
-    <value>برون‌بری بارگذار سفارشی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ExportedCount" xml:space="preserve">
-    <value>{0} بارگذار سفارشی برون‌بری شد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ExportedOne" xml:space="preserve">
-    <value>{0} برون‌بری شد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_FileFormName" xml:space="preserve">
-    <value>نام فرم پرونده</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_FileFormNameDescription" xml:space="preserve">
-    <value>نام فیلد multipart برای ارسال پرونده بارگذاری‌شده.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_FileUploader" xml:space="preserve">
-    <value>بارگذار فایل</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_FilteredUploaderCount" xml:space="preserve">
-    <value>{0} از {1}</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Guide" xml:space="preserve">
-    <value>راهنمای بارگذار سفارشی...</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Headers" xml:space="preserve">
-    <value>سرآیندها</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Identity" xml:space="preserve">
-    <value>هویت</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ImageUploader" xml:space="preserve">
-    <value>بارگذار تصویر</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Import" xml:space="preserve">
-    <value>درون‌ریزی...</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ImportDialogTitle" xml:space="preserve">
-    <value>درون‌ریزی بارگذارهای سفارشی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ImportedCount" xml:space="preserve">
-    <value>{0} بارگذار سفارشی درون‌ریزی شد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_JSONPathResponseValue" xml:space="preserve">
-    <value>مقدار پاسخ JSONPath</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Method" xml:space="preserve">
-    <value>روش</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Minify" xml:space="preserve">
-    <value>کوچک‌سازی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Name" xml:space="preserve">
-    <value>نام</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_NamePlaceholder" xml:space="preserve">
-    <value>اگر خالی باشد از میزبان درخواست استفاده می‌کند</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_New" xml:space="preserve">
-    <value>جدید</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_NewCreated" xml:space="preserve">
-    <value>بارگذار سفارشی جدید ساخته شد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_NoAdditionalBodyFields" xml:space="preserve">
-    <value>این نوع بدنه فیلد اضافی ندارد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_NoSearchMatches" xml:space="preserve">
-    <value>هیچ بارگذاری با این جستجو مطابقت ندارد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Overview" xml:space="preserve">
-    <value>نمای کلی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Parameters" xml:space="preserve">
-    <value>پارامترها</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_RandomSelection" xml:space="preserve">
-    <value>انتخاب تصادفی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_RegularExpressionResult" xml:space="preserve">
-    <value>نتیجه عبارت منظم</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Remove" xml:space="preserve">
-    <value>حذف بارگذار انتخاب‌شده</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Removed" xml:space="preserve">
-    <value>بارگذار سفارشی حذف شد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Request" xml:space="preserve">
-    <value>درخواست</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_RequestData" xml:space="preserve">
-    <value>داده‌های درخواست</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_RequestURL" xml:space="preserve">
-    <value>نشانی درخواست</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_RequestURLRequired" xml:space="preserve">
-    <value>نشانی درخواست باید پیش از برون‌بری تنظیم شود.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Response" xml:space="preserve">
-    <value>پاسخ</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ResponseHeader" xml:space="preserve">
-    <value>سرآیند پاسخ</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ResponseOrRedirectionURL" xml:space="preserve">
-    <value>نشانی پاسخ یا تغییر مسیر</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ResponseText" xml:space="preserve">
-    <value>متن پاسخ</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Result" xml:space="preserve">
-    <value>نتیجه</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ResultURL" xml:space="preserve">
-    <value>نشانی نتیجه</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_SearchUploaders" xml:space="preserve">
-    <value>جستجوی بارگذارها</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_SelectToExport" xml:space="preserve">
-    <value>یک بارگذار سفارشی برای برون‌بری انتخاب کنید.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_SelectUploaderToEdit" xml:space="preserve">
-    <value>بارگذاری را برای ویرایش انتخاب کنید</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Test" xml:space="preserve">
-    <value>آزمایش</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_TestCancelled" xml:space="preserve">
-    <value>آزمایش لغو شد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_TestCompleted" xml:space="preserve">
-    <value>آزمایش کامل شد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_TestFailed" xml:space="preserve">
-    <value>آزمایش ناموفق بود.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_TestURLSyntax" xml:space="preserve">
-    <value>آزمایش نگارش نشانی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_TestURLSyntaxButton" xml:space="preserve">
-    <value>آزمایش نگارش نشانی...</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Testing" xml:space="preserve">
-    <value>در حال آزمایش {0}...</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_TextOrURLInput" xml:space="preserve">
-    <value>ورودی متن یا نشانی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_TextUploadSample" xml:space="preserve">
-    <value>آزمایش بارگذاری متن ShareX</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_TextUploader" xml:space="preserve">
-    <value>بارگذار متن</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_ThumbnailURL" xml:space="preserve">
-    <value>نشانی تصویر بندانگشتی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_Title" xml:space="preserve">
-    <value>ShareX - تنظیمات بارگذار سفارشی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_URLSharingService" xml:space="preserve">
-    <value>سرویس اشتراک‌گذاری نشانی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_URLShortener" xml:space="preserve">
-    <value>کوتاه‌کننده نشانی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_URLSyntax" xml:space="preserve">
-    <value>نگارش نشانی</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_UpdateFolder" xml:space="preserve">
-    <value>به‌روزرسانی پوشه...</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_UpdateFolderDialogTitle" xml:space="preserve">
-    <value>به‌روزرسانی پوشه بارگذارها</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_UpdatedCount" xml:space="preserve">
-    <value>{0} پرونده بارگذار سفارشی به‌روزرسانی شد.</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_UploadedFile" xml:space="preserve">
-    <value>پرونده بارگذاری‌شده</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_UploadedFileName" xml:space="preserve">
-    <value>نام پرونده بارگذاری‌شده</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_UploaderCount" xml:space="preserve">
-    <value>{0} بارگذار</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_UploaderCountPlural" xml:space="preserve">
-    <value>{0} بارگذار</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_UploaderLibrary" xml:space="preserve">
-    <value>کتابخانه بارگذارها</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_UserSelection" xml:space="preserve">
-    <value>انتخاب کاربر</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_UserTextInput" xml:space="preserve">
-    <value>ورودی متن کاربر</value>
-  </data>
-  <data name="CustomUploaderSettingsWindow_XPathResponseValue" xml:space="preserve">
-    <value>مقدار پاسخ XPath</value>
   </data>
   <data name="DebugLogWindow_Cancel" xml:space="preserve">
     <value>انصراف</value>
@@ -1592,9 +1292,6 @@ Please select a different hotkey or quit the conflicting application and reبا�
   <data name="MainMenuBuilder_Copy" xml:space="preserve">
     <value>کپی</value>
   </data>
-  <data name="MainMenuBuilder_CustomUploaderSettings" xml:space="preserve">
-    <value>تنظیمات بارگذار سفارشی...</value>
-  </data>
   <data name="MainMenuBuilder_Debug" xml:space="preserve">
     <value>اشکال‌زدایی</value>
   </data>
@@ -1772,9 +1469,6 @@ Please select a different hotkey or quit the conflicting application and reبا�
   <data name="MainMenuBuilder_ScrollingCapture" xml:space="preserve">
     <value>ضبط پیمایشی...</value>
   </data>
-  <data name="MainMenuBuilder_ShortenUrl" xml:space="preserve">
-    <value>کوتاه کردن آدرس</value>
-  </data>
   <data name="MainMenuBuilder_ShowCursor" xml:space="preserve">
     <value>نمایش نشانگر</value>
   </data>
@@ -1798,12 +1492,6 @@ Please select a different hotkey or quit the conflicting application and reبا�
   </data>
   <data name="MainMenuBuilder_TestTextUpload" xml:space="preserve">
     <value>آزمایش بارگذاری متن</value>
-  </data>
-  <data name="MainMenuBuilder_TestUrlSharing" xml:space="preserve">
-    <value>آزمایش اشتراک‌گذاری URL</value>
-  </data>
-  <data name="MainMenuBuilder_TestUrlShortener" xml:space="preserve">
-    <value>آزمایش کوتاه‌کننده URL</value>
   </data>
   <data name="MainMenuBuilder_ToolCategoryData" xml:space="preserve">
     <value>داده و متن</value>
@@ -2009,20 +1697,8 @@ Please select a different hotkey or quit the conflicting application and reبا�
   <data name="MainWindow_RunAction" xml:space="preserve">
     <value>اجرای عملیات</value>
   </data>
-  <data name="MainWindow_SearchWithBingVisualSearch" xml:space="preserve">
-    <value>جستجو با جستجوی تصویری Bing...</value>
-  </data>
-  <data name="MainWindow_SearchWithGoogleLens" xml:space="preserve">
-    <value>جستجو با Google Lens...</value>
-  </data>
-  <data name="MainWindow_ShareSelectedUrl" xml:space="preserve">
-    <value>اشتراک‌گذاری URL انتخاب‌شده</value>
-  </data>
   <data name="MainWindow_ShareXHotkeys" xml:space="preserve">
     <value>کلیدهای میانبر ShareX</value>
-  </data>
-  <data name="MainWindow_ShortenSelectedUrl" xml:space="preserve">
-    <value>کوتاه کردن URL انتخاب‌شده</value>
   </data>
   <data name="MainWindow_ShortenedUrl" xml:space="preserve">
     <value>URL کوتاه‌شده</value>
@@ -2317,12 +1993,6 @@ Do you want to abort the active ضبط صفحه?</value>
   <data name="StartScreen_Welcome" xml:space="preserve">
     <value>به ShareX خوش آمدید</value>
   </data>
-  <data name="TaskHelpers_AddCustomUploaderConfirmation" xml:space="preserve">
-    <value>آیا می‌خواهید بارگذار سفارشی «{0}» را اضافه کنید؟</value>
-  </data>
-  <data name="TaskHelpers_CustomUploaderConfirmationTitle" xml:space="preserve">
-    <value>ShareX - تأیید بارگذار سفارشی</value>
-  </data>
   <data name="TaskHelpers_FileDoesNotExist" xml:space="preserve">
     <value>پرونده وجود ندارد:
 {0}</value>
@@ -2332,9 +2002,6 @@ Do you want to abort the active ضبط صفحه?</value>
   </data>
   <data name="TaskHelpers_RemoteStorageNotConfigured" xml:space="preserve">
     <value>قبل از باز کردن مرورگر ذخیره‌سازی راه دور، آپلودکننده Amazon S3، FTP، FTPS یا SFTP را در تنظیمات مقصد پیکربندی کنید.</value>
-  </data>
-  <data name="TaskHelpers_SetActiveCustomUploaderConfirmation" xml:space="preserve">
-    <value>آیا می‌خواهید «{0}» را بارگذار سفارشی فعال برای {1} قرار دهید؟</value>
   </data>
   <data name="TaskHelpers_ToggleHotkeys_Hotkeys_disabled_" xml:space="preserve">
     <value>کلیدهای میانبر غیرفعال شدند.</value>
@@ -2386,12 +2053,6 @@ Do you want to abort the active ضبط صفحه?</value>
   </data>
   <data name="TaskSettingsForm_UpdateUploaderMenuNames_Text_uploader___0_" xml:space="preserve">
     <value>آپلود کننده های متن: {0}</value>
-  </data>
-  <data name="TaskSettingsForm_UpdateUploaderMenuNames_URL_sharing_service___0_" xml:space="preserve">
-    <value>سرویس اشتراک گذاری لینک: {0}</value>
-  </data>
-  <data name="TaskSettingsForm_UpdateUploaderMenuNames_URL_shortener___0_" xml:space="preserve">
-    <value>کوتاه کننده لینک : {0}</value>
   </data>
   <data name="TaskSettingsWindow_Actions" xml:space="preserve">
     <value>کنش‌ها</value>
@@ -2449,9 +2110,6 @@ Do you want to abort the active ضبط صفحه?</value>
   </data>
   <data name="TaskSettingsWindow_AutoIncrementNumber" xml:space="preserve">
     <value>شماره افزایشی خودکار:</value>
-  </data>
-  <data name="TaskSettingsWindow_AutoShortenURLLength" xml:space="preserve">
-    <value>طول کوتاه‌سازی خودکار URL</value>
   </data>
   <data name="TaskSettingsWindow_AutoSizeWindow" xml:space="preserve">
     <value>تنظیم اندازه پنجره متناسب با تصویر</value>
@@ -2546,9 +2204,6 @@ Do you want to abort the active ضبط صفحه?</value>
   <data name="TaskSettingsWindow_CustomSounds" xml:space="preserve">
     <value>صداهای سفارشی</value>
   </data>
-  <data name="TaskSettingsWindow_CustomUploader" xml:space="preserve">
-    <value>بارگذار سفارشی:</value>
-  </data>
   <data name="TaskSettingsWindow_CustomizeToolbarWithEllipsis" xml:space="preserve">
     <value>سفارشی‌سازی نوار ابزار...</value>
   </data>
@@ -2609,9 +2264,6 @@ Do you want to abort the active ضبط صفحه?</value>
   <data name="TaskSettingsWindow_FFmpegRecorderOnly" xml:space="preserve">
     <value>فقط ضبط‌کنندهٔ FFmpeg از این استفاده می‌کند. برای تغییر آن، ضبط‌کنندهٔ داخلی صفحه را خاموش کنید.</value>
   </data>
-  <data name="TaskSettingsWindow_FTPAccount" xml:space="preserve">
-    <value>حساب FTP:</value>
-  </data>
   <data name="TaskSettingsWindow_FadeDurationSeconds" xml:space="preserve">
     <value>مدت محوشدن (ثانیه):</value>
   </data>
@@ -2665,12 +2317,6 @@ Do you want to abort the active ضبط صفحه?</value>
   </data>
   <data name="TaskSettingsWindow_IfClipboardContainsAFolderPathIndexAndUploadIt" xml:space="preserve">
     <value>اگر کلیپ‌بورد دارای مسیر پوشه است، آن را نمایه‌سازی و بارگذاری کن</value>
-  </data>
-  <data name="TaskSettingsWindow_IfClipboardContainsAURLShareItUsingURLSharingService" xml:space="preserve">
-    <value>اگر کلیپ‌بورد دارای URL است، آن را با سرویس اشتراک‌گذاری URL به اشتراک بگذار</value>
-  </data>
-  <data name="TaskSettingsWindow_IfClipboardContainsAURLUseURLShortener" xml:space="preserve">
-    <value>اگر کلیپ‌بورد دارای URL است، از کوتاه‌کننده URL استفاده کن</value>
   </data>
   <data name="TaskSettingsWindow_IfFileExists" xml:space="preserve">
     <value>اگر فایل وجود دارد:</value>
@@ -2914,12 +2560,6 @@ Do you want to abort the active ضبط صفحه?</value>
   </data>
   <data name="TaskSettingsWindow_OverrideCaptureSettings" xml:space="preserve">
     <value>نادیده گرفتن تنظیمات ثبت</value>
-  </data>
-  <data name="TaskSettingsWindow_OverrideDefaultCustomUploader" xml:space="preserve">
-    <value>نادیده گرفتن بارگذار سفارشی پیش‌فرض</value>
-  </data>
-  <data name="TaskSettingsWindow_OverrideDefaultFTPAccount" xml:space="preserve">
-    <value>نادیده گرفتن حساب FTP پیش‌فرض</value>
   </data>
   <data name="TaskSettingsWindow_OverrideDestinations" xml:space="preserve">
     <value>نادیده گرفتن مقصدها</value>
@@ -3221,9 +2861,6 @@ Do you want to abort the active ضبط صفحه?</value>
   <data name="TaskSettingsWindow_Uploader" xml:space="preserve">
     <value>بارگذار:</value>
   </data>
-  <data name="TaskSettingsWindow_UploaderAccounts" xml:space="preserve">
-    <value>حساب‌های بارگذار</value>
-  </data>
   <data name="TaskSettingsWindow_UploaderFilters" xml:space="preserve">
     <value>فیلترهای بارگذار</value>
   </data>
@@ -3362,9 +2999,6 @@ Do you want to abort the active ضبط صفحه?</value>
   </data>
   <data name="UploadManager_UploadFolder_Folder_upload" xml:space="preserve">
     <value>آپلود فولدر</value>
-  </data>
-  <data name="UploadTask_CreateShareURLTask_Share_URL___0__" xml:space="preserve">
-    <value>اشتراک گذاری آدرس ({0})</value>
   </data>
   <data name="UploadTask_CreateURLShortenerTask_Shorten_URL___0__" xml:space="preserve">
     <value>کوتاه کردن آدرس ({0})</value>

@@ -265,15 +265,6 @@
   <data name="DestinationSettings_Category_File_uploaders" xml:space="preserve">
     <value>Modules de téléversement de fichiers</value>
   </data>
-  <data name="DestinationSettings_Category_Image_uploaders" xml:space="preserve">
-    <value>Modules de téléversement d’images</value>
-  </data>
-  <data name="DestinationSettings_Category_Text_uploaders" xml:space="preserve">
-    <value>Modules de téléversement de texte</value>
-  </data>
-  <data name="DestinationSettings_Category_URL_shorteners" xml:space="preserve">
-    <value>Raccourcisseurs d’URL</value>
-  </data>
   <data name="DestinationSettings_Complete_authorization" xml:space="preserve">
     <value>Terminer l’autorisation</value>
   </data>

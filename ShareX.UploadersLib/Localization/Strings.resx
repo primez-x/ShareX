@@ -265,15 +265,6 @@
   <data name="DestinationSettings_Category_File_uploaders" xml:space="preserve">
     <value>File uploaders</value>
   </data>
-  <data name="DestinationSettings_Category_Image_uploaders" xml:space="preserve">
-    <value>Image uploaders</value>
-  </data>
-  <data name="DestinationSettings_Category_Text_uploaders" xml:space="preserve">
-    <value>Text uploaders</value>
-  </data>
-  <data name="DestinationSettings_Category_URL_shorteners" xml:space="preserve">
-    <value>URL shorteners</value>
-  </data>
   <data name="DestinationSettings_Complete_authorization" xml:space="preserve">
     <value>Complete authorization</value>
   </data>

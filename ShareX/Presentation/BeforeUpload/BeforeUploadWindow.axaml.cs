@@ -107,7 +107,7 @@ public partial class BeforeUploadWindow : Window
                         continue;
                     }
 
-                    string label = GetDestinationLabel(destination, taskSettings);
+                    string label = destination.GetLocalizedDescription();
                     options.Add(CreateOption(label, taskSettings.ImageDestination == destination,
                         () => taskSettings.ImageDestination = destination));
                 }
@@ -119,7 +119,7 @@ public partial class BeforeUploadWindow : Window
                         continue;
                     }
 
-                    string label = GetDestinationLabel(destination, taskSettings);
+                    string label = destination.GetLocalizedDescription();
                     bool selected = taskSettings.ImageDestination == ImageDestination.FileUploader &&
                         taskSettings.ImageFileDestination == destination;
                     options.Add(CreateOption(label, selected, () =>
@@ -138,7 +138,7 @@ public partial class BeforeUploadWindow : Window
                         continue;
                     }
 
-                    string label = GetDestinationLabel(destination, taskSettings);
+                    string label = destination.GetLocalizedDescription();
                     options.Add(CreateOption(label, taskSettings.TextDestination == destination,
                         () => taskSettings.TextDestination = destination));
                 }
@@ -150,7 +150,7 @@ public partial class BeforeUploadWindow : Window
                         continue;
                     }
 
-                    string label = GetDestinationLabel(destination, taskSettings);
+                    string label = destination.GetLocalizedDescription();
                     bool selected = taskSettings.TextDestination == TextDestination.FileUploader &&
                         taskSettings.TextFileDestination == destination;
                     options.Add(CreateOption(label, selected, () =>
@@ -168,7 +168,7 @@ public partial class BeforeUploadWindow : Window
                         continue;
                     }
 
-                    string label = GetDestinationLabel(destination, taskSettings);
+                    string label = destination.GetLocalizedDescription();
                     options.Add(CreateOption(label, taskSettings.FileDestination == destination, () =>
                     {
                         taskSettings.ImageDestination = ImageDestination.FileUploader;
@@ -187,7 +187,7 @@ public partial class BeforeUploadWindow : Window
                         continue;
                     }
 
-                    string label = GetDestinationLabel(destination, taskSettings);
+                    string label = destination.GetLocalizedDescription();
                     options.Add(CreateOption(label, taskSettings.URLShortenerDestination == destination,
                         () => taskSettings.URLShortenerDestination = destination));
                 }
@@ -204,45 +204,6 @@ public partial class BeforeUploadWindow : Window
             select();
             UpdatePrompt(label);
         });
-    }
-
-    private static string GetDestinationLabel(Enum destination, TaskSettings taskSettings)
-    {
-        int customUploaderIndex = -1;
-
-        if (destination is ImageDestination.CustomImageUploader)
-        {
-            customUploaderIndex = ApplicationState.UploadersConfig.CustomImageUploaderSelected;
-        }
-        else if (destination is TextDestination.CustomTextUploader)
-        {
-            customUploaderIndex = ApplicationState.UploadersConfig.CustomTextUploaderSelected;
-        }
-        else if (destination is FileDestination.CustomFileUploader)
-        {
-            customUploaderIndex = ApplicationState.UploadersConfig.CustomFileUploaderSelected;
-        }
-        else if (destination is UrlShortenerType.CustomURLShortener)
-        {
-            customUploaderIndex = ApplicationState.UploadersConfig.CustomURLShortenerSelected;
-        }
-
-        if (customUploaderIndex >= 0)
-        {
-            if (taskSettings.OverrideCustomUploader)
-            {
-                customUploaderIndex = taskSettings.CustomUploaderIndex.BetweenOrDefault(
-                    0, ApplicationState.UploadersConfig.CustomUploadersList.Count - 1);
-            }
-
-            CustomUploaderItem? uploader = ApplicationState.UploadersConfig.CustomUploadersList.ReturnIfValidIndex(customUploaderIndex);
-            if (uploader != null)
-            {
-                return string.Format(Strings.BeforeUploadWindow_CustomUploader, uploader);
-            }
-        }
-
-        return destination.GetLocalizedDescription();
     }
 
     private void UpdatePrompt(string? destination)

@@ -194,32 +194,6 @@ internal sealed class TaskSettingsPageBuilder
         Control destinations = DestinationMenu(_settings);
         BindEnabled(destinations, destinationsOverride);
 
-        List<Control> accountControls = [];
-
-        if (ApplicationState.UploadersConfigOrNull?.FTPAccountList.Count > 0)
-        {
-            BoundValue<bool> ftpOverride = new(_settings.OverrideFTP, value => _settings.OverrideFTP = value);
-            ComboBox ftp = ObjectCombo(
-                ApplicationState.UploadersConfig.FTPAccountList,
-                () => ApplicationState.UploadersConfig.FTPAccountList[_settings.FTPIndex.BetweenOrDefault(0, ApplicationState.UploadersConfig.FTPAccountList.Count - 1)],
-                value => _settings.FTPIndex = ApplicationState.UploadersConfig.FTPAccountList.IndexOf(value));
-            BindEnabled(ftp, ftpOverride);
-            accountControls.Add(Check(Strings.TaskSettingsWindow_OverrideDefaultFTPAccount, ftpOverride));
-            accountControls.Add(Row(Strings.TaskSettingsWindow_FTPAccount, ftp));
-        }
-
-        if (ApplicationState.UploadersConfigOrNull?.CustomUploadersList.Count > 0)
-        {
-            BoundValue<bool> customOverride = new(_settings.OverrideCustomUploader, value => _settings.OverrideCustomUploader = value);
-            ComboBox custom = ObjectCombo(
-                ApplicationState.UploadersConfig.CustomUploadersList,
-                () => ApplicationState.UploadersConfig.CustomUploadersList[_settings.CustomUploaderIndex.BetweenOrDefault(0, ApplicationState.UploadersConfig.CustomUploadersList.Count - 1)],
-                value => _settings.CustomUploaderIndex = ApplicationState.UploadersConfig.CustomUploadersList.IndexOf(value));
-            BindEnabled(custom, customOverride);
-            accountControls.Add(Check(Strings.TaskSettingsWindow_OverrideDefaultCustomUploader, customOverride));
-            accountControls.Add(Row(Strings.TaskSettingsWindow_CustomUploader, custom));
-        }
-
         BoundValue<bool> folderOverride = new(_settings.OverrideScreenshotsFolder, value => _settings.OverrideScreenshotsFolder = value);
         TextBox folderText = Text(() => _settings.ScreenshotsFolder, value => _settings.ScreenshotsFolder = value);
         Button browseFolder = Button(Strings.TaskSettingsWindow_BrowseWithEllipsis, async () =>
@@ -240,7 +214,6 @@ internal sealed class TaskSettingsPageBuilder
             Card(Strings.TaskSettingsWindow_AfterCaptureTasks, Check(Strings.TaskSettingsWindow_OverrideAfterCaptureTasks, afterCaptureOverride), afterCapture),
             Card(Strings.TaskSettingsWindow_AfterUploadTasks, Check(Strings.TaskSettingsWindow_OverrideAfterUploadTasks, afterUploadOverride), afterUpload),
             Card(Strings.TaskSettingsWindow_Destinations, Check(Strings.TaskSettingsWindow_OverrideDestinations, destinationsOverride), destinations),
-            Card(Strings.TaskSettingsWindow_UploaderAccounts, accountControls.ToArray()),
             Card(Strings.TaskSettingsWindow_ScreenshotsFolder, Check(Strings.TaskSettingsWindow_OverrideScreenshotsFolder, folderOverride), folderRow));
     }
 
@@ -810,8 +783,6 @@ internal sealed class TaskSettingsPageBuilder
         return Page("upload-clipboard", Strings.TaskSettingsWindow_ClipboardUpload, AppIcons.Clipboard,
             EnabledCard(_uploadOverride, Strings.TaskSettingsWindow_ClipboardContent,
                 Check(Strings.TaskSettingsWindow_IfClipboardContainsAFileURLDownloadAndUploadIt, () => upload.ClipboardUploadURLContents, value => upload.ClipboardUploadURLContents = value),
-                Check(Strings.TaskSettingsWindow_IfClipboardContainsAURLUseURLShortener, () => upload.ClipboardUploadShortenURL, value => upload.ClipboardUploadShortenURL = value),
-                Check(Strings.TaskSettingsWindow_IfClipboardContainsAURLShareItUsingURLSharingService, () => upload.ClipboardUploadShareURL, value => upload.ClipboardUploadShareURL = value),
                 Check(Strings.TaskSettingsWindow_IfClipboardContainsAFolderPathIndexAndUploadIt, () => upload.ClipboardUploadAutoIndexFolder, value => upload.ClipboardUploadAutoIndexFolder = value)));
     }
 
@@ -1235,7 +1206,6 @@ internal sealed class TaskSettingsPageBuilder
         nameof(TaskSettingsAdvanced.ClipboardContentFormat) => Strings.TaskSettingsWindow_ClipboardContentFormat,
         nameof(TaskSettingsAdvanced.BalloonTipContentFormat) => Strings.TaskSettingsWindow_BalloonTipContentFormat,
         nameof(TaskSettingsAdvanced.OpenURLFormat) => Strings.TaskSettingsWindow_OpenURLFormat,
-        nameof(TaskSettingsAdvanced.AutoShortenURLLength) => Strings.TaskSettingsWindow_AutoShortenURLLength,
         nameof(TaskSettingsAdvanced.AutoCloseAfterUploadForm) => Strings.TaskSettingsWindow_AutoCloseAfterUploadForm,
         nameof(TaskSettingsAdvanced.NamePatternMaxLength) => Strings.TaskSettingsWindow_NamePatternMaxLength,
         nameof(TaskSettingsAdvanced.NamePatternMaxTitleLength) => Strings.TaskSettingsWindow_NamePatternMaxTitleLength,
