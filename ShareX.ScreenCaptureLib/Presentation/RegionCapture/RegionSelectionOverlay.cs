@@ -359,6 +359,21 @@ public sealed class RegionSelectionOverlay : Control
             Math.Max(0, rectangle.Height - 1));
     }
 
+    private Pen? _accentPen;
+    private IBrush? _accentPenBrush;
+
+    private Pen GetAccentPen()
+    {
+        IBrush brush = AccentBrush;
+        if (_accentPen == null || !ReferenceEquals(_accentPenBrush, brush))
+        {
+            _accentPenBrush = brush;
+            _accentPen = new Pen(brush, 1);
+        }
+
+        return _accentPen;
+    }
+
     private void DrawAntRegion(DrawingContext context, CaptureRegion region)
     {
         // Outlines are offset by half a pixel so the 1px lines cover whole pixels.
@@ -375,14 +390,14 @@ public sealed class RegionSelectionOverlay : Control
         }
         else if (geometry != null)
         {
-            context.DrawGeometry(null, new Pen(AccentBrush, 1), geometry);
+            context.DrawGeometry(null, GetAccentPen(), geometry);
             context.DrawGeometry(null, _antDashPen, geometry);
         }
     }
 
     private void DrawAntRectangle(DrawingContext context, Rect rectangle)
     {
-        context.DrawRectangle(null, new Pen(AccentBrush, 1), rectangle);
+        context.DrawRectangle(null, GetAccentPen(), rectangle);
         context.DrawLine(_antDashPen, rectangle.TopLeft, rectangle.TopRight);
         context.DrawLine(_antDashPen, rectangle.TopLeft, rectangle.BottomLeft);
         context.DrawLine(_antDashPen, rectangle.TopRight, rectangle.BottomRight);
@@ -408,7 +423,7 @@ public sealed class RegionSelectionOverlay : Control
             return;
         }
 
-        context.DrawLine(new Pen(AccentBrush, 1), start, end);
+        context.DrawLine(GetAccentPen(), start, end);
         context.DrawLine(_antDashPen, start, end);
     }
 

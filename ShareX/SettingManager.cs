@@ -119,13 +119,17 @@ namespace ShareX
         {
             LoadApplicationConfig();
 
+            // Load HotkeysConfig on its own task so UploadersConfig never delays hotkey registration.
+            Task.Run(() =>
+            {
+                LoadHotkeysConfig();
+                hotkeysConfigResetEvent.Set();
+            });
+
             Task.Run(() =>
             {
                 LoadUploadersConfig();
                 uploadersConfigResetEvent.Set();
-
-                LoadHotkeysConfig();
-                hotkeysConfigResetEvent.Set();
             });
         }
 
@@ -145,9 +149,25 @@ namespace ShareX
             }
         }
 
+        private static Task<ApplicationConfig> preloadedApplicationConfigTask;
+
+        /// <summary>
+        /// Begins reading and deserializing ApplicationConfig.json on a background thread so disk I/O and JSON
+        /// parsing overlap with Avalonia framework initialization.
+        /// </summary>
+        public static void PreloadApplicationConfig()
+        {
+            string filePath = ApplicationConfigFilePath;
+            string backupFolder = BackupFolder;
+            preloadedApplicationConfigTask = Task.Run(() => ApplicationConfig.Load(filePath, backupFolder, fallbackSupport: true, useDPAPI: false));
+        }
+
         public static void LoadApplicationConfig(bool fallbackSupport = true)
         {
-            Settings = ApplicationConfig.Load(ApplicationConfigFilePath, BackupFolder, fallbackSupport);
+            Task<ApplicationConfig> preload = Interlocked.Exchange(ref preloadedApplicationConfigTask, null);
+            Settings = preload != null && fallbackSupport
+                ? preload.GetAwaiter().GetResult()
+                : ApplicationConfig.Load(ApplicationConfigFilePath, BackupFolder, fallbackSupport, useDPAPI: false);
             Settings.CreateBackup = true;
             Settings.CreateWeeklyBackup = true;
             Settings.SettingsSaveFailed += Settings_SettingsSaveFailed;
@@ -186,7 +206,7 @@ namespace ShareX
 
         public static void LoadHotkeysConfig(bool fallbackSupport = true)
         {
-            HotkeysConfig = HotkeysConfig.Load(HotkeysConfigFilePath, BackupFolder, fallbackSupport);
+            HotkeysConfig = HotkeysConfig.Load(HotkeysConfigFilePath, BackupFolder, fallbackSupport, useDPAPI: false);
             HotkeysConfig.CreateBackup = true;
             HotkeysConfig.CreateWeeklyBackup = true;
             HotkeysConfigBackwardCompatibilityTasks();

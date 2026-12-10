@@ -292,6 +292,89 @@ public static partial class SkiaImageHelpers
         data.SaveTo(stream);
     }
 
+    public static unsafe byte[] CreateOpaqueDib24(SKBitmap bitmap)
+    {
+        int width = bitmap.Width;
+        int height = bitmap.Height;
+        int stride = checked((checked(width * 3) + 3) / 4 * 4);
+        int pixelSize = checked(stride * height);
+        const int headerSize = 40;
+        byte[] buffer = new byte[checked(headerSize + pixelSize)];
+
+        // BITMAPINFOHEADER (40 bytes) without the 14-byte BITMAPFILEHEADER.
+        BitConverter.TryWriteBytes(buffer.AsSpan(0, 4), headerSize);
+        BitConverter.TryWriteBytes(buffer.AsSpan(4, 4), width);
+        BitConverter.TryWriteBytes(buffer.AsSpan(8, 4), height);
+        BitConverter.TryWriteBytes(buffer.AsSpan(12, 2), (ushort)1);
+        BitConverter.TryWriteBytes(buffer.AsSpan(14, 2), (ushort)24);
+        BitConverter.TryWriteBytes(buffer.AsSpan(16, 4), 0); // BI_RGB
+        BitConverter.TryWriteBytes(buffer.AsSpan(20, 4), pixelSize);
+        BitConverter.TryWriteBytes(buffer.AsSpan(24, 4), 3780);
+        BitConverter.TryWriteBytes(buffer.AsSpan(28, 4), 3780);
+
+        IntPtr srcPtr = bitmap.GetPixels();
+        SKColorType colorType = bitmap.ColorType;
+
+        if (srcPtr != IntPtr.Zero && colorType is (SKColorType.Bgra8888 or SKColorType.Rgba8888))
+        {
+            bool isBgra = colorType == SKColorType.Bgra8888;
+            byte* srcBase = (byte*)srcPtr;
+            int srcRowBytes = bitmap.RowBytes;
+
+            fixed (byte* dstAll = buffer)
+            {
+                byte* dstPixels = dstAll + headerSize;
+                for (int y = 0; y < height; y++)
+                {
+                    byte* srcRow = srcBase + (height - 1 - y) * srcRowBytes;
+                    byte* dstRow = dstPixels + y * stride;
+
+                    if (isBgra)
+                    {
+                        for (int x = 0; x < width; x++)
+                        {
+                            byte* sp = srcRow + x * 4;
+                            byte* dp = dstRow + x * 3;
+                            dp[0] = sp[0];
+                            dp[1] = sp[1];
+                            dp[2] = sp[2];
+                        }
+                    }
+                    else
+                    {
+                        for (int x = 0; x < width; x++)
+                        {
+                            byte* sp = srcRow + x * 4;
+                            byte* dp = dstRow + x * 3;
+                            dp[0] = sp[2];
+                            dp[1] = sp[1];
+                            dp[2] = sp[0];
+                        }
+                    }
+                }
+            }
+
+            return buffer;
+        }
+
+        using SkiaPixelBuffer pixels = new(bitmap, true, PixelAccess.ReadOnly);
+        for (int y = 0; y < height; y++)
+        {
+            int srcY = height - 1 - y;
+            int dstRowOffset = headerSize + y * stride;
+            for (int x = 0; x < width; x++)
+            {
+                ColorBgra color = pixels.GetPixel(x, srcY);
+                int offset = dstRowOffset + x * 3;
+                buffer[offset] = color.Blue;
+                buffer[offset + 1] = color.Green;
+                buffer[offset + 2] = color.Red;
+            }
+        }
+
+        return buffer;
+    }
+
     public static void SaveBMP(SKBitmap bitmap, Stream stream, BMPBitDepth depth = BMPBitDepth.Bit24)
     {
         bool alpha = depth == BMPBitDepth.Bit32 || depth == BMPBitDepth.Automatic &&
@@ -433,7 +516,14 @@ public static partial class SkiaImageHelpers
 
         bool opaqueOutput = depth == PNGBitDepth.Bit24 || depth == PNGBitDepth.Automatic &&
             (bitmap.AlphaType == SKAlphaType.Opaque || !IsImageTransparent(bitmap));
-        if (opaqueOutput && (bitmap.AlphaType != SKAlphaType.Opaque ||
+        if (opaqueOutput && bitmap.ColorType is (SKColorType.Bgra8888 or SKColorType.Rgba8888) && bitmap.GetPixels() != IntPtr.Zero)
+        {
+            // Zero-copy opaque view: libpng writes 24-bit RGB and ignores the alpha byte when AlphaType is Opaque.
+            SKImageInfo opaqueInfo = bitmap.Info.WithAlphaType(SKAlphaType.Opaque);
+            using SKPixmap pixels = new(opaqueInfo, bitmap.GetPixels(), bitmap.RowBytes);
+            encoded = pixels.Encode(output, options);
+        }
+        else if (opaqueOutput && (bitmap.AlphaType != SKAlphaType.Opaque ||
             bitmap.ColorType is not (SKColorType.Bgra8888 or SKColorType.Rgba8888)))
         {
             using SKBitmap opaque = new(new SKImageInfo(bitmap.Width, bitmap.Height, SKColorType.Bgra8888, SKAlphaType.Opaque));

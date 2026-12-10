@@ -46,8 +46,8 @@
     </Window.Styles>
 
     <Grid x:Name="RootGrid" Background="Black">
-        <!-- The shared editor workspace owns the frozen screenshot and annotations. -->
-        <views:EditorView x:Name="EditorWorkspace"/>
+        <!-- Populated lazily with EditorView only when EnableAnnotations is true. -->
+        <Panel x:Name="WorkspaceHost"/>
 
         <!-- The region overlay uses image-pixel coordinates and is scaled once to physical pixels. -->
         <LayoutTransformControl x:Name="RegionTransform"
@@ -60,6 +60,8 @@
                   PointerMoved="OnRegionPointerMoved"
                   PointerReleased="OnRegionPointerReleased"
                   PointerWheelChanged="OnRegionPointerWheelChanged">
+                <capture:FrozenScreenshotControl x:Name="FrozenScreenshot"
+                                                 IsHitTestVisible="False"/>
                 <capture:RegionSelectionOverlay x:Name="RegionOverlay"
                                                 AccentBrush="{DynamicResource ShareX.Brush.Accent.Start}"
                                                 IsHitTestVisible="False"/>
@@ -123,37 +125,15 @@
             </Border>
         </Canvas>
 
-        <!-- Capture host toolbar: rectangle selection plus the shared non-destructive editor tools. -->
+        <!-- Capture host toolbar: populated lazily only when EnableAnnotations is true. -->
         <Canvas>
             <Grid x:Name="CaptureToolbar"
                   Classes="capture-toolbar"
+                  IsVisible="False"
                   PointerWheelChanged="OnCaptureToolbarPointerWheelChanged"
                   MaxWidth="{Binding Bounds.Width, RelativeSource={RelativeSource AncestorType=Window}}">
                 <!-- Scales the whole toolbar when a custom toolbar button size is set. -->
-                <LayoutTransformControl x:Name="CaptureToolbarScale">
-                    <editorControls:AnnotationToolbar x:Name="CaptureAnnotationToolbar"
-                                                      MainToolbarBorderThickness="1"
-                                                      MainToolbarCornerRadius="0,0,4,4"
-                                                      ShowEditingActions="False">
-                        <editorControls:AnnotationToolbar.MainToolbarLeadingContent>
-                            <StackPanel Classes="toolbar-row">
-                                <Border x:Name="ToolbarDragHandle"
-                                        Classes="toolbar-drag-handle"
-                                        Cursor="SizeAll"
-                                        PointerPressed="OnToolbarDragHandlePointerPressed"
-                                        PointerMoved="OnToolbarDragHandlePointerMoved"
-                                        PointerReleased="OnToolbarDragHandlePointerReleased"
-                                        PointerCaptureLost="OnToolbarDragHandlePointerCaptureLost"
-                                        ToolTip.Tip="{x:Static localization:Strings.RegionCaptureWindow_MoveToolbar}"
-                                        AutomationProperties.Name="{x:Static localization:Strings.RegionCaptureWindow_MoveToolbar}">
-                                    <Path Data="M0,0h2v2h-2z M4,0h2v2h-2z M0,4h2v2h-2z M4,4h2v2h-2z M0,8h2v2h-2z M4,8h2v2h-2z M0,12h2v2h-2z M4,12h2v2h-2z"
-                                          HorizontalAlignment="Center"
-                                          VerticalAlignment="Center"/>
-                                </Border>
-                            </StackPanel>
-                        </editorControls:AnnotationToolbar.MainToolbarLeadingContent>
-                    </editorControls:AnnotationToolbar>
-                </LayoutTransformControl>
+                <LayoutTransformControl x:Name="CaptureToolbarScale"/>
             </Grid>
         </Canvas>
     </Grid>

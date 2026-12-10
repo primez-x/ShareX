@@ -23,7 +23,7 @@
 
 #endregion License Information (GPL v3)
 
-using ShareX.HelpersLib;
+using ShareX.UploadersLib.FileUploaders;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -33,20 +33,23 @@ namespace ShareX.UploadersLib
     {
         public static List<IUploaderService> AllServices { get; } = new List<IUploaderService>();
         public static List<IGenericUploaderService> AllGenericUploaderServices { get; } = new List<IGenericUploaderService>();
-        public static Dictionary<ImageDestination, ImageUploaderService> ImageUploaderServices { get; } = CacheServices<ImageDestination, ImageUploaderService>();
-        public static Dictionary<TextDestination, TextUploaderService> TextUploaderServices { get; } = CacheServices<TextDestination, TextUploaderService>();
-        public static Dictionary<FileDestination, FileUploaderService> FileUploaderServices { get; } = CacheServices<FileDestination, FileUploaderService>();
-        public static Dictionary<UrlShortenerType, URLShortenerService> URLShortenerServices { get; } = CacheServices<UrlShortenerType, URLShortenerService>();
-        public static Dictionary<URLSharingServices, URLSharingService> URLSharingServices { get; } = CacheServices<URLSharingServices, URLSharingService>();
+        public static Dictionary<ImageDestination, ImageUploaderService> ImageUploaderServices { get; } = new();
+        public static Dictionary<TextDestination, TextUploaderService> TextUploaderServices { get; } = new();
+        public static Dictionary<FileDestination, FileUploaderService> FileUploaderServices { get; } = RegisterFileServices();
+        public static Dictionary<UrlShortenerType, URLShortenerService> URLShortenerServices { get; } = new();
+        public static Dictionary<URLSharingServices, URLSharingService> URLSharingServices { get; } = new();
 
-        private static Dictionary<T, T2> CacheServices<T, T2>() where T2 : UploaderService<T>
+        private static Dictionary<FileDestination, FileUploaderService> RegisterFileServices()
         {
-            T2[] instances = Helpers.GetInstances<T2>().Where(x => UploadPolicy.IsAllowed((System.Enum)(object)x.EnumValue)).ToArray();
+            // Directly register only the policy-allowed uploaders instead of reflectively scanning
+            // and instantiating ~60 blocked uploader types across the assembly.
+            FileUploaderService[] candidates = [new OneDriveFileUploaderService(), new SharedFolderFileUploaderService()];
+            FileUploaderService[] allowed = candidates.Where(x => UploadPolicy.IsAllowed(x.EnumValue)).ToArray();
 
-            AllServices.AddRange(instances.OfType<IUploaderService>());
-            AllGenericUploaderServices.AddRange(instances.OfType<IGenericUploaderService>());
+            AllServices.AddRange(allowed);
+            AllGenericUploaderServices.AddRange(allowed);
 
-            return instances.ToDictionary(x => x.EnumValue, x => x);
+            return allowed.ToDictionary(x => x.EnumValue, x => x);
         }
     }
 }

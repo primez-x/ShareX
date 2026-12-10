@@ -95,8 +95,11 @@ internal sealed class CaptureLibrary : IDisposable
     /// <summary>Raised on the UI thread after the selection changed.</summary>
     public event Action? SelectionChanged;
 
+    private CaptureLibraryItem[]? _selectedItemsCache;
+
     /// <summary>The selected cards in library order. Only loaded cards count, so the count and the bulk actions agree.</summary>
-    public IReadOnlyList<CaptureLibraryItem> SelectedItems => _gallery.Items.Where(x => x.IsSelected).ToArray();
+    public IReadOnlyList<CaptureLibraryItem> SelectedItems =>
+        _selectedItemsCache ??= _gallery.Items.Where(x => x.IsSelected).ToArray();
 
     /// <summary>The card that was selected or toggled last, or the first selected card.</summary>
     public CaptureLibraryItem? CurrentItem => FindByKey(_current) ?? _gallery.Items.FirstOrDefault(x => x.IsSelected);
@@ -131,6 +134,7 @@ internal sealed class CaptureLibrary : IDisposable
             SyncTask(task);
         }
 
+        _selectedItemsCache = null;
         ItemsChanged?.Invoke();
         return LoadMoreAsync();
     }
@@ -179,6 +183,7 @@ internal sealed class CaptureLibrary : IDisposable
             {
                 _loading = false;
                 IsLoaded = true;
+                _selectedItemsCache = null;
                 ItemsChanged?.Invoke();
             }
         }
@@ -326,6 +331,7 @@ internal sealed class CaptureLibrary : IDisposable
             ApplySelection(item);
         }
 
+        _selectedItemsCache = null;
         SelectionChanged?.Invoke();
     }
 
@@ -338,6 +344,7 @@ internal sealed class CaptureLibrary : IDisposable
     {
         if (!IsStarted) return;
         SyncTask(task);
+        _selectedItemsCache = null;
         ItemsChanged?.Invoke();
     });
 
@@ -417,6 +424,7 @@ internal sealed class CaptureLibrary : IDisposable
             _gallery.Remove(item);
         }
 
+        _selectedItemsCache = null;
         ItemsChanged?.Invoke();
     }
 
@@ -473,6 +481,7 @@ internal sealed class CaptureLibrary : IDisposable
         }
 
         SyncTasks();
+        _selectedItemsCache = null;
         ItemsChanged?.Invoke();
     });
 

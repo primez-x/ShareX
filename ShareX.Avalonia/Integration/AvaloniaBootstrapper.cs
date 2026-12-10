@@ -182,7 +182,8 @@ public static class AvaloniaBootstrapper
     {
         AppBuilder builder = AppBuilder.Configure<ShareXAvaloniaApplication>()
             .UseWin32()
-            .UseSkia();
+            .UseSkia()
+            .UseHarfBuzz();
 
         // Present windows through the redirection surface. The default WinUI composition presents a full-screen
         // window much slower: region selection on a 5120x2160 monitor ran at about 31 fps with WinUI composition

@@ -1476,10 +1476,11 @@ namespace ShareX
         /// Opens a saved capture in the editor. Done writes the edits back to the same file and copies the result.
         /// Close leaves the file unchanged. No new capture file is made.
         /// </summary>
-        public static void EditCaptureFile(string filePath, TaskSettings taskSettings = null)
+        public static void EditCaptureFile(string filePath, TaskSettings taskSettings = null, Bitmap inMemoryImage = null)
         {
             if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
             {
+                inMemoryImage?.Dispose();
                 MessageBox.Show(string.Format(Strings.TaskHelpers_FileDoesNotExist, filePath), "ShareX", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -1489,6 +1490,7 @@ namespace ShareX
             // The editor edits one frame, so a write back would drop the other frames. Edit a copy instead.
             if (IsAnimatedImageFile(filePath))
             {
+                inMemoryImage?.Dispose();
                 AnnotateImageFromFile(filePath, taskSettings);
                 return;
             }
@@ -1497,7 +1499,7 @@ namespace ShareX
 
             worker.DoWork += () =>
             {
-                using Bitmap bmp = SkiaImageHelpers.LoadImage(filePath);
+                using Bitmap bmp = inMemoryImage ?? SkiaImageHelpers.LoadImage(filePath);
                 if (bmp == null) return;
 
                 using Bitmap editedImage = AnnotateImage(bmp, filePath, taskSettings, true);
@@ -1505,10 +1507,15 @@ namespace ShareX
 
                 // Encode with the task's image settings (quality, bit depth), as the first save of the capture did.
                 bool saved;
+                byte[] preEncodedPng = null;
                 if (SkiaImageHelpers.TryGetImageFormat(filePath, out EImageFormat imageFormat))
                 {
                     using ImageData imageData = new ImageData { ImageStream = SaveImageAsStream(editedImage, imageFormat, taskSettings), ImageFormat = imageFormat };
                     saved = imageData.Write(filePath);
+                    if (imageFormat == EImageFormat.PNG && imageData.ImageStream is MemoryStream ms)
+                    {
+                        preEncodedPng = ms.ToArray();
+                    }
                 }
                 else
                 {
@@ -1523,7 +1530,7 @@ namespace ShareX
 
                 if (taskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.CopyImageToClipboard))
                 {
-                    InvokeOnUiThread(() => ClipboardHelpers.CopyImage(editedImage, Path.GetFileName(filePath)));
+                    InvokeOnUiThread(() => ClipboardHelpers.CopyImage(editedImage, Path.GetFileName(filePath), preEncodedPng));
                     DebugHelper.WriteLine("Image copied to clipboard.");
                 }
             };
@@ -1675,10 +1682,7 @@ namespace ShareX
 
             if (skBitmapResult != null)
             {
-                using (skBitmapResult)
-                {
-                    bmpResult = skBitmapResult.Copy();
-                }
+                bmpResult = skBitmapResult;
             }
 
             return bmpResult;

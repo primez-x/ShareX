@@ -48,12 +48,17 @@ namespace ShareX.ScreenCaptureLib
 
         private List<SimpleWindowInfo> windows;
         private HashSet<IntPtr> parentHandles;
+        private HashSet<IntPtr> ignoreHandlesSnapshot;
+        private int ignoreHandleCountSnapshot;
         private CancellationTokenSource cts;
 
         public List<SimpleWindowInfo> GetWindowInfoList()
         {
             windows = new List<SimpleWindowInfo>();
             parentHandles = new HashSet<IntPtr>();
+            ignoreHandlesSnapshot = new HashSet<IntPtr>();
+            ignoreHandleCountSnapshot = 0;
+            RefreshIgnoreSnapshot();
 
             try
             {
@@ -107,6 +112,25 @@ namespace ShareX.ScreenCaptureLib
             return result;
         }
 
+        private void RefreshIgnoreSnapshot()
+        {
+            // IgnoreHandleList can grow while enumeration runs as additional monitor overlays open.
+            // Only acquire the lock when the count changes (typically 0-3 times instead of thousands).
+            int currentCount = IgnoreHandleList.Count;
+            if (currentCount != ignoreHandleCountSnapshot)
+            {
+                lock (IgnoreHandleList)
+                {
+                    ignoreHandlesSnapshot.Clear();
+                    foreach (IntPtr h in IgnoreHandleList)
+                    {
+                        ignoreHandlesSnapshot.Add(h);
+                    }
+                    ignoreHandleCountSnapshot = IgnoreHandleList.Count;
+                }
+            }
+        }
+
         private bool CheckHandle(IntPtr handle, Rectangle? clipRect)
         {
             if (cts != null && cts.IsCancellationRequested)
@@ -114,12 +138,10 @@ namespace ShareX.ScreenCaptureLib
                 return false;
             }
 
-            lock (IgnoreHandleList)
+            RefreshIgnoreSnapshot();
+            if (ignoreHandlesSnapshot.Contains(handle))
             {
-                if (IgnoreHandleList.Contains(handle))
-                {
-                    return true;
-                }
+                return true;
             }
 
             WindowInfo windowInfo = new WindowInfo(handle);

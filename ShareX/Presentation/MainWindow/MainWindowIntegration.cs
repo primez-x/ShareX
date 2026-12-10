@@ -41,8 +41,10 @@ public static class MainWindowIntegration
     private static ITrayIconService? _trayIconService;
     private static MainMenuPresenter? _menuPresenter;
     private static bool _isVisible;
+    private static bool _warmUpScheduled;
+    private static bool _isClosed;
 
-    public static bool IsInitialized => _window != null;
+    public static bool IsInitialized => _menuPresenter != null;
     public static bool IsVisible => _isVisible;
     internal static IntPtr WindowHandle => _window?.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
     internal static MainWindow? Instance => _window;
@@ -55,49 +57,104 @@ public static class MainWindowIntegration
     {
         RunOnUiThread(() =>
         {
-            if (_window == null)
+            _isClosed = false;
+
+            if (_menuPresenter == null)
             {
                 _trayIconService = trayIconService;
-                MainMenuPresenter menuPresenter = new(trayIconService);
-                _menuPresenter = menuPresenter;
-                MainWindow window = new MainWindow(trayIconService, menuPresenter);
-                _window = window;
-                Dispatcher.UIThread.Post(menuPresenter.WarmUpTrayMenu, DispatcherPriority.Background);
+                _menuPresenter = new MainMenuPresenter(trayIconService);
+            }
 
-                if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-                {
-                    desktop.MainWindow = window;
-                }
-
-                window.Closed += (_, _) =>
-                {
-                    if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime &&
-                        ReferenceEquals(lifetime.MainWindow, window))
-                    {
-                        lifetime.MainWindow = null;
-                    }
-
-                    menuPresenter.Dispose();
-                    _menuPresenter = null;
-                    _window = null;
-                    _isVisible = false;
-                };
+            if (!_warmUpScheduled)
+            {
+                _warmUpScheduled = true;
+                DispatcherTimer.RunOnce(() => Dispatcher.UIThread.Post(WarmUpRegionCapture, DispatcherPriority.ApplicationIdle),
+                    TimeSpan.FromSeconds(2));
             }
 
             if (show)
             {
-                _window.ShowAndActivate();
+                MainWindow window = EnsureWindow();
+                window.ShowAndActivate();
                 _isVisible = true;
             }
         });
+    }
+
+    private static MainWindow EnsureWindow()
+    {
+        if (_window != null)
+        {
+            return _window;
+        }
+
+        ITrayIconService trayIconService = TrayIconService;
+        MainMenuPresenter menuPresenter = MenuPresenter;
+        MainWindow window = new MainWindow(trayIconService, menuPresenter);
+        _window = window;
+
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.MainWindow = window;
+        }
+
+        window.Closed += (_, _) =>
+        {
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime &&
+                ReferenceEquals(lifetime.MainWindow, window))
+            {
+                lifetime.MainWindow = null;
+            }
+
+            _window = null;
+            _isVisible = false;
+
+            if (_isClosed && _menuPresenter != null)
+            {
+                _menuPresenter.Dispose();
+                _menuPresenter = null;
+            }
+        };
+
+        return window;
+    }
+
+    private static void WarmUpRegionCapture()
+    {
+        if (_isClosed)
+        {
+            return;
+        }
+
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+
+        try
+        {
+            CaptureHelpers.GetScreenBounds();
+            WindowsImageInterop.Capture(new System.Drawing.Rectangle(0, 0, 1, 1))?.Dispose();
+        }
+        catch (Exception e)
+        {
+            DebugHelper.WriteException(e, "Screen capture warm-up failed.");
+        }
+
+        ScreenCaptureLib.Presentation.RegionCapture.RegionCaptureIntegration.WarmUp();
+
+        DebugHelper.WriteLine($"Region capture warm-up: {System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms");
     }
 
     public static void Activate()
     {
         RunOnUiThread(() =>
         {
-            _window?.ShowAndActivate();
-            _isVisible = _window?.IsVisible == true;
+            if (_menuPresenter == null || _isClosed)
+            {
+                return;
+            }
+
+            MainWindow window = EnsureWindow();
+            window.ShowAndActivate();
+            _isVisible = window.IsVisible;
         });
     }
 
@@ -114,7 +171,18 @@ public static class MainWindowIntegration
     {
         RunOnUiThread(() =>
         {
-            _window?.CloseFromHost();
+            _isClosed = true;
+
+            if (_window != null)
+            {
+                _window.CloseFromHost();
+            }
+            else if (_menuPresenter != null)
+            {
+                _menuPresenter.Dispose();
+                _menuPresenter = null;
+            }
+
             _isVisible = false;
         });
     }
