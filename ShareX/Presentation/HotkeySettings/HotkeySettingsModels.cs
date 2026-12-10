@@ -162,6 +162,7 @@ public interface IHotkeySettingsService : IDisposable
     event EventHandler? StateChanged;
 
     bool AreHotkeysDisabled { get; }
+    bool IsPrintScreenKeyUsedBySnippingTool { get; }
     IReadOnlyList<HotkeySettingsItem> GetItems();
     HotkeySettingsItem Add();
     HotkeySettingsItem Duplicate(HotkeySettingsItem item);
@@ -175,4 +176,5 @@ public interface IHotkeySettingsService : IDisposable
     void Refresh(HotkeySettingsItem item);
     void Reset();
     void EnableHotkeys();
+    void UsePrintScreenKey();
 }

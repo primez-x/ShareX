@@ -273,12 +273,14 @@
                         </ListBox>
                         <imageEditorControls:ColorPickerDropdown Grid.Column="1"
                                                                  Width="64"
+                                                                 AutomationProperties.Name="{Binding AccentColorLabel}"
                                                                  VerticalAlignment="Center"
                                                                  IsEnabled="{Binding CanEditAccentColor}"
                                                                  SelectedColorValue="{Binding AccentColor, Mode=TwoWay}"/>
                         <CheckBox Grid.Column="2"
                                   HorizontalAlignment="Right"
                                   VerticalAlignment="Center"
+                                  AutomationProperties.Name="{Binding FollowSystemAccentColorLabel}"
                                   IsChecked="{Binding UseSystemAccentColor, Mode=TwoWay}">
                             <TextBlock Text="{Binding FollowSystemAccentColorLabel}" TextWrapping="Wrap"/>
                         </CheckBox>
@@ -349,6 +351,7 @@
                                 <TextBlock Grid.Column="1" Classes="setting-title" Text="{Binding LanguageLabel}"/>
                                 <ComboBox Grid.Column="2"
                                           Width="200"
+                                          AutomationProperties.Name="{Binding LanguageLabel}"
                                           MinHeight="34"
                                           VerticalAlignment="Center"
                                           ItemsSource="{Binding LanguageOptions}"
@@ -384,6 +387,7 @@
                                 <ToggleSwitch Grid.Column="2"
                                               OnContent=""
                                               OffContent=""
+                                              AutomationProperties.Name="{Binding StartWithWindowsText}"
                                               VerticalAlignment="Center"
                                               IsEnabled="{Binding StartWithWindowsEnabled}"
                                               IsChecked="{Binding StartWithWindows, Mode=TwoWay}"/>

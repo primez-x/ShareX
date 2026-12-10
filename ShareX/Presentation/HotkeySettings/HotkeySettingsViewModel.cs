@@ -40,6 +40,7 @@ public sealed class HotkeySettingsViewModel : INotifyPropertyChanged, IDisposabl
     private HotkeySettingsItem? _selectedItem;
     private HotkeySettingsItem? _capturingItem;
     private bool _areHotkeysDisabled;
+    private bool _isPrintScreenKeyUsedBySnippingTool;
     private bool _isResetConfirmationVisible;
     private bool _disposed;
 
@@ -81,6 +82,13 @@ public sealed class HotkeySettingsViewModel : INotifyPropertyChanged, IDisposabl
     {
         get => _areHotkeysDisabled;
         private set => SetField(ref _areHotkeysDisabled, value);
+    }
+
+    // While Windows opens Snipping Tool on Print Screen, the shortcuts that use Print Screen never run.
+    public bool IsPrintScreenKeyUsedBySnippingTool
+    {
+        get => _isPrintScreenKeyUsedBySnippingTool;
+        private set => SetField(ref _isPrintScreenKeyUsedBySnippingTool, value);
     }
 
     public bool IsResetConfirmationVisible
@@ -238,6 +246,12 @@ public sealed class HotkeySettingsViewModel : INotifyPropertyChanged, IDisposabl
         RefreshAll();
     }
 
+    public void UsePrintScreenKey()
+    {
+        _service.UsePrintScreenKey();
+        RefreshAll();
+    }
+
     public void ConfirmReset()
     {
         StopCapture();
@@ -257,6 +271,7 @@ public sealed class HotkeySettingsViewModel : INotifyPropertyChanged, IDisposabl
 
         SelectedItem = null;
         AreHotkeysDisabled = _service.AreHotkeysDisabled;
+        IsPrintScreenKeyUsedBySnippingTool = _service.IsPrintScreenKeyUsedBySnippingTool;
         NotifyCollectionStateChanged();
     }
 
@@ -268,6 +283,7 @@ public sealed class HotkeySettingsViewModel : INotifyPropertyChanged, IDisposabl
         }
 
         AreHotkeysDisabled = _service.AreHotkeysDisabled;
+        IsPrintScreenKeyUsedBySnippingTool = _service.IsPrintScreenKeyUsedBySnippingTool;
     }
 
     private void OnServiceStateChanged(object? sender, EventArgs e)

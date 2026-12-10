@@ -78,6 +78,7 @@ public partial class HotkeySettingsWindow : Window
     private void OnMoveUpClick(object? sender, RoutedEventArgs e) => _viewModel?.MoveSelected(-1);
     private void OnMoveDownClick(object? sender, RoutedEventArgs e) => _viewModel?.MoveSelected(1);
     private void OnEnableHotkeysClick(object? sender, RoutedEventArgs e) => _viewModel?.EnableHotkeys();
+    private void OnUsePrintScreenKeyClick(object? sender, RoutedEventArgs e) => _viewModel?.UsePrintScreenKey();
     private void OnResetClick(object? sender, RoutedEventArgs e)
     {
         if (_viewModel != null)

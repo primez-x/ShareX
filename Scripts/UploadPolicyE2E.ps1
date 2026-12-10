@@ -37,7 +37,9 @@ $legacyApp = @'
   ],
   "ShowTray": true,
   "ShowStartScreen": false,
-  "ShowIconPackPrompt": false
+  "ShowIconPackPrompt": false,
+  "PrintScreenKeyQuestionAsked": true,
+  "SnippingToolHotkeyAdded": true
 }
 '@
 $legacyHotkeys = @'

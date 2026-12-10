@@ -89,6 +89,32 @@ function Wait-SxButton($Process, [string]$Name, [int]$TimeoutSec = 20) {
     $null
 }
 
+function Wait-SxLog([string]$Pattern, [int]$TimeoutSec = 30) {
+    for ($t = 0; $t -lt $TimeoutSec * 2; $t++) {
+        $log = (Get-ChildItem (Join-Path $script:Profile 'Logs') -Filter *.txt -Recurse -ErrorAction SilentlyContinue | Get-Content -Raw) -join "`n"
+        if ($log -match $Pattern) { return $true }
+        Start-Sleep -Milliseconds 500
+    }
+    $false
+}
+
+# Opens Hotkey settings from the main window sidebar. Start the app without -silent, so the main window shows.
+function Open-SxHotkeySettings($Process) {
+    $nav = Wait-SxButton $Process 'Hotkey settings...' 30
+    if (-not $nav) { throw 'Hotkey settings button not found in the main window' }
+    Invoke-SxButton $nav
+    for ($t = 0; $t -lt 20; $t++) {
+        Start-Sleep -Milliseconds 500
+        $win = Get-SxWindows $Process | Where-Object { $_.Title -eq 'ShareX - Hotkey settings' } | Select-Object -First 1
+        if ($win) { return $win }
+    }
+    throw 'Hotkey settings window did not open'
+}
+
+function Close-SxWindow($Window) {
+    [System.Windows.Automation.AutomationElement]::FromHandle($Window.Handle).GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
+}
+
 function Invoke-SxButton($Element) {
     $pattern = $null
     if ($Element.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$pattern)) { $pattern.Invoke() }

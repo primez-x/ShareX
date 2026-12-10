@@ -26,6 +26,7 @@
 #nullable enable
 
 using Avalonia;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
@@ -695,6 +696,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 Content = CreateNavigationContent(current),
                 Tag = current
             };
+            AutomationProperties.SetName(button, current.Header);
             button.Click += OnNavigationClick;
             NavigationPanel.Children.Add(button);
             index++;

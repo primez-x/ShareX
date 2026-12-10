@@ -40,6 +40,8 @@ namespace ShareX
         public DateTime FirstTimeRunDate = DateTime.Now;
         public bool ShowStartScreen = true;
         public bool ShowIconPackPrompt = true;
+        public bool PrintScreenKeyQuestionAsked = false;
+        public bool SnippingToolHotkeyAdded = false;
         public bool PreviewEditDefaultsApplied = false;
         public string FileUploadDefaultDirectory = "";
         public int NameParserAutoIncrementNumber = 0;

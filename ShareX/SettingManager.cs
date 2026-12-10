@@ -354,6 +354,30 @@ namespace ShareX
                 taskSettings.EnforceUploadPolicy(!taskSettings.UseDefaultDestinations);
             }
 
+            // Print Screen selects a region now, the same as Snipping Tool. Swap the keys only when both still have the old default keys.
+            HotkeySettings regionHotkey = HotkeysConfig.Hotkeys.FirstOrDefault(x => x.TaskSettings?.Job == HotkeyType.RectangleRegion &&
+                x.HotkeyInfo?.Hotkey == (InputKey.Control | InputKey.PrintScreen));
+            HotkeySettings fullScreenHotkey = HotkeysConfig.Hotkeys.FirstOrDefault(x => x.TaskSettings?.Job == HotkeyType.PrintScreen &&
+                x.HotkeyInfo?.Hotkey == InputKey.PrintScreen);
+
+            if (regionHotkey != null && fullScreenHotkey != null)
+            {
+                regionHotkey.HotkeyInfo.Hotkey = InputKey.PrintScreen;
+                fullScreenHotkey.HotkeyInfo.Hotkey = InputKey.Control | InputKey.PrintScreen;
+            }
+
+            // Add Win+Shift+S one time, so a user who removes the shortcut later does not get the shortcut again.
+            if (!Settings.SnippingToolHotkeyAdded)
+            {
+                Settings.SnippingToolHotkeyAdded = true;
+
+                if (!HotkeysConfig.Hotkeys.Any(x => HotkeyManager.IsSnippingToolHotkey(x.HotkeyInfo)))
+                {
+                    int regionIndex = HotkeysConfig.Hotkeys.FindIndex(x => x.TaskSettings?.Job == HotkeyType.RectangleRegion);
+                    HotkeysConfig.Hotkeys.Insert(regionIndex < 0 ? HotkeysConfig.Hotkeys.Count : regionIndex + 1, HotkeyManager.SnippingToolHotkey());
+                }
+            }
+
             if (SystemOptions.DisableUpload)
             {
                 foreach (TaskSettings taskSettings in HotkeysConfig.Hotkeys.Select(x => x.TaskSettings))

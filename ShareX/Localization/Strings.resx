@@ -1158,6 +1158,9 @@ Please select a different hotkey or quit the conflicting application and reopen 
   <data name="HotkeySettingsWindow_PressAHotkey" xml:space="preserve">
     <value>Press a hotkey...</value>
   </data>
+  <data name="HotkeySettingsWindow_PrintScreenKeyUsedBySnippingTool" xml:space="preserve">
+    <value>Windows opens Snipping Tool when you press Print Screen, so the hotkeys below that use Print Screen do not run.</value>
+  </data>
   <data name="HotkeySettingsWindow_Registered" xml:space="preserve">
     <value>Registered</value>
   </data>
@@ -1184,6 +1187,9 @@ Please select a different hotkey or quit the conflicting application and reopen 
   </data>
   <data name="HotkeySettingsWindow_ThisTaskHasCustomSettings" xml:space="preserve">
     <value>This task has custom settings</value>
+  </data>
+  <data name="HotkeySettingsWindow_UsePrintScreenKey" xml:space="preserve">
+    <value>Use Print Screen for ShareX</value>
   </data>
   <data name="HotkeySettingsWindow_WindowTitle" xml:space="preserve">
     <value>ShareX - Hotkey settings</value>
@@ -1216,6 +1222,11 @@ Please select a different hotkey or quit the conflicting application and reopen 
   </data>
   <data name="IntegrationHelpers_UploadWithShareX" xml:space="preserve">
     <value>Upload with ShareX</value>
+  </data>
+  <data name="IntegrationHelpers_UsePrintScreenKeyQuestion" xml:space="preserve">
+    <value>Windows opens Snipping Tool when you press Print Screen, so ShareX does not get the key.
+
+Use Print Screen for ShareX instead? You can change this later in ShareX hotkey settings or in Windows Settings &gt; Accessibility &gt; Keyboard.</value>
   </data>
   <data name="LargeFileUploadWarningWindow_Cancel" xml:space="preserve">
     <value>Cancel</value>
