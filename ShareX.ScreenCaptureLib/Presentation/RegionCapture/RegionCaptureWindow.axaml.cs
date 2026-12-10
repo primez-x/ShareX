@@ -151,6 +151,9 @@ public partial class RegionCaptureWindow : Window
         _request = request ?? throw new ArgumentNullException(nameof(request));
         _imageWidth = Math.Max(1, request.ScreenBounds.Width);
         _imageHeight = Math.Max(1, request.ScreenBounds.Height);
+        // Detect before the window takes the foreground. Chromium browsers remove the page area child window 30-500 ms after
+        // another window covers them and takes the foreground, so a later detection misses the page area.
+        _ = LoadWindowRegionsAsync();
         if (request.RegionCaptureOptions.ActiveMonitorMode)
         {
             Helpers.LockCursorToWindow(this);
@@ -594,9 +597,8 @@ public partial class RegionCaptureWindow : Window
                 cursorPosition.X - _request.ScreenBounds.X,
                 cursorPosition.Y - _request.ScreenBounds.Y));
             UpdateToolbarPosition(new PixelPoint(cursorPosition.X, cursorPosition.Y));
+            UpdateHover(_lastPointerPoint);
             UpdateHud(_lastPointerPoint);
-
-            _ = LoadWindowRegionsAsync();
 
             int inputDelay = Math.Max(0, RegionCaptureOptions.InputDelay);
             if (inputDelay > 0)
