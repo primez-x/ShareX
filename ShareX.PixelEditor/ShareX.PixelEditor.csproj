@@ -10,7 +10,8 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />
-    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Skia" />
+    <PackageReference Include="Avalonia.Win32" />
     <PackageReference Include="SkiaSharp" />
   </ItemGroup>
 

@@ -29,32 +29,52 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
-using Windows.Graphics.Capture;
-using Windows.Graphics.DirectX;
-using Windows.Security.Authorization.AppCapabilityAccess;
-using WinRT;
 using Box = Vortice.Mathematics.Box;
 
 namespace ShareX.ScreenRecordingLib.Video;
 
 internal sealed unsafe class GraphicsCapture : IDisposable
 {
-    internal sealed record Target(GraphicsCaptureItem Item, Rectangle Source, Point Destination, nint Monitor, nint WindowHandle = 0);
+    private const int DirectXPixelFormatR16G16B16A16Float = 10;
+    private const int DirectXPixelFormatB8G8R8A8UIntNormalized = 87;
+    private const int GraphicsCaptureAccessKindBorderless = 0;
+    private const int AppCapabilityAccessStatusAllowed = 4;
+
+    internal sealed record Target(ComPtr<IGraphicsCaptureItem> Item, SizeInt32 Size, Rectangle Source, Point Destination, nint Monitor, nint WindowHandle = 0) : IDisposable
+    {
+        public void Dispose() => Item.Dispose();
+    }
+
     private sealed class Source : IDisposable
     {
         public required Target Target;
-        public required Direct3D11CaptureFramePool Pool;
-        public required GraphicsCaptureSession Session;
+        public required ComPtr<IDirect3D11CaptureFramePool> Pool;
+        public required ComPtr<IGraphicsCaptureSession> Session;
         public required int InitialWidth;
         public required int InitialHeight;
         public required MonitorColorInfo Color;
         /// <summary>HDR sources only: the cropped FP16 frame the tone mapper reads.</summary>
         public ID3D11Texture2D? HdrFrame;
         public ID3D11ShaderResourceView? HdrFrameView;
-        public Windows.Foundation.TypedEventHandler<GraphicsCaptureItem, object>? ClosedHandler;
+        public NativeCaptureItemClosedHandler? ClosedHandler;
+        public long ClosedToken;
+        public bool HasClosedToken;
         public bool HasFrame;
         public int Closed;
-        public void Dispose() { Target.Item.Closed -= ClosedHandler; Session.Dispose(); Pool.Dispose(); HdrFrameView?.Dispose(); HdrFrame?.Dispose(); }
+        public void Dispose()
+        {
+            if (HasClosedToken)
+            {
+                Target.Item.Pointer->RemoveClosed(ClosedToken);
+                HasClosedToken = false;
+            }
+            ClosedHandler = null;
+            WinRtHelpers.CloseAndDispose(Session);
+            WinRtHelpers.CloseAndDispose(Pool);
+            HdrFrameView?.Dispose();
+            HdrFrame?.Dispose();
+            Target.Dispose();
+        }
     }
 
     private readonly GraphicsDevice graphics;
@@ -69,18 +89,37 @@ internal sealed unsafe class GraphicsCapture : IDisposable
     public long LatestTimestamp { get; private set; }
     public bool HasEnded => sources.Any(x => Volatile.Read(ref x.Closed) != 0);
 
+    private static bool IsCaptureSupported()
+    {
+        try
+        {
+            using ComPtr<IGraphicsCaptureSessionStatics> statics =
+                WinRtHelpers.GetActivationFactory<IGraphicsCaptureSessionStatics>("Windows.Graphics.Capture.GraphicsCaptureSession");
+            byte supported;
+            return statics.Pointer->IsSupported(&supported).Succeeded && supported != 0;
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
     public static List<Target> GetTargets(RecordingOptions options, out int width, out int height)
     {
-        if (!GraphicsCaptureSession.IsSupported()) throw new NotSupportedException("Windows Graphics Capture is unavailable in this Windows session.");
+        if (!IsCaptureSupported()) throw new NotSupportedException("Windows Graphics Capture is unavailable in this Windows session.");
         if (options.WindowHandle != 0)
         {
             if (!NativeMethods.IsWindow(options.WindowHandle)) throw new ArgumentException("The capture window no longer exists.");
-            GraphicsCaptureItem item = CreateItem(options.WindowHandle, true);
-            width = options.IsGif ? item.Size.Width : item.Size.Width & ~1;
-            height = options.IsGif ? item.Size.Height : item.Size.Height & ~1;
-            if (width < 2 || height < 2) throw new ArgumentException("The window has no capturable content.");
+            ComPtr<IGraphicsCaptureItem> item = CreateItem(options.WindowHandle, true, out SizeInt32 size);
+            width = options.IsGif ? size.Width : size.Width & ~1;
+            height = options.IsGif ? size.Height : size.Height & ~1;
+            if (width < 2 || height < 2)
+            {
+                item.Dispose();
+                throw new ArgumentException("The window has no capturable content.");
+            }
             nint monitor = NativeMethods.MonitorFromWindow(options.WindowHandle, MONITOR_FROM_FLAGS.MONITOR_DEFAULTTONEAREST);
-            return [new(item, new Rectangle(0, 0, width, height), Point.Empty, monitor, options.WindowHandle)];
+            return [new(item, size, new Rectangle(0, 0, width, height), Point.Empty, monitor, options.WindowHandle)];
         }
 
         width = options.IsGif ? options.Region.Width : options.Region.Width & ~1;
@@ -96,13 +135,21 @@ internal sealed unsafe class GraphicsCapture : IDisposable
         }
         finally { handle.Free(); }
         List<Target> targets = new();
-        foreach ((nint monitor, Rectangle bounds) in monitors)
+        try
         {
-            Rectangle intersection = Rectangle.Intersect(region, bounds);
-            if (intersection.Width <= 0 || intersection.Height <= 0) continue;
-            GraphicsCaptureItem item = CreateItem(monitor, false);
-            targets.Add(new(item, new Rectangle(intersection.X - bounds.X, intersection.Y - bounds.Y, intersection.Width, intersection.Height),
-                new Point(intersection.X - region.X, intersection.Y - region.Y), monitor));
+            foreach ((nint monitor, Rectangle bounds) in monitors)
+            {
+                Rectangle intersection = Rectangle.Intersect(region, bounds);
+                if (intersection.Width <= 0 || intersection.Height <= 0) continue;
+                ComPtr<IGraphicsCaptureItem> item = CreateItem(monitor, false, out SizeInt32 size);
+                targets.Add(new(item, size, new Rectangle(intersection.X - bounds.X, intersection.Y - bounds.Y, intersection.Width, intersection.Height),
+                    new Point(intersection.X - region.X, intersection.Y - region.Y), monitor));
+            }
+        }
+        catch
+        {
+            foreach (Target target in targets) target.Dispose();
+            throw;
         }
         if (targets.Count == 0) throw new ArgumentException("The capture region does not intersect a display.");
         return targets;
@@ -116,25 +163,27 @@ internal sealed unsafe class GraphicsCapture : IDisposable
         return true;
     }
 
-    private static GraphicsCaptureItem CreateItem(nint handle, bool window)
+    private static ComPtr<IGraphicsCaptureItem> CreateItem(nint handle, bool window, out SizeInt32 size)
     {
-        const string name = "Windows.Graphics.Capture.GraphicsCaptureItem";
-        nint className;
-        fixed (char* chars = name) NativeMethods.WindowsCreateString(chars, (uint)name.Length, &className).ThrowOnFailure();
+        using ComPtr<IGraphicsCaptureItemInterop> factory =
+            WinRtHelpers.GetActivationFactory<IGraphicsCaptureItemInterop>("Windows.Graphics.Capture.GraphicsCaptureItem");
+        Guid itemIid = typeof(IGraphicsCaptureItem).GUID;
+        void* rawItem;
+        if (window) factory.Pointer->CreateForWindow(handle, &itemIid, &rawItem).ThrowOnFailure();
+        else factory.Pointer->CreateForMonitor(handle, &itemIid, &rawItem).ThrowOnFailure();
+        ComPtr<IGraphicsCaptureItem> item = new((IGraphicsCaptureItem*)rawItem);
         try
         {
-            Guid iid = typeof(IGraphicsCaptureItemInterop).GUID;
-            void* rawFactory;
-            NativeMethods.RoGetActivationFactory(className, &iid, &rawFactory).ThrowOnFailure();
-            using ComPtr<IGraphicsCaptureItemInterop> factory = new((IGraphicsCaptureItemInterop*)rawFactory);
-            Guid itemIid = new("79c3f95b-31f7-4ec2-a464-632ef5d30760");
-            void* item;
-            if (window) factory.Pointer->CreateForWindow(handle, &itemIid, &item).ThrowOnFailure();
-            else factory.Pointer->CreateForMonitor(handle, &itemIid, &item).ThrowOnFailure();
-            try { return MarshalInspectable<GraphicsCaptureItem>.FromAbi((nint)item); }
-            finally { ((IUnknown*)item)->Release(); }
+            SizeInt32 itemSize;
+            item.Pointer->GetSize(&itemSize).ThrowOnFailure();
+            size = itemSize;
+            return item;
         }
-        finally { NativeMethods.WindowsDeleteString(className); }
+        catch
+        {
+            item.Dispose();
+            throw;
+        }
     }
 
     public GraphicsCapture(GraphicsDevice graphics, GpuVideoProcessor processor, List<Target> targets, bool cursor, int fps, bool hdrToneMapping)
@@ -156,28 +205,93 @@ internal sealed unsafe class GraphicsCapture : IDisposable
 
     private void CreateSources(List<Target> targets)
     {
+        using ComPtr<IDirect3D11CaptureFramePoolStatics2> poolStatics =
+            WinRtHelpers.GetActivationFactory<IDirect3D11CaptureFramePoolStatics2>("Windows.Graphics.Capture.Direct3D11CaptureFramePool");
+
         foreach (Target target in targets)
         {
             // On an HDR display, Windows' 8-bit conversion blows out HDR-aware apps, so capture FP16 and tone map.
             MonitorColorInfo color = hdrToneMapping ? MonitorColorInfo.Get(target.Monitor) : MonitorColorInfo.Sdr;
-            Direct3D11CaptureFramePool pool = Direct3D11CaptureFramePool.CreateFreeThreaded(graphics.WinRTDevice,
-                color.IsHdr ? DirectXPixelFormat.R16G16B16A16Float : DirectXPixelFormat.B8G8R8A8UIntNormalized, 2, target.Item.Size);
-            GraphicsCaptureSession session;
-            try { session = pool.CreateCaptureSession(target.Item); }
-            catch { pool.Dispose(); throw; }
-            Source source = new() { Target = target, Pool = pool, Session = session, InitialWidth = target.Item.Size.Width, InitialHeight = target.Item.Size.Height, Color = color };
+            void* rawPool;
+            poolStatics.Pointer->CreateFreeThreaded(
+                graphics.WinRTDevice.Pointer,
+                color.IsHdr ? DirectXPixelFormatR16G16B16A16Float : DirectXPixelFormatB8G8R8A8UIntNormalized,
+                2,
+                target.Size,
+                &rawPool).ThrowOnFailure();
+            ComPtr<IDirect3D11CaptureFramePool> pool = new((IDirect3D11CaptureFramePool*)rawPool);
+
+            ComPtr<IGraphicsCaptureSession> session;
+            try
+            {
+                void* rawSession;
+                pool.Pointer->CreateCaptureSession(target.Item.Pointer, &rawSession).ThrowOnFailure();
+                session = new((IGraphicsCaptureSession*)rawSession);
+            }
+            catch
+            {
+                WinRtHelpers.CloseAndDispose(pool);
+                throw;
+            }
+
+            Source source = new()
+            {
+                Target = target,
+                Pool = pool,
+                Session = session,
+                InitialWidth = target.Size.Width,
+                InitialHeight = target.Size.Height,
+                Color = color
+            };
             sources.Add(source);
+
             if (color.IsHdr)
             {
                 toneMapper ??= new HdrToneMapShader(graphics);
                 source.HdrFrame = graphics.CreateTexture(target.Source.Width, target.Source.Height, Format.R16G16B16A16_Float, BindFlags.ShaderResource);
                 source.HdrFrameView = graphics.Device.CreateShaderResourceView(source.HdrFrame);
             }
+
             ConfigureCaptureInterval(session, fps);
-            session.IsCursorCaptureEnabled = cursor;
-            if (borderless) session.IsBorderRequired = false;
-            source.ClosedHandler = (_, _) => Interlocked.Exchange(ref source.Closed, 1);
-            target.Item.Closed += source.ClosedHandler;
+            ConfigureSessionOptions(session, cursor, borderless);
+
+            source.ClosedHandler = new NativeCaptureItemClosedHandler(() => Interlocked.Exchange(ref source.Closed, 1));
+            nint handlerPtr = Marshal.GetComInterfaceForObject(source.ClosedHandler, typeof(INativeCaptureItemClosedHandler));
+            try
+            {
+                long token;
+                if (target.Item.Pointer->AddClosed(handlerPtr, &token).Succeeded)
+                {
+                    source.ClosedToken = token;
+                    source.HasClosedToken = true;
+                }
+            }
+            finally
+            {
+                Marshal.Release(handlerPtr);
+            }
+        }
+    }
+
+    private static void ConfigureSessionOptions(ComPtr<IGraphicsCaptureSession> session, bool cursorEnabled, bool borderlessEnabled)
+    {
+        Guid iid2 = typeof(IGraphicsCaptureSession2).GUID;
+        void* rawSession2;
+        if (((IUnknown*)session.Pointer)->QueryInterface(&iid2, &rawSession2).Succeeded && rawSession2 != null)
+        {
+            using ComPtr<IGraphicsCaptureSession2> session2 = new((IGraphicsCaptureSession2*)rawSession2);
+            session2.Pointer->PutIsCursorCaptureEnabled(cursorEnabled ? (byte)1 : (byte)0).ThrowOnFailure();
+        }
+
+        if (borderlessEnabled)
+        {
+            Guid iid3 = typeof(IGraphicsCaptureSession3).GUID;
+            void* rawSession3;
+            if (((IUnknown*)session.Pointer)->QueryInterface(&iid3, &rawSession3).Succeeded && rawSession3 != null)
+            {
+                using ComPtr<IGraphicsCaptureSession3> session3 = new((IGraphicsCaptureSession3*)rawSession3);
+                session3.Pointer->PutIsBorderRequired(0).ThrowOnFailure();
+            }
         }
     }
 
@@ -195,12 +309,11 @@ internal sealed unsafe class GraphicsCapture : IDisposable
         catch { DisposeSources(); throw; }
     }
 
-    private static void ConfigureCaptureInterval(GraphicsCaptureSession session, int fps)
+    private static void ConfigureCaptureInterval(ComPtr<IGraphicsCaptureSession> session, int fps)
     {
-        using var marshaler = MarshalInspectable<GraphicsCaptureSession>.CreateMarshaler(session);
         Guid iid = typeof(IGraphicsCaptureSession5).GUID;
         void* rawSession;
-        HRESULT result = ((IUnknown*)marshaler.ThisPtr)->QueryInterface(&iid, &rawSession);
+        HRESULT result = ((IUnknown*)session.Pointer)->QueryInterface(&iid, &rawSession);
         if (result.Value == unchecked((int)0x80004002)) return; // E_NOINTERFACE: older Windows uses its existing capture cadence.
         result.ThrowOnFailure();
         using ComPtr<IGraphicsCaptureSession5> extended = new((IGraphicsCaptureSession5*)rawSession);
@@ -214,8 +327,31 @@ internal sealed unsafe class GraphicsCapture : IDisposable
         {
             // Request access before creating sessions so Windows does not briefly show the border.
             // This constructor runs on the recorder's MTA worker, keeping consent off the UI thread.
-            return GraphicsCaptureAccess.RequestAccessAsync(GraphicsCaptureAccessKind.Borderless)
-                .AsTask().GetAwaiter().GetResult() == AppCapabilityAccessStatus.Allowed;
+            using ComPtr<IGraphicsCaptureAccessStatics> statics =
+                WinRtHelpers.GetActivationFactory<IGraphicsCaptureAccessStatics>("Windows.Graphics.Capture.GraphicsCaptureAccess");
+            void* rawOp;
+            statics.Pointer->RequestAccessAsync(GraphicsCaptureAccessKindBorderless, &rawOp).ThrowOnFailure();
+            using ComPtr<IAsyncOperationAppCapabilityAccessStatus> op = new((IAsyncOperationAppCapabilityAccessStatus*)rawOp);
+
+            Guid infoIid = typeof(IAsyncInfo).GUID;
+            void* rawInfo;
+            ((IUnknown*)op.Pointer)->QueryInterface(&infoIid, &rawInfo).ThrowOnFailure();
+            using ComPtr<IAsyncInfo> info = new((IAsyncInfo*)rawInfo);
+
+            int status = 0;
+            long deadline = Environment.TickCount64 + 5000;
+            while (Environment.TickCount64 < deadline)
+            {
+                info.Pointer->GetStatus(&status).ThrowOnFailure();
+                if (status != 0) break; // 0 = Started, 1 = Completed, 2 = Canceled, 3 = Error
+                Thread.Sleep(1);
+            }
+
+            if (status != 1) return false;
+
+            int accessStatus;
+            op.Pointer->GetResults(&accessStatus).ThrowOnFailure();
+            return accessStatus == AppCapabilityAccessStatusAllowed;
         }
         catch (Exception ex) when (ex is COMException or UnauthorizedAccessException)
         {
@@ -227,7 +363,7 @@ internal sealed unsafe class GraphicsCapture : IDisposable
 
     public void Start()
     {
-        foreach (Source source in sources) source.Session.StartCapture();
+        foreach (Source source in sources) source.Session.Pointer->StartCapture().ThrowOnFailure();
     }
 
     /// <summary>Only this worker uses the immediate context. Frame-pool surfaces are released after GPU copying.</summary>
@@ -243,30 +379,38 @@ internal sealed unsafe class GraphicsCapture : IDisposable
                 Interlocked.Exchange(ref source.Closed, 1);
                 continue;
             }
-            Direct3D11CaptureFrame? latest = null;
+            ComPtr<IDirect3D11CaptureFrame>? latest = null;
             try
             {
                 // Bounded drain: the producer may continue publishing while this thread consumes.
                 for (int i = 0; i < 2; i++)
                 {
-                    Direct3D11CaptureFrame? next = source.Pool.TryGetNextFrame();
-                    if (next == null) break;
-                    latest?.Dispose(); latest = next;
+                    void* rawNext;
+                    source.Pool.Pointer->TryGetNextFrame(&rawNext).ThrowOnFailure();
+                    if (rawNext == null) break;
+                    WinRtHelpers.CloseAndDispose(latest);
+                    latest = new((IDirect3D11CaptureFrame*)rawNext);
                 }
                 if (latest == null) continue;
-                if (latest.ContentSize.Width != source.InitialWidth || latest.ContentSize.Height != source.InitialHeight)
+                SizeInt32 contentSize;
+                latest.Pointer->GetContentSize(&contentSize).ThrowOnFailure();
+                if (contentSize.Width != source.InitialWidth || contentSize.Height != source.InitialHeight)
                 {
                     Interlocked.Exchange(ref source.Closed, 1);
                     continue;
                 }
                 Rectangle crop = source.Target.Source;
-                int copyWidth = Math.Min(crop.Width, latest.ContentSize.Width - crop.X);
-                int copyHeight = Math.Min(crop.Height, latest.ContentSize.Height - crop.Y);
+                int copyWidth = Math.Min(crop.Width, contentSize.Width - crop.X);
+                int copyHeight = Math.Min(crop.Height, contentSize.Height - crop.Y);
                 if (copyWidth <= 0 || copyHeight <= 0) continue;
-                using var surface = MarshalInterface<Windows.Graphics.DirectX.Direct3D11.IDirect3DSurface>.CreateMarshaler(latest.Surface);
+
+                void* rawSurface;
+                latest.Pointer->GetSurface(&rawSurface).ThrowOnFailure();
+                using ComPtr<IUnknown> surface = new((IUnknown*)rawSurface);
+
                 Guid iid = typeof(IDirect3DDxgiInterfaceAccess).GUID;
                 void* rawAccess;
-                ((IUnknown*)surface.ThisPtr)->QueryInterface(&iid, &rawAccess).ThrowOnFailure();
+                surface.Pointer->QueryInterface(&iid, &rawAccess).ThrowOnFailure();
                 using IDirect3DDxgiInterfaceAccess access = new((nint)rawAccess);
                 using ID3D11Texture2D texture = access.GetInterface<ID3D11Texture2D>();
                 // Clear padding outside the source (odd dimensions are cropped to even NV12 dimensions).
@@ -285,9 +429,11 @@ internal sealed unsafe class GraphicsCapture : IDisposable
                         (uint)source.Target.Destination.X, (uint)source.Target.Destination.Y, 0, texture, 0, box);
                 }
                 source.HasFrame = true;
-                LatestTimestamp = Math.Max(LatestTimestamp, latest.SystemRelativeTime.Ticks);
+                long relativeTime;
+                latest.Pointer->GetSystemRelativeTime(&relativeTime).ThrowOnFailure();
+                LatestTimestamp = Math.Max(LatestTimestamp, relativeTime);
             }
-            finally { latest?.Dispose(); }
+            finally { WinRtHelpers.CloseAndDispose(latest); }
         }
     }
 
