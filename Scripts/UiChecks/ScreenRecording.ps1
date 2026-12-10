@@ -75,14 +75,14 @@ function Test-Recording([string]$Name, [byte]$Key, [string]$Extension, [bool]$Sh
     [SxRecInput]::MoveTo($screen.X + [int]($screen.Width / 2), $screen.Y + [int]($screen.Height / 2))
     [SxRecInput]::Hotkey($Key)
     $overlay = $null
-    for ($t = 0; $t -lt 100 -and -not $overlay; $t++) { Start-Sleep -Milliseconds 100; $overlay = Get-SxWindows $app | Where-Object { $_.Title -eq 'Region capture' } | Select-Object -First 1 }
+    for ($t = 0; $t -lt 100 -and -not $overlay; $t++) { Start-Sleep -Milliseconds 100; $overlay = Get-SxWindows $recApp | Where-Object { $_.Title -eq 'Region capture' } | Select-Object -First 1 }
     Check "$Name press 1 opens the region selection" ([bool]$overlay) ''
     if (-not $overlay) { return $false }
     Start-Sleep -Milliseconds 800
     [SxRecInput]::Drag($x1, $y1, $x2, $y2)
 
     if ($ShowBar) {
-        $record = Wait-SxButton $app 'Record' 15
+        $record = Wait-SxButton $recApp 'Record' 15
         Check "$Name the recorder bar opens after the selection" ([bool]$record) ''
         if (-not $record) { return $false }
         # The bar waits for Record, so no recording runs yet.
@@ -141,7 +141,7 @@ foreach ($session in $sessions) {
     [IO.File]::WriteAllText((Join-Path $Profile 'HotkeysConfig.json'), '{"Hotkeys": [' +
         '{"HotkeyInfo": {"Hotkey": "F5, Shift, Control, Alt"}, "TaskSettings": {"Job": "ScreenRecorder"}},' +
         '{"HotkeyInfo": {"Hotkey": "F6, Shift, Control, Alt"}, "TaskSettings": {"Job": "ScreenRecorderGIF"}}]}')
-    $app = Start-SxApp @('-portable', '-silent')
+    $recApp = Start-SxApp @('-portable', '-silent')
     try {
         for ($t = 0; $t -lt 60 -and ([regex]::Matches((Get-Log), 'Hotkey registered')).Count -lt 2; $t++) { Start-Sleep -Milliseconds 500 }
         Start-Sleep -Seconds 2
@@ -158,7 +158,7 @@ foreach ($session in $sessions) {
         Check "session bar=$($session.ShowBar) no exception in log" ($exceptions.Count -eq 0) (($exceptions | ForEach-Object { $_.Value.Trim() }) -join "`n")
     }
     finally {
-        if (-not $app.HasExited) { $app.Kill(); $app.WaitForExit() }
+        if (-not $recApp.HasExited) { $recApp.Kill(); $recApp.WaitForExit() }
         Remove-Item -Recurse -Force (Join-Path $Profile 'Screenshots') -ErrorAction SilentlyContinue
     }
 }
