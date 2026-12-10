@@ -2660,9 +2660,6 @@
   <data name="TaskSettingsWindow_RegionCapture" xml:space="preserve">
     <value>التقاط المنطقة</value>
   </data>
-  <data name="TaskSettingsWindow_RegionCaptureDisableAnnotation" xml:space="preserve">
-    <value>تعطيل التعليقات التوضيحية لالتقاط المنطقة</value>
-  </data>
   <data name="TaskSettingsWindow_RememberWindowState" xml:space="preserve">
     <value>تذكر حالة النافذة</value>
   </data>
@@ -2677,9 +2674,6 @@
   </data>
   <data name="TaskSettingsWindow_Replacement" xml:space="preserve">
     <value>البديل:</value>
-  </data>
-  <data name="TaskSettingsWindow_RestrictCaptureAndCursorToTheActiveMonitor" xml:space="preserve">
-    <value>تقييد الالتقاط والمؤشر بالشاشة النشطة</value>
   </data>
   <data name="TaskSettingsWindow_ResultForceHTTPS" xml:space="preserve">
     <value>فرض HTTPS لعناوين URL الناتجة</value>

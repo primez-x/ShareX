@@ -120,7 +120,7 @@ namespace ShareX.ImageEditor.Integration
                         vm.ImageFilePath = filePath;
                     }
 
-                    vm.ShowFileMenu = true;
+                    vm.ShowFileMenu = !taskMode;
                     vm.ShowTaskButtons = true;
                     vm.UseContinueWorkflow = taskMode;
                     vm.ShowBottomToolbar = true;

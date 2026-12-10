@@ -82,8 +82,9 @@ namespace ShareX.ImageEditor.Presentation.ViewModels
         [ObservableProperty]
         private string _windowTitle = Strings.MainViewModel_WindowTitle;
 
+        // Task mode hides the File menu, so Done can only return the edits of the image the host opened.
         [ObservableProperty]
-        private bool _showFileMenu;
+        private bool _showFileMenu = true;
 
         [ObservableProperty]
         private bool _showTaskButtons = true;
@@ -1369,12 +1370,14 @@ namespace ShareX.ImageEditor.Presentation.ViewModels
         [RelayCommand]
         private void NewImage()
         {
+            if (!ShowFileMenu) return;
             NewImageRequested?.Invoke(this, EventArgs.Empty);
         }
 
         [RelayCommand]
         private void OpenImage()
         {
+            if (!ShowFileMenu) return;
             OpenImageRequested?.Invoke(this, EventArgs.Empty);
         }
 

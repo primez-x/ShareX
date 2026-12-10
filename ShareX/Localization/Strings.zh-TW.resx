@@ -2660,9 +2660,6 @@
   <data name="TaskSettingsWindow_RegionCapture" xml:space="preserve">
     <value>區域擷取</value>
   </data>
-  <data name="TaskSettingsWindow_RegionCaptureDisableAnnotation" xml:space="preserve">
-    <value>停用區域擷取註解</value>
-  </data>
   <data name="TaskSettingsWindow_RememberWindowState" xml:space="preserve">
     <value>記住視窗狀態</value>
   </data>
@@ -2677,9 +2674,6 @@
   </data>
   <data name="TaskSettingsWindow_Replacement" xml:space="preserve">
     <value>取代內容：</value>
-  </data>
-  <data name="TaskSettingsWindow_RestrictCaptureAndCursorToTheActiveMonitor" xml:space="preserve">
-    <value>將擷取和游標限制於作用中的顯示器</value>
   </data>
   <data name="TaskSettingsWindow_ResultForceHTTPS" xml:space="preserve">
     <value>強制結果 URL 使用 HTTPS</value>

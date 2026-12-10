@@ -546,9 +546,6 @@ namespace ShareX
         [Category("General"), DefaultValue(false), Description("If task contains upload job then this setting will clear clipboard when task start.")]
         public bool AutoClearClipboard { get; set; }
 
-        [Category("Capture"), DefaultValue(false), Description("Disable annotation support in region capture.")]
-        public bool RegionCaptureDisableAnnotation { get; set; }
-
         [Category("Upload"), Description("Files with these file extensions will be uploaded using image uploader.")]
         public List<string> ImageExtensions { get; set; }
 

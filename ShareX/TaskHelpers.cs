@@ -1600,10 +1600,15 @@ namespace ShareX
                 {
                     Bitmap bmp = skBitmap.Copy();
                     PinToScreen(bmp, taskSettings);
-                },
-                CaptureRegionRequested = async () => await RegionCaptureTasks.GetRegionImageAsync(taskSettings.CaptureSettings.RegionCaptureOptions),
-                CaptureFullscreenRequested = () => Task.FromResult(GetScreenshot(taskSettings).CaptureFullscreen())
+                }
             };
+
+            // In task mode, Done returns the edits of this capture, so the editor offers no new screenshot that could replace the capture.
+            if (!taskMode)
+            {
+                events.CaptureRegionRequested = async () => await RegionCaptureTasks.GetRegionImageAsync(taskSettings.CaptureSettings.RegionCaptureOptions);
+                events.CaptureFullscreenRequested = () => Task.FromResult(GetScreenshot(taskSettings).CaptureFullscreen());
+            }
 
             // The editor shows the Share button only when the image upload destination is usable.
             SettingManager.WaitUploadersConfig();

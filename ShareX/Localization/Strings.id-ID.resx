@@ -2660,9 +2660,6 @@ Apakah Anda ingin membatalkan perekaman layar aktif?</value>
   <data name="TaskSettingsWindow_RegionCapture" xml:space="preserve">
     <value>Tangkap wilayah</value>
   </data>
-  <data name="TaskSettingsWindow_RegionCaptureDisableAnnotation" xml:space="preserve">
-    <value>Nonaktifkan anotasi tangkapan wilayah</value>
-  </data>
   <data name="TaskSettingsWindow_RememberWindowState" xml:space="preserve">
     <value>Ingat keadaan jendela</value>
   </data>
@@ -2677,9 +2674,6 @@ Apakah Anda ingin membatalkan perekaman layar aktif?</value>
   </data>
   <data name="TaskSettingsWindow_Replacement" xml:space="preserve">
     <value>Pengganti:</value>
-  </data>
-  <data name="TaskSettingsWindow_RestrictCaptureAndCursorToTheActiveMonitor" xml:space="preserve">
-    <value>Batasi tangkapan dan kursor ke monitor aktif</value>
   </data>
   <data name="TaskSettingsWindow_ResultForceHTTPS" xml:space="preserve">
     <value>Paksa HTTPS untuk URL hasil</value>

@@ -2660,9 +2660,6 @@ Voulez-vous annuler l'enregistrement d'écran en cours ?</value>
   <data name="TaskSettingsWindow_RegionCapture" xml:space="preserve">
     <value>Capture de région</value>
   </data>
-  <data name="TaskSettingsWindow_RegionCaptureDisableAnnotation" xml:space="preserve">
-    <value>Désactiver les annotations de capture de région</value>
-  </data>
   <data name="TaskSettingsWindow_RememberWindowState" xml:space="preserve">
     <value>Mémoriser l’état de la fenêtre</value>
   </data>
@@ -2677,9 +2674,6 @@ Voulez-vous annuler l'enregistrement d'écran en cours ?</value>
   </data>
   <data name="TaskSettingsWindow_Replacement" xml:space="preserve">
     <value>Remplacement :</value>
-  </data>
-  <data name="TaskSettingsWindow_RestrictCaptureAndCursorToTheActiveMonitor" xml:space="preserve">
-    <value>Limiter la capture et le curseur au moniteur actif</value>
   </data>
   <data name="TaskSettingsWindow_ResultForceHTTPS" xml:space="preserve">
     <value>Forcer HTTPS pour les URL résultantes</value>

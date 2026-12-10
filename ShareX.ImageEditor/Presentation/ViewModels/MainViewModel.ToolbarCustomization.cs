@@ -222,10 +222,16 @@ namespace ShareX.ImageEditor.Presentation.ViewModels
         {
             _visibleToolbarItems.Clear();
 
-            foreach (ToolbarCustomizationItemViewModel item in _toolbarItems.Where(item => item.IsVisible))
+            foreach (ToolbarCustomizationItemViewModel item in _toolbarItems.Where(item => item.IsVisible && (ShowFileMenu || !item.IsFileMenu)))
             {
                 _visibleToolbarItems.Add(item);
             }
+        }
+
+        partial void OnShowFileMenuChanged(bool value)
+        {
+            RefreshVisibleToolbarItems();
+            OnPropertyChanged(nameof(VisibleToolbarItems));
         }
 
         partial void OnIsEffectsPanelOpenChanged(bool value)

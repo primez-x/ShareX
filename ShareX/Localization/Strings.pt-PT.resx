@@ -2660,9 +2660,6 @@ Pretende cancelar a gravação de ecrã ativa?</value>
   <data name="TaskSettingsWindow_RegionCapture" xml:space="preserve">
     <value>Captura de região</value>
   </data>
-  <data name="TaskSettingsWindow_RegionCaptureDisableAnnotation" xml:space="preserve">
-    <value>Desativar anotações da captura de região</value>
-  </data>
   <data name="TaskSettingsWindow_RememberWindowState" xml:space="preserve">
     <value>Lembrar estado da janela</value>
   </data>
@@ -2677,9 +2674,6 @@ Pretende cancelar a gravação de ecrã ativa?</value>
   </data>
   <data name="TaskSettingsWindow_Replacement" xml:space="preserve">
     <value>Substituição:</value>
-  </data>
-  <data name="TaskSettingsWindow_RestrictCaptureAndCursorToTheActiveMonitor" xml:space="preserve">
-    <value>Restringir a captura e o cursor ao monitor ativo</value>
   </data>
   <data name="TaskSettingsWindow_ResultForceHTTPS" xml:space="preserve">
     <value>Forçar HTTPS nas URLs resultantes</value>

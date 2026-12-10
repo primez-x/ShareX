@@ -3033,11 +3033,6 @@ namespace ShareX.Localization {
                 return ResourceManager.GetString("TaskSettingsWindow_DetectWindowRegions", resourceCulture);
             }
         }
-        public static string TaskSettingsWindow_RestrictCaptureAndCursorToTheActiveMonitor {
-            get {
-                return ResourceManager.GetString("TaskSettingsWindow_RestrictCaptureAndCursorToTheActiveMonitor", resourceCulture);
-            }
-        }
         public static string TaskSettingsWindow_BackgroundDimStrengthPercent {
             get {
                 return ResourceManager.GetString("TaskSettingsWindow_BackgroundDimStrengthPercent", resourceCulture);
@@ -3661,11 +3656,6 @@ namespace ShareX.Localization {
         public static string TaskSettingsWindow_AutoClearClipboard {
             get {
                 return ResourceManager.GetString("TaskSettingsWindow_AutoClearClipboard", resourceCulture);
-            }
-        }
-        public static string TaskSettingsWindow_RegionCaptureDisableAnnotation {
-            get {
-                return ResourceManager.GetString("TaskSettingsWindow_RegionCaptureDisableAnnotation", resourceCulture);
             }
         }
         public static string TaskSettingsWindow_ImageExtensions {
@@ -5147,5 +5137,7 @@ namespace ShareX.Localization {
         public static string WorkerTask_DestinationBlockedByUploadPolicy => ResourceManager.GetString("WorkerTask_DestinationBlockedByUploadPolicy", resourceCulture);
         public static string TaskSettingsWindow_CopyImageBeforeEditor => ResourceManager.GetString("TaskSettingsWindow_CopyImageBeforeEditor", resourceCulture);
         public static string TaskSettingsWindow_OpenEditorAfterCapture => ResourceManager.GetString("TaskSettingsWindow_OpenEditorAfterCapture", resourceCulture);
+        public static string SettingsWindow_ActiveMonitorOnly => ResourceManager.GetString("SettingsWindow_ActiveMonitorOnly", resourceCulture);
+        public static string SettingsWindow_ActiveMonitorOnlyHint => ResourceManager.GetString("SettingsWindow_ActiveMonitorOnlyHint", resourceCulture);
     }
 }
