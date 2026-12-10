@@ -64,14 +64,22 @@ namespace ShareX.HelpersLib
             catch (Exception e) { DebugHelper.WriteException(e, "Clipboard copy text failed."); return false; }
         }
 
-        public static bool CopyImage(Image img, string fileName = null)
+        private static readonly SkiaSharp.SKPngEncoderOptions FastClipboardPngOptions = new(SkiaSharp.SKPngEncoderFilterFlags.Sub, 1);
+
+        public static bool CopyImage(Image img, string fileName = null, byte[] preEncodedPng = null)
         {
             if (img == null) return false;
             try
             {
-                using MemoryStream png = new();
-                img.Save(png, ImageFormat.Png);
-                return AvaloniaClipboard.SetImage(png.ToArray(), OperatingSystem.IsWindows() ? CreateDib(img) : null, CreateImageHtml(fileName));
+                byte[] pngBytes = preEncodedPng;
+                if (pngBytes == null)
+                {
+                    using MemoryStream png = new();
+                    SkiaImageHelpers.SavePNG(img, png, PNGBitDepth.Default, 0, FastClipboardPngOptions);
+                    pngBytes = png.ToArray();
+                }
+
+                return AvaloniaClipboard.SetImage(pngBytes, OperatingSystem.IsWindows() ? CreateDib(img) : null, CreateImageHtml(fileName));
             }
             catch (Exception e) { DebugHelper.WriteException(e, "Clipboard copy image failed."); return false; }
         }
@@ -89,10 +97,10 @@ namespace ShareX.HelpersLib
         {
             if (HelpersOptions.UseAlternativeClipboardCopyImage && !HelpersOptions.DefaultCopyImageFillBackground)
                 return ClipboardHelpersEx.ConvertToDib(img);
+            if (img.AlphaType == SkiaSharp.SKAlphaType.Opaque)
+                return SkiaImageHelpers.CreateOpaqueDib24(img);
             using Bitmap opaque = SkiaImageHelpers.FillBackground(img, Color.White);
-            using MemoryStream bmp = new();
-            opaque.Save(bmp, ImageFormat.Bmp);
-            return bmp.ToArray()[14..];
+            return SkiaImageHelpers.CreateOpaqueDib24(opaque);
         }
 
         public static bool CopyFile(string path)

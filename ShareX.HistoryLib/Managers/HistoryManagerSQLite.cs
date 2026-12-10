@@ -43,38 +43,31 @@ namespace ShareX.HistoryLib
         // Callers on different threads share one SqliteConnection. Every use of the connection takes this lock.
         private readonly object connectionLock = new object();
         private SqliteConnection connection;
+        private bool disposed;
 
         public HistoryManagerSQLite(string filePath) : base(filePath)
         {
-            Connect(filePath);
-            EnsureDatabase();
         }
 
-        private void Connect(string filePath)
+        private SqliteConnection EnsureConnection()
         {
-            FileHelpers.CreateDirectoryFromFilePath(filePath);
+            ObjectDisposedException.ThrowIf(disposed, this);
 
-            string connectionString = $"Data Source={filePath}";
-            connection = new SqliteConnection(connectionString);
-            connection.Open();
-
-            SetBusyTimeout(5000);
-        }
-
-        private void SetBusyTimeout(int milliseconds)
-        {
-            using (SqliteCommand cmd = connection.CreateCommand())
+            if (connection == null)
             {
-                cmd.CommandText = $"PRAGMA busy_timeout = {milliseconds};";
-                cmd.ExecuteNonQuery();
-            }
-        }
+                FileHelpers.CreateDirectoryFromFilePath(FilePath);
 
-        private void EnsureDatabase()
-        {
-            using (SqliteCommand cmd = connection.CreateCommand())
-            {
-                cmd.CommandText = @"
+                string connectionString = $"Data Source={FilePath}";
+                connection = new SqliteConnection(connectionString);
+                connection.Open();
+
+                using (SqliteCommand cmd = connection.CreateCommand())
+                {
+                    cmd.CommandText = @"
+PRAGMA busy_timeout = 5000;
+PRAGMA journal_mode = WAL;
+PRAGMA synchronous = NORMAL;
+PRAGMA temp_store = MEMORY;
 CREATE TABLE IF NOT EXISTS History (
     Id INTEGER PRIMARY KEY AUTOINCREMENT,
     FileName TEXT,
@@ -89,15 +82,19 @@ CREATE TABLE IF NOT EXISTS History (
     Tags TEXT
 );
 ";
-                cmd.ExecuteNonQuery();
+                    cmd.ExecuteNonQuery();
+                }
             }
+
+            return connection;
         }
 
         internal override List<HistoryItem> Load(string dbPath)
         {
             lock (connectionLock)
             {
-                using (SqliteCommand cmd = new SqliteCommand("SELECT * FROM History;", connection))
+                SqliteConnection conn = EnsureConnection();
+                using (SqliteCommand cmd = new SqliteCommand("SELECT * FROM History;", conn))
                 {
                     return ReadItems(cmd);
                 }
@@ -114,17 +111,29 @@ CREATE TABLE IF NOT EXISTS History (
         {
             lock (connectionLock)
             {
-                using (SqliteCommand cmd = connection.CreateCommand())
+                SqliteConnection conn = EnsureConnection();
+                using (SqliteCommand cmd = conn.CreateCommand())
                 {
-                    cmd.CommandText = @"
-SELECT * FROM History
+                    bool hasSearch = !string.IsNullOrEmpty(search);
+                    string idClause = beforeId > 0 ? "AND Id < @BeforeId" : "";
+                    string searchClause = hasSearch
+                        ? "AND (FileName LIKE @Pattern ESCAPE '!' OR FilePath LIKE @Pattern ESCAPE '!' OR Tags LIKE @Pattern ESCAPE '!')"
+                        : "";
+                    cmd.CommandText = $@"
+SELECT Id, FileName, FilePath, DateTime, Type, Host, URL, ThumbnailURL, DeletionURL, ShortenedURL, Tags FROM History
 WHERE FilePath IS NOT NULL AND FilePath <> ''
-AND (@BeforeId <= 0 OR Id < @BeforeId)
-AND (@Pattern = '' OR FileName LIKE @Pattern ESCAPE '!' OR FilePath LIKE @Pattern ESCAPE '!' OR Tags LIKE @Pattern ESCAPE '!')
+{idClause}
+{searchClause}
 ORDER BY Id DESC
 LIMIT @Count;";
-                    cmd.Parameters.AddWithValue("@BeforeId", beforeId);
-                    cmd.Parameters.AddWithValue("@Pattern", string.IsNullOrEmpty(search) ? "" : "%" + EscapeLikePattern(search) + "%");
+                    if (beforeId > 0)
+                    {
+                        cmd.Parameters.AddWithValue("@BeforeId", beforeId);
+                    }
+                    if (hasSearch)
+                    {
+                        cmd.Parameters.AddWithValue("@Pattern", "%" + EscapeLikePattern(search) + "%");
+                    }
                     cmd.Parameters.AddWithValue("@Count", count);
                     return ReadItems(cmd);
                 }
@@ -142,21 +151,43 @@ LIMIT @Count;";
 
             using (SqliteDataReader reader = cmd.ExecuteReader())
             {
+                int idOrd = reader.GetOrdinal("Id");
+                int fileNameOrd = reader.GetOrdinal("FileName");
+                int filePathOrd = reader.GetOrdinal("FilePath");
+                int dateTimeOrd = reader.GetOrdinal("DateTime");
+                int typeOrd = reader.GetOrdinal("Type");
+                int hostOrd = reader.GetOrdinal("Host");
+                int urlOrd = reader.GetOrdinal("URL");
+                int thumbUrlOrd = reader.GetOrdinal("ThumbnailURL");
+                int delUrlOrd = reader.GetOrdinal("DeletionURL");
+                int shortUrlOrd = reader.GetOrdinal("ShortenedURL");
+                int tagsOrd = reader.GetOrdinal("Tags");
+
                 while (reader.Read())
                 {
+                    Dictionary<string, string> tags = null;
+                    if (!reader.IsDBNull(tagsOrd))
+                    {
+                        string tagsJson = reader.GetString(tagsOrd);
+                        if (!string.IsNullOrEmpty(tagsJson) && tagsJson != "{}")
+                        {
+                            tags = JsonConvert.DeserializeObject<Dictionary<string, string>>(tagsJson);
+                        }
+                    }
+
                     HistoryItem item = new HistoryItem()
                     {
-                        Id = (long)reader["Id"],
-                        FileName = reader["FileName"].ToString(),
-                        FilePath = reader["FilePath"].ToString(),
-                        DateTime = DateTime.Parse(reader["DateTime"].ToString()),
-                        Type = reader["Type"].ToString(),
-                        Host = reader["Host"].ToString(),
-                        URL = reader["URL"].ToString(),
-                        ThumbnailURL = reader["ThumbnailURL"].ToString(),
-                        DeletionURL = reader["DeletionURL"].ToString(),
-                        ShortenedURL = reader["ShortenedURL"].ToString(),
-                        Tags = JsonConvert.DeserializeObject<Dictionary<string, string>>(reader["Tags"]?.ToString() ?? "{}")
+                        Id = reader.GetInt64(idOrd),
+                        FileName = reader.IsDBNull(fileNameOrd) ? "" : reader.GetString(fileNameOrd),
+                        FilePath = reader.IsDBNull(filePathOrd) ? "" : reader.GetString(filePathOrd),
+                        DateTime = DateTime.Parse(reader.GetString(dateTimeOrd)),
+                        Type = reader.IsDBNull(typeOrd) ? "" : reader.GetString(typeOrd),
+                        Host = reader.IsDBNull(hostOrd) ? "" : reader.GetString(hostOrd),
+                        URL = reader.IsDBNull(urlOrd) ? "" : reader.GetString(urlOrd),
+                        ThumbnailURL = reader.IsDBNull(thumbUrlOrd) ? "" : reader.GetString(thumbUrlOrd),
+                        DeletionURL = reader.IsDBNull(delUrlOrd) ? "" : reader.GetString(delUrlOrd),
+                        ShortenedURL = reader.IsDBNull(shortUrlOrd) ? "" : reader.GetString(shortUrlOrd),
+                        Tags = tags ?? new Dictionary<string, string>()
                     };
 
                     items.Add(item);
@@ -172,11 +203,12 @@ LIMIT @Count;";
 
             lock (connectionLock)
             {
-                using (SqliteTransaction transaction = connection.BeginTransaction())
+                SqliteConnection conn = EnsureConnection();
+                using (SqliteTransaction transaction = conn.BeginTransaction())
                 {
                     foreach (HistoryItem item in items)
                     {
-                        using (SqliteCommand cmd = connection.CreateCommand())
+                        using (SqliteCommand cmd = conn.CreateCommand())
                         {
                             cmd.CommandText = @"
 INSERT INTO History
@@ -217,8 +249,9 @@ SELECT last_insert_rowid();";
 
         private void EditCore(HistoryItem item)
         {
-            using (SqliteTransaction transaction = connection.BeginTransaction())
-            using (SqliteCommand cmd = connection.CreateCommand())
+            SqliteConnection conn = EnsureConnection();
+            using (SqliteTransaction transaction = conn.BeginTransaction())
+            using (SqliteCommand cmd = conn.CreateCommand())
             {
                 cmd.CommandText = @"
 UPDATE History SET
@@ -256,8 +289,9 @@ WHERE Id = @Id;";
             {
                 lock (connectionLock)
                 {
-                    using (SqliteTransaction transaction = connection.BeginTransaction())
-                    using (SqliteCommand cmd = connection.CreateCommand())
+                    SqliteConnection conn = EnsureConnection();
+                    using (SqliteTransaction transaction = conn.BeginTransaction())
+                    using (SqliteCommand cmd = conn.CreateCommand())
                     {
                         cmd.CommandText = "DELETE FROM History WHERE Id = @Id;";
                         SqliteParameter idParam = cmd.CreateParameter();
@@ -301,11 +335,13 @@ WHERE Id = @Id;";
         {
             lock (connectionLock)
             {
+                disposed = true;
                 if (connection != null)
                 {
                     connection.Close();
                     connection.Dispose();
                     SqliteConnection.ClearPool(connection);
+                    connection = null;
                 }
             }
         }

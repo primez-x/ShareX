@@ -1,18 +1,35 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net11.0-windows10.0.22621.0</TargetFramework>
+    <TargetFramework Condition="'$(Configuration)' != 'MicrosoftStore' and '$(Configuration)' != 'MicrosoftStoreDebug'">net11.0-windows</TargetFramework>
+    <TargetFramework Condition="'$(Configuration)' == 'MicrosoftStore' or '$(Configuration)' == 'MicrosoftStoreDebug'">net11.0-windows10.0.22621.0</TargetFramework>
+    <SupportedOSPlatformVersion Condition="'$(Configuration)' == 'MicrosoftStore' or '$(Configuration)' == 'MicrosoftStoreDebug'">10.0.22621.0</SupportedOSPlatformVersion>
     <OutputType>WinExe</OutputType>
     <ApplicationIcon>ShareX_Icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Description>Screen capture, file sharing and productivity tool</Description>
-    <SupportedOSPlatformVersion>10.0.22621.0</SupportedOSPlatformVersion>
     <CETCompat>false</CETCompat>
     <!--
       Precompile assemblies when publishing so code does not have to be JIT compiled on first use.
       Without it, the first region capture and other first-time actions are noticeably slower than later ones.
     -->
     <PublishReadyToRun>true</PublishReadyToRun>
+    <CopyOutputSymbolsToPublishDirectory Condition="'$(Configuration)' == 'Release'">false</CopyOutputSymbolsToPublishDirectory>
   </PropertyGroup>
+  <!-- Strip bloated third-party native debug symbols and debug binaries (~115 MB) from build and publish outputs. -->
+  <Target Name="ExcludeThirdPartyNativeDebugArtifacts"
+          AfterTargets="ResolveAssemblyReferences;_CopyFilesMarkedCopyLocal">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                               Condition="'%(Filename)%(Extension)' == 'libSkiaSharp.pdb' or '%(Filename)%(Extension)' == 'libHarfBuzzSharp.pdb' or '%(Filename)%(Extension)' == 'DirectML.pdb' or '%(Filename)%(Extension)' == 'DirectML.Debug.pdb' or '%(Filename)%(Extension)' == 'DirectML.Debug.dll'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ExcludeThirdPartyNativeDebugArtifactsFromPublish"
+          AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(Filename)%(Extension)' == 'libSkiaSharp.pdb' or '%(Filename)%(Extension)' == 'libHarfBuzzSharp.pdb' or '%(Filename)%(Extension)' == 'DirectML.pdb' or '%(Filename)%(Extension)' == 'DirectML.Debug.pdb' or '%(Filename)%(Extension)' == 'DirectML.Debug.dll'" />
+    </ItemGroup>
+  </Target>
   <!--
     Precompile only ShareX assemblies, which CI signs after publishing.
     Recompiling third party assemblies would replace their files and strip the publishers' signatures.

@@ -125,7 +125,7 @@ public static class WindowsImageInterop
             draw(dc);
             GdiFlush();
             // GDI clears alpha. Copy the pixels out of the GDI bitmap and make every pixel opaque in the same pass.
-            SKBitmap result = new(new SKImageInfo(size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Unpremul));
+            SKBitmap result = new(new SKImageInfo(size.Width, size.Height, SKColorType.Bgra8888, SKAlphaType.Opaque));
             int count = size.Width * size.Height;
             SetOpaque(new ReadOnlySpan<uint>((void*)pixels, count), new Span<uint>((void*)result.GetPixels(), count));
             return result;

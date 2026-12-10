@@ -73,6 +73,11 @@ public static class RegionCaptureIntegration
             return Task.FromException<AvaloniaRegionCaptureResult?>(ex);
         }
 
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            return ShowWindowsAsync(request);
+        }
+
         TaskCompletionSource<AvaloniaRegionCaptureResult?> completion =
             new(TaskCreationOptions.RunContinuationsAsynchronously);
 
@@ -108,7 +113,6 @@ public static class RegionCaptureIntegration
         try
         {
             AvaloniaBootstrapper.EnsureInitialized();
-            ImageEditorIntegration.Initialize();
             _spareWindow = new RegionCaptureWindow();
         }
         catch (Exception e)
@@ -199,14 +203,17 @@ public static class RegionCaptureIntegration
                 });
             }
 
-            try
+            if (request.EnableAnnotations)
             {
-                ImageEditorIntegration.Initialize();
-            }
-            catch
-            {
-                DisposeRequest(request);
-                throw;
+                try
+                {
+                    ImageEditorIntegration.Initialize();
+                }
+                catch
+                {
+                    DisposeRequest(request);
+                    throw;
+                }
             }
 
             // Capture the other monitors off the UI thread while the first window opens. All monitors then show the

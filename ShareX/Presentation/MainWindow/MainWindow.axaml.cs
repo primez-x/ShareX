@@ -139,7 +139,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         _relativeTimeTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
         _relativeTimeTimer.Tick += (_, _) =>
         {
-            foreach (CaptureLibraryItem item in _library.Items) item.RefreshTime();
+            if (!IsVisible) return;
+            DateTime cutoff = DateTime.Today.AddDays(-1);
+            foreach (CaptureLibraryItem item in _library.Items)
+            {
+                if (item.DateTime >= cutoff) item.RefreshTime();
+            }
         };
 
         ThemeManager.ThemeChanged += OnThemeChanged;
@@ -149,9 +154,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Resized += (_, _) => SaveWindowBounds();
         KeyDown += OnWindowKeyDown;
         UpdatePreview();
-
-        DispatcherTimer.RunOnce(() => Dispatcher.UIThread.Post(WarmUpRegionCapture, DispatcherPriority.ApplicationIdle),
-            TimeSpan.FromSeconds(2));
     }
 
     public void ShowAndActivate()
@@ -180,11 +182,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
 
         Activate();
+        if (_libraryStarted) _relativeTimeTimer.Start();
         MainWindowIntegration.ReportVisibility(true);
     }
 
     public void HideToTray()
     {
+        _relativeTimeTimer.Stop();
         SaveWindowBounds();
         Hide();
         MainWindowIntegration.ReportVisibility(false);
@@ -193,32 +197,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public void SetTitle(string title)
     {
         Title = title;
-    }
-
-    // Run one screen capture and build a spare region selection window while the app is idle,
-    // so the first region capture opens as fast as later ones.
-    private void WarmUpRegionCapture()
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        long start = System.Diagnostics.Stopwatch.GetTimestamp();
-
-        try
-        {
-            CaptureHelpers.GetScreenBounds();
-            WindowsImageInterop.Capture(new System.Drawing.Rectangle(0, 0, 1, 1))?.Dispose();
-        }
-        catch (Exception e)
-        {
-            DebugHelper.WriteException(e, "Screen capture warm-up failed.");
-        }
-
-        ScreenCaptureLib.Presentation.RegionCapture.RegionCaptureIntegration.WarmUp();
-
-        DebugHelper.WriteLine($"Region capture warm-up: {System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms");
     }
 
     // Thumbnail sizes are layout units, so a scaling change decodes the visible thumbnails again at the new pixel density.
@@ -804,7 +782,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         if (selected.Count > 1)
         {
-            UpdateSelectionSummary(selected);
+            UpdateSelectionSummary(selected, version);
             return;
         }
 
@@ -821,18 +799,43 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
     }
 
-    private void UpdateSelectionSummary(IReadOnlyList<CaptureLibraryItem> selected)
+    private void UpdateSelectionSummary(IReadOnlyList<CaptureLibraryItem> selected, int version)
     {
-        long totalSize = selected.Select(x => x.FilePath).Where(x => !string.IsNullOrEmpty(x) && File.Exists(x))
-            .Sum(x => Math.Max(0, FileHelpers.GetFileSize(x!)));
-
         PreviewPlaceholder.Icon = AppIcons.Images;
         PreviewName.Text = string.Format(Strings.MainWindow_CapturesSelected, selected.Count);
         PreviewStatus.IsVisible = false;
         PreviewDateLabel.IsVisible = PreviewDate.IsVisible = false;
         PreviewFolderLabel.IsVisible = PreviewFolder.IsVisible = false;
-        PreviewSize.Text = totalSize.ToSizeString(ApplicationState.Settings.BinaryUnits);
-        PreviewSizeLabel.IsVisible = PreviewSize.IsVisible = true;
+        PreviewSize.Text = string.Empty;
+        PreviewSizeLabel.IsVisible = PreviewSize.IsVisible = false;
+
+        string[] paths = selected.Select(x => x.FilePath).Where(x => !string.IsNullOrEmpty(x)).Cast<string>().ToArray();
+        bool binaryUnits = ApplicationState.Settings.BinaryUnits;
+        CancellationTokenSource cancellation = new();
+        _previewCancellation = cancellation;
+        CancellationToken token = cancellation.Token;
+
+        _ = Task.Run(() =>
+        {
+            long totalSize = 0;
+            foreach (string path in paths)
+            {
+                if (token.IsCancellationRequested) return;
+                if (File.Exists(path))
+                {
+                    totalSize += Math.Max(0, FileHelpers.GetFileSize(path));
+                }
+            }
+
+            if (token.IsCancellationRequested) return;
+            string sizeText = totalSize.ToSizeString(binaryUnits);
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_disposed || version != _previewVersion || token.IsCancellationRequested) return;
+                PreviewSize.Text = sizeText;
+                PreviewSizeLabel.IsVisible = PreviewSize.IsVisible = true;
+            });
+        }, token);
     }
 
     private void UpdatePreviewText(CaptureLibraryItem item)
@@ -874,7 +877,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         CopyFilePathButton.IsEnabled = selected.Any(x => !string.IsNullOrEmpty(x.FilePath));
         ShowInFolderButton.IsEnabled = selected.Count > 0 && TryGetExistingFile(selected[0], out _);
         ShareButton.IsVisible = fileExists && !anyWorking && CanShare(item!.FilePath!);
-        CombineButton.IsVisible = !anyWorking && selected.Count(x => x.IsImage && TryGetExistingFile(x, out _)) > 1;
+        CombineButton.IsVisible = !anyWorking && selected.Where(x => x.IsImage && TryGetExistingFile(x, out _)).Skip(1).Any();
         DeleteButton.IsEnabled = anyFile && !anyWorking;
     }
 

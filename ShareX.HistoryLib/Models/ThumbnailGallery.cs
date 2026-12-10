@@ -399,18 +399,26 @@ public sealed class ThumbnailGallery<T> : IDisposable where T : ThumbnailGallery
     }
 }
 
-/// <summary>Decodes thumbnails off the UI thread. A semaphore limits the number of parallel decodes.</summary>
+/// <summary>Decodes thumbnails off the UI thread with a bounded LRU cache. A semaphore limits parallel decodes.</summary>
 public sealed class ThumbnailLoader : IDisposable
 {
+    private const int MaxCachedThumbnails = 120;
+
     private readonly SemaphoreSlim _workers = new(Math.Clamp(Environment.ProcessorCount / 2, 2, 4));
+    private readonly object _cacheLock = new();
+    private readonly Dictionary<CacheKey, LinkedListNode<CacheEntry>> _cacheMap = new();
+    private readonly LinkedList<CacheEntry> _cacheOrder = new();
     private bool _disposed;
+
+    private readonly record struct CacheKey(string FilePath, long LastWriteTicks, int Width, int Height);
+    private sealed record CacheEntry(CacheKey Key, DrawingBitmap Bitmap);
 
     // Thumbnail sizes are layout units; decode at the monitor's pixel density so previews stay sharp on high-DPI displays.
     public double RenderScaling { get; set; } = 1;
 
     public async Task<AvaloniaBitmap?> LoadAsync(string? filePath, int width, int height, CancellationToken token)
     {
-        if (_disposed || token.IsCancellationRequested || string.IsNullOrWhiteSpace(filePath) || !File.Exists(filePath)) return null;
+        if (_disposed || token.IsCancellationRequested || string.IsNullOrWhiteSpace(filePath)) return null;
 
         double scaling = double.IsFinite(RenderScaling) && RenderScaling > 1 ? RenderScaling : 1;
         width = (int)Math.Ceiling(width * scaling);
@@ -424,20 +432,39 @@ public sealed class ThumbnailLoader : IDisposable
         {
             return null;
         }
+        catch (ObjectDisposedException)
+        {
+            return null;
+        }
 
         try
         {
+            if (_disposed || token.IsCancellationRequested) return null;
             return await Task.Run(() => LoadCore(filePath, width, height, token));
         }
         finally
         {
-            _workers.Release();
+            if (!_disposed)
+            {
+                try { _workers.Release(); }
+                catch (ObjectDisposedException) { }
+            }
         }
     }
 
-    private static AvaloniaBitmap? LoadCore(string filePath, int width, int height, CancellationToken token)
+    private AvaloniaBitmap? LoadCore(string filePath, int width, int height, CancellationToken token)
     {
-        if (token.IsCancellationRequested) return null;
+        if (token.IsCancellationRequested || !File.Exists(filePath)) return null;
+
+        long writeTicks = 0;
+        try { writeTicks = File.GetLastWriteTimeUtc(filePath).Ticks; }
+        catch { }
+
+        CacheKey key = new(filePath, writeTicks, width, height);
+        if (TryGetCachedBitmap(key) is { } cached)
+        {
+            return cached;
+        }
 
         try
         {
@@ -445,7 +472,9 @@ public sealed class ThumbnailLoader : IDisposable
             if (shellThumbnail != null)
             {
                 if (token.IsCancellationRequested) return null;
-                return BitmapConversionHelpers.CreatePreview(shellThumbnail, new PixelSize(width, height));
+                using DrawingBitmap previewSk = ResizeForPreview(shellThumbnail, width, height);
+                PutCachedBitmap(key, previewSk);
+                return BitmapConversionHelpers.ToAvaloniBitmap(previewSk);
             }
         }
         catch (OperationCanceledException)
@@ -460,24 +489,111 @@ public sealed class ThumbnailLoader : IDisposable
         // Only image files can be decoded. Other files without a shell thumbnail get no thumbnail.
         if (token.IsCancellationRequested || !FileHelpers.IsImageFile(filePath)) return null;
         using FileStream stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        AvaloniaBitmap thumbnail = AvaloniaBitmap.DecodeToWidth(stream, width);
+
+        // Read header dimensions first so portrait/tall images decode once at the limiting dimension instead of twice.
+        bool decodeByHeight = false;
+        using (SkiaSharp.SKCodec? codec = SkiaSharp.SKCodec.Create(stream))
+        {
+            if (codec != null && codec.Info.Width > 0 && codec.Info.Height > 0)
+            {
+                decodeByHeight = (long)codec.Info.Height * width > (long)codec.Info.Width * height;
+            }
+        }
+
+        if (token.IsCancellationRequested) return null;
+        stream.Position = 0;
+        AvaloniaBitmap thumbnail = decodeByHeight
+            ? AvaloniaBitmap.DecodeToHeight(stream, height)
+            : AvaloniaBitmap.DecodeToWidth(stream, width);
+
         if (token.IsCancellationRequested)
         {
             thumbnail.Dispose();
             return null;
         }
-        if (thumbnail.PixelSize.Height <= height) return thumbnail;
 
-        thumbnail.Dispose();
-        stream.Position = 0;
-        AvaloniaBitmap heightScaledThumbnail = AvaloniaBitmap.DecodeToHeight(stream, height);
-        if (!token.IsCancellationRequested) return heightScaledThumbnail;
-        heightScaledThumbnail.Dispose();
-        return null;
+        return thumbnail;
+    }
+
+    private static DrawingBitmap ResizeForPreview(DrawingBitmap source, int maxWidth, int maxHeight)
+    {
+        if (source.Width <= maxWidth && source.Height <= maxHeight)
+        {
+            return source.Copy();
+        }
+
+        double scale = Math.Min((double)maxWidth / source.Width, (double)maxHeight / source.Height);
+        int targetW = Math.Max(1, (int)Math.Round(source.Width * scale));
+        int targetH = Math.Max(1, (int)Math.Round(source.Height * scale));
+        SkiaSharp.SKImageInfo info = new(targetW, targetH, source.ColorType, source.AlphaType, source.ColorSpace);
+        return source.Resize(info, new SkiaSharp.SKSamplingOptions(SkiaSharp.SKCubicResampler.Mitchell)) ?? source.Copy();
+    }
+
+    private AvaloniaBitmap? TryGetCachedBitmap(CacheKey key)
+    {
+        lock (_cacheLock)
+        {
+            if (_disposed || !_cacheMap.TryGetValue(key, out LinkedListNode<CacheEntry>? node))
+            {
+                return null;
+            }
+
+            _cacheOrder.Remove(node);
+            _cacheOrder.AddFirst(node);
+            return BitmapConversionHelpers.ToAvaloniBitmap(node.Value.Bitmap);
+        }
+    }
+
+    private void PutCachedBitmap(CacheKey key, DrawingBitmap bitmap)
+    {
+        // Only cache gallery thumbnails (not large 600x440 preview pane images).
+        if (key.Width > 420 && key.Height > 420) return;
+
+        DrawingBitmap copy = bitmap.Copy();
+        lock (_cacheLock)
+        {
+            if (_disposed)
+            {
+                copy.Dispose();
+                return;
+            }
+
+            if (_cacheMap.TryGetValue(key, out LinkedListNode<CacheEntry>? existing))
+            {
+                _cacheOrder.Remove(existing);
+                existing.Value.Bitmap.Dispose();
+                _cacheMap.Remove(key);
+            }
+
+            LinkedListNode<CacheEntry> node = new(new CacheEntry(key, copy));
+            _cacheOrder.AddFirst(node);
+            _cacheMap[key] = node;
+
+            while (_cacheOrder.Count > MaxCachedThumbnails)
+            {
+                LinkedListNode<CacheEntry> oldest = _cacheOrder.Last!;
+                _cacheOrder.RemoveLast();
+                _cacheMap.Remove(oldest.Value.Key);
+                oldest.Value.Bitmap.Dispose();
+            }
+        }
     }
 
     public void Dispose()
     {
+        if (_disposed) return;
         _disposed = true;
+
+        lock (_cacheLock)
+        {
+            foreach (CacheEntry entry in _cacheOrder)
+            {
+                entry.Bitmap.Dispose();
+            }
+            _cacheOrder.Clear();
+            _cacheMap.Clear();
+        }
+
+        _workers.Dispose();
     }
 }

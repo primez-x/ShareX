@@ -38,6 +38,7 @@ public sealed class WindowsTrayIcon : IDisposable
     private readonly IHotkeyHost host;
     private readonly uint taskbarCreated;
     private IntPtr icon;
+    private byte[] lastIconBytes;
     private string toolTipText;
     private bool visible, added;
     public event Action<InputMouseButton> MouseDown, MouseUp;
@@ -65,6 +66,7 @@ public sealed class WindowsTrayIcon : IDisposable
 
     public void SetIcon(byte[] bytes)
     {
+        if (icon != IntPtr.Zero && ReferenceEquals(bytes, lastIconBytes)) return;
         int size = NativeMethods.GetSystemMetrics(SystemMetric.SM_CXSMICON);
         using SKBitmap bitmap = SkiaImageHelpers.DecodeIcon(bytes, size);
         using MemoryStream stream = new();
@@ -74,6 +76,7 @@ public sealed class WindowsTrayIcon : IDisposable
         if (replacement == IntPtr.Zero) throw new Win32Exception();
         IntPtr previous = icon;
         icon = replacement;
+        lastIconBytes = bytes;
         Update();
         if (previous != IntPtr.Zero) NativeMethods.DestroyIcon(previous);
     }

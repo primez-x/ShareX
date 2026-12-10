@@ -595,7 +595,7 @@ namespace ShareX
                 // The editor stays open until the user closes the editor, so the capture can be pasted while the editor is open.
                 if (copyImage && Info.TaskSettings.CopyImageBeforeEditor)
                 {
-                    CopyImageToClipboard();
+                    CopyImageToClipboard(imageData);
                     imageCopiedBeforeEditor = true;
                 }
             }
@@ -643,10 +643,20 @@ namespace ShareX
                 }
             }
 
+            bool needsImageData = Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.SaveImageToFileWithDialog,
+                AfterCaptureTasks.DoOCR, AfterCaptureTasks.UploadImageToHost, AfterCaptureTasks.AnalyzeImage);
+            bool imageSavedBeforeEditor = imageData != null;
+
+            // Encode once before copying to clipboard so PNG bytes can be shared between clipboard and file save.
+            if (needsImageData && imageData == null)
+            {
+                imageData = PrepareImageData();
+            }
+
             // After an early copy, copy again only when the user edited the image, so the clipboard matches the saved file.
             if (copyImage && (!imageCopiedBeforeEditor || imageEdited))
             {
-                CopyImageToClipboard();
+                CopyImageToClipboard(imageData);
             }
 
             if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.PinToScreen))
@@ -662,11 +672,9 @@ namespace ShareX
 
             Info.Metadata.Image = Image;
 
-            if (Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.SaveImageToFileWithDialog, AfterCaptureTasks.DoOCR,
-                AfterCaptureTasks.UploadImageToHost, AfterCaptureTasks.AnalyzeImage))
+            if (needsImageData)
             {
                 // A save before the editor already prepared and wrote the image.
-                bool imageSavedBeforeEditor = imageData != null;
                 imageData ??= PrepareImageData();
                 Data = imageData.ImageStream;
 
@@ -734,9 +742,12 @@ namespace ShareX
             return true;
         }
 
-        private void CopyImageToClipboard()
+        private void CopyImageToClipboard(ImageData imageData = null)
         {
-            ClipboardHelpers.CopyImage(Image, Info.FileName);
+            byte[] preEncodedPng = imageData is { ImageFormat: EImageFormat.PNG, ImageStream: MemoryStream ms }
+                ? ms.ToArray()
+                : null;
+            ClipboardHelpers.CopyImage(Image, Info.FileName, preEncodedPng);
             DebugHelper.WriteLine("Image copied to clipboard.");
         }
 
@@ -1246,7 +1257,7 @@ namespace ShareX
             {
                 Bitmap image = null;
 
-                if (Image != null)
+                if (Image != null && TaskManager.HasImageReadySubscribers)
                 {
                     image = (Bitmap)Image.Copy();
                 }

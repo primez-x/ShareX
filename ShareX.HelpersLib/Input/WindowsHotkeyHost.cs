@@ -174,15 +174,19 @@ public sealed class WindowsHotkeyHost : IHotkeyHost
     /// <summary>Runs on the hook thread for every key event on the desktop, so the work stays small and never waits for the UI.</summary>
     private bool OnKeyboardInput(int message, IntPtr data)
     {
-        int key = Marshal.ReadInt32(data); // vkCode is the first field of KBDLLHOOKSTRUCT.
         bool keyDown = message is (int)KeyEvent.WM_KEYDOWN or (int)KeyEvent.WM_SYSKEYDOWN;
-        Modifiers modifiers = GetPressedModifiers();
+        if (!keyDown && blockedHotkey == null)
+        {
+            return false;
+        }
+
+        int key = Marshal.ReadInt32(data); // vkCode is the first field of KBDLLHOOKSTRUCT.
 
         if (blockedHotkey != null && blockedHotkey.Key == key)
         {
             // Hide the repeats and the release of the key that started the hotkey, so Windows does not see half of the shortcut.
             // A new press after the modifiers changed is a normal key press, for example when the release went to the lock screen.
-            if (!keyDown || blockedHotkey.Modifiers == modifiers)
+            if (!keyDown || blockedHotkey.Modifiers == GetPressedModifiers())
             {
                 if (!keyDown) blockedHotkey = null;
                 return true;
@@ -192,8 +196,23 @@ public sealed class WindowsHotkeyHost : IHotkeyHost
 
         if (!keyDown) return false;
 
-        foreach (HookedHotkey hotkey in Volatile.Read(ref hookedHotkeys))
+        HookedHotkey[] hotkeys = Volatile.Read(ref hookedHotkeys);
+        bool keyMatchesAny = false;
+        for (int i = 0; i < hotkeys.Length; i++)
         {
+            if (hotkeys[i].Key == key)
+            {
+                keyMatchesAny = true;
+                break;
+            }
+        }
+
+        if (!keyMatchesAny) return false;
+
+        Modifiers modifiers = GetPressedModifiers();
+        for (int i = 0; i < hotkeys.Length; i++)
+        {
+            HookedHotkey hotkey = hotkeys[i];
             if (hotkey.Key == key && hotkey.Modifiers == modifiers)
             {
                 blockedHotkey = hotkey;

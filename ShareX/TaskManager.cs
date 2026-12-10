@@ -42,6 +42,7 @@ namespace ShareX
         public static event Action<WorkerTask> TaskRemoved;
         public static event Action<WorkerTask> TaskChanged;
         public static event Action<WorkerTask, Bitmap> TaskImageReady;
+        internal static bool HasImageReadySubscribers => TaskImageReady != null;
         public static event Action TaskCollectionChanged;
 
         public static List<WorkerTask> Tasks { get; } = new List<WorkerTask>();

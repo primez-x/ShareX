@@ -25,6 +25,7 @@
 
 using ShareX.HelpersLib;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -34,6 +35,8 @@ namespace ShareX
 {
     public class WatchFolder : IDisposable
     {
+        private const long DuplicateExpireMs = 1000;
+
         public WatchFolderSettings Settings { get; set; }
         public TaskSettings TaskSettings { get; set; }
 
@@ -43,7 +46,7 @@ namespace ShareX
 
         private SynchronizationContext context;
         private FileSystemWatcher fileWatcher;
-        private List<WatchFolderDuplicateEventTimer> timers = new List<WatchFolderDuplicateEventTimer>();
+        private readonly ConcurrentDictionary<string, long> recentEventTicks = new(StringComparer.OrdinalIgnoreCase);
 
         public virtual void Enable()
         {
@@ -70,19 +73,24 @@ namespace ShareX
 
         private async void fileWatcher_Created(object sender, FileSystemEventArgs e)
         {
-            CleanElapsedTimers();
+            long now = Environment.TickCount64;
+            CleanElapsedTimers(now);
 
             string path = e.FullPath;
-
-            foreach (WatchFolderDuplicateEventTimer timer in timers)
+            bool duplicate = false;
+            recentEventTicks.AddOrUpdate(path, now, (_, previous) =>
             {
-                if (timer.IsDuplicateEvent(path))
+                if (now - previous < DuplicateExpireMs)
                 {
-                    return;
+                    duplicate = true;
                 }
-            }
+                return now;
+            });
 
-            timers.Add(new WatchFolderDuplicateEventTimer(path));
+            if (duplicate)
+            {
+                return;
+            }
 
             int successCount = 0;
             long previousSize = -1;
@@ -110,13 +118,15 @@ namespace ShareX
             }, 1000);
         }
 
-        protected void CleanElapsedTimers()
+        protected void CleanElapsedTimers(long now = 0)
         {
-            for (int i = 0; i < timers.Count; i++)
+            if (now == 0) now = Environment.TickCount64;
+
+            foreach (KeyValuePair<string, long> entry in recentEventTicks)
             {
-                if (timers[i].IsElapsed)
+                if (now - entry.Value >= DuplicateExpireMs)
                 {
-                    timers.Remove(timers[i]);
+                    recentEventTicks.TryRemove(entry.Key, out _);
                 }
             }
         }

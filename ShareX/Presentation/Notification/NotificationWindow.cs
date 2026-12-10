@@ -59,7 +59,6 @@ public partial class NotificationWindow : Window
 
     private readonly DispatcherTimer _durationTimer;
     private readonly DispatcherTimer _fadeTimer;
-    private readonly DispatcherTimer _hoverTimer;
     private readonly Stopwatch _fadeStopwatch = new();
     private NotificationWindowConfig? _config;
     private Bitmap? _previewBitmap;
@@ -85,8 +84,9 @@ public partial class NotificationWindow : Window
         _durationTimer.Tick += OnDurationElapsed;
         _fadeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
         _fadeTimer.Tick += OnFadeTick;
-        _hoverTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
-        _hoverTimer.Tick += OnHoverTick;
+
+        NotificationCard.PointerEntered += (_, _) => SetPointerInside(true);
+        NotificationCard.PointerExited += (_, _) => UpdatePointerInside();
 
         ApplyToolWindowStyle();
 
@@ -129,29 +129,52 @@ public partial class NotificationWindow : Window
             return;
         }
 
+        // Pre-scale large screenshots off the UI thread so showing the toast never blocks the UI on a 4K Mitchell resize.
+        DrawingBitmap? preScaledPreview = null;
+        if (config.Image != null)
+        {
+            double maxWidth = Math.Max(1, config.Size.Width) * 2;
+            double maxHeight = Math.Max(1, config.Size.Height) * 2;
+            if (config.Image.Width > maxWidth || config.Image.Height > maxHeight)
+            {
+                double scale = Math.Min(maxWidth / config.Image.Width, maxHeight / config.Image.Height);
+                int targetW = Math.Max(1, (int)Math.Round(config.Image.Width * scale));
+                int targetH = Math.Max(1, (int)Math.Round(config.Image.Height * scale));
+                SkiaSharp.SKImageInfo info = new(targetW, targetH, config.Image.ColorType, config.Image.AlphaType, config.Image.ColorSpace);
+                preScaledPreview = config.Image.Resize(info, new SkiaSharp.SKSamplingOptions(SkiaSharp.SKCubicResampler.Mitchell));
+            }
+        }
+
         Dispatcher.UIThread.Post(() =>
         {
-            if (_instance == null)
+            try
             {
-                _instance = new NotificationWindow();
-                _instance.LoadConfig(config);
-                _instance.Show();
-            }
-            else
-            {
-                _instance.LoadConfig(config);
-
-                if (!_instance.IsVisible)
+                if (_instance == null)
                 {
+                    _instance = new NotificationWindow();
+                    _instance.LoadConfig(config, preScaledPreview);
                     _instance.Show();
                 }
+                else
+                {
+                    _instance.LoadConfig(config, preScaledPreview);
+
+                    if (!_instance.IsVisible)
+                    {
+                        _instance.Show();
+                    }
+                }
+            }
+            finally
+            {
+                preScaledPreview?.Dispose();
             }
         });
     }
 
     public static async Task CloseActiveWindowAsync()
     {
-        if (Application.Current == null)
+        if (Application.Current == null || _instance == null)
         {
             return;
         }
@@ -159,7 +182,7 @@ public partial class NotificationWindow : Window
         await Dispatcher.UIThread.InvokeAsync(() => _instance?.Close());
     }
 
-    public void LoadConfig(NotificationWindowConfig config)
+    public void LoadConfig(NotificationWindowConfig config, DrawingBitmap? preScaledPreview = null)
     {
         _durationTimer.Stop();
         _fadeTimer.Stop();
@@ -174,7 +197,7 @@ public partial class NotificationWindow : Window
         _config?.Dispose();
         _config = config;
 
-        LoadPreview(config);
+        LoadPreview(config, preScaledPreview);
         ApplyContent(config);
         BuildActionButtons(config);
         UpdateHoverState(false);
@@ -195,7 +218,7 @@ public partial class NotificationWindow : Window
         }
     }
 
-    private void LoadPreview(NotificationWindowConfig config)
+    private void LoadPreview(NotificationWindowConfig config, DrawingBitmap? preScaledPreview = null)
     {
         DrawingBitmap? source = config.Image;
 
@@ -218,7 +241,7 @@ public partial class NotificationWindow : Window
         double scale = Math.Min(1, Math.Min(maxWidth / source.Width, maxHeight / source.Height));
         PreviewImage.Width = Math.Max(1, Math.Round(source.Width * scale));
         PreviewImage.Height = Math.Max(1, Math.Round(source.Height * scale));
-        _previewBitmap = BitmapConversionHelpers.CreatePreview(source,
+        _previewBitmap = BitmapConversionHelpers.CreatePreview(preScaledPreview ?? source,
             PixelSize.FromSize(new Size(PreviewImage.Width, PreviewImage.Height), RenderScaling));
         PreviewImage.Source = _previewBitmap;
         PreviewImage.IsVisible = true;
@@ -324,7 +347,6 @@ public partial class NotificationWindow : Window
 
     private void OnOpened(object? sender, EventArgs e)
     {
-        _hoverTimer.Start();
         Dispatcher.UIThread.Post(PositionWindow, DispatcherPriority.Loaded);
         Dispatcher.UIThread.Post(UpdatePointerInside, DispatcherPriority.Loaded);
     }
@@ -438,22 +460,8 @@ public partial class NotificationWindow : Window
         }
     }
 
-    private void OnHoverTick(object? sender, EventArgs e) => UpdatePointerInside();
-
-    private void UpdatePointerInside()
+    private void SetPointerInside(bool isInside)
     {
-        if (!IsVisible || NotificationCard.Bounds.Width <= 0 || NotificationCard.Bounds.Height <= 0)
-        {
-            return;
-        }
-
-        PixelPoint topLeft = NotificationCard.PointToScreen(default);
-        PixelPoint bottomRight = NotificationCard.PointToScreen(
-            new Point(NotificationCard.Bounds.Width, NotificationCard.Bounds.Height));
-        System.Drawing.Point cursor = CaptureHelpers.GetCursorPosition();
-        bool isInside = cursor.X >= topLeft.X && cursor.X < bottomRight.X &&
-            cursor.Y >= topLeft.Y && cursor.Y < bottomRight.Y;
-
         if (isInside == _pointerInside)
         {
             return;
@@ -477,6 +485,23 @@ public partial class NotificationWindow : Window
                 StartFade();
             }
         }
+    }
+
+    private void UpdatePointerInside()
+    {
+        if (!IsVisible || NotificationCard.Bounds.Width <= 0 || NotificationCard.Bounds.Height <= 0)
+        {
+            return;
+        }
+
+        PixelPoint topLeft = NotificationCard.PointToScreen(default);
+        PixelPoint bottomRight = NotificationCard.PointToScreen(
+            new Point(NotificationCard.Bounds.Width, NotificationCard.Bounds.Height));
+        System.Drawing.Point cursor = CaptureHelpers.GetCursorPosition();
+        bool isInside = cursor.X >= topLeft.X && cursor.X < bottomRight.X &&
+            cursor.Y >= topLeft.Y && cursor.Y < bottomRight.Y;
+
+        SetPointerInside(isInside);
     }
 
     private void UpdateHoverState(bool isHovered)
@@ -619,9 +644,10 @@ public partial class NotificationWindow : Window
     }
 
     private static bool UsesImageInMemory(ToastClickAction action, NotificationWindowConfig config) =>
-        (action is ToastClickAction.AnnotateImage or ToastClickAction.CopyImageToClipboard or ToastClickAction.PinToScreen or
-            ToastClickAction.Upload) &&
-        string.IsNullOrWhiteSpace(config.FilePath) && config.Image != null;
+        config.Image != null &&
+        ((action == ToastClickAction.AnnotateImage) ||
+         ((action is ToastClickAction.CopyImageToClipboard or ToastClickAction.PinToScreen or ToastClickAction.Upload) &&
+          string.IsNullOrWhiteSpace(config.FilePath)));
 
     private static void ExecuteAction(ToastClickAction action, NotificationWindowConfig config, DrawingBitmap? image)
     {
@@ -630,13 +656,13 @@ public partial class NotificationWindow : Window
             switch (action)
             {
                 case ToastClickAction.AnnotateImage:
-                    if (image != null)
+                    if (!string.IsNullOrEmpty(config.FilePath) && FileHelpers.IsImageFile(config.FilePath))
+                    {
+                        TaskHelpers.EditCaptureFile(config.FilePath, null, image);
+                    }
+                    else if (image != null)
                     {
                         TaskHelpers.AnnotateImageAsync(image, null, TaskSettings.GetDefaultTaskSettings());
-                    }
-                    else if (!string.IsNullOrEmpty(config.FilePath) && FileHelpers.IsImageFile(config.FilePath))
-                    {
-                        TaskHelpers.EditCaptureFile(config.FilePath);
                     }
                     break;
                 case ToastClickAction.CopyImageToClipboard:
@@ -749,7 +775,6 @@ public partial class NotificationWindow : Window
     {
         _durationTimer.Stop();
         _fadeTimer.Stop();
-        _hoverTimer.Stop();
         _previewBitmap?.Dispose();
         _previewBitmap = null;
         _config?.Dispose();

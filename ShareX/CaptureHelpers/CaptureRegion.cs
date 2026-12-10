@@ -106,25 +106,31 @@ namespace ShareX
                 return null;
             }
 
-            using (result.Image)
+            Bitmap output = null;
+
+            if (result.WindowHandle != IntPtr.Zero && taskSettings.CaptureSettings.CaptureTransparent)
             {
-                Bitmap output = null;
-
-                if (result.WindowHandle != IntPtr.Zero && taskSettings.CaptureSettings.CaptureTransparent)
-                {
-                    output = await CaptureWindowTransparentAsync(taskSettings, result);
-                }
-
-                output ??= result.Image.Copy();
-                TaskMetadata metadata = new TaskMetadata(output);
-
-                if (result.WindowInfo != null)
-                {
-                    metadata.UpdateInfo(result.WindowInfo);
-                }
-
-                return metadata;
+                output = await CaptureWindowTransparentAsync(taskSettings, result);
             }
+
+            if (output != null)
+            {
+                result.Image.Dispose();
+            }
+            else
+            {
+                // Transfer ownership directly instead of copying and immediately disposing result.Image.
+                output = result.Image;
+            }
+
+            TaskMetadata metadata = new TaskMetadata(output);
+
+            if (result.WindowInfo != null)
+            {
+                metadata.UpdateInfo(result.WindowInfo);
+            }
+
+            return metadata;
         }
 
         /// <summary>

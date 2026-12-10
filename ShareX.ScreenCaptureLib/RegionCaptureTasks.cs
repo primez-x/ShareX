@@ -42,15 +42,7 @@ public static class RegionCaptureTasks
     public static async Task<Bitmap?> GetRegionImageAsync(RegionCaptureOptions? options = null)
     {
         AvaloniaRegionCaptureResult? result = await CaptureAsync(options);
-        if (result == null)
-        {
-            return null;
-        }
-
-        using (result.Image)
-        {
-            return result.Image.Copy();
-        }
+        return result?.Image;
     }
 
     public static async Task<(Bitmap Image, Rectangle Rectangle)?> GetRegionImageWithRectangleAsync(
@@ -62,10 +54,7 @@ public static class RegionCaptureTasks
             return null;
         }
 
-        using (result.Image)
-        {
-            return (result.Image.Copy(), result.ScreenRectangle);
-        }
+        return (result.Image, result.ScreenRectangle);
     }
 
     public static async Task<(Rectangle Rectangle, WindowInfo? WindowInfo)?> GetRectangleRegionAsync(
