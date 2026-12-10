@@ -57,8 +57,8 @@ internal sealed class CaptureLibrary : IDisposable
     private readonly ThumbnailGallery<CaptureLibraryItem> _gallery = new();
     private readonly HashSet<string> _historyPaths = new(StringComparer.OrdinalIgnoreCase);
 
-    // History items of files that a failed task card shows. The history card returns when the task card goes away.
-    private readonly Dictionary<string, HistoryItem> _historyBehindFailedTasks = new(StringComparer.OrdinalIgnoreCase);
+    // History items of files that a task card shows. The history card returns when the last task card of the file goes away.
+    private readonly Dictionary<string, HistoryItem> _historyBehindTasks = new(StringComparer.OrdinalIgnoreCase);
     private int _thumbnailWidth;
     private int _thumbnailHeight;
     private long _cursor;
@@ -95,7 +95,7 @@ internal sealed class CaptureLibrary : IDisposable
         _version++;
         _gallery.Clear();
         _historyPaths.Clear();
-        _historyBehindFailedTasks.Clear();
+        _historyBehindTasks.Clear();
         _cursor = 0;
         _hasMore = true;
         _loading = false;
@@ -135,7 +135,7 @@ internal sealed class CaptureLibrary : IDisposable
 
             foreach (HistoryItem item in batch.Items)
             {
-                if (_historyPaths.Add(item.FilePath) && !HideBehindFailedTask(item))
+                if (_historyPaths.Add(item.FilePath) && !HideBehindTask(item))
                 {
                     _gallery.Add(new CaptureLibraryItem(item, _thumbnailWidth, _thumbnailHeight));
                 }
@@ -235,8 +235,8 @@ internal sealed class CaptureLibrary : IDisposable
         {
             _gallery.Remove(item);
 
-            // The failed task card covered the history card of the same file. Show the history card again.
-            if (!string.IsNullOrEmpty(filePath) && _historyBehindFailedTasks.Remove(filePath, out HistoryItem? hidden))
+            // The task card covered the history card of the same file. Show the history card again.
+            if (!string.IsNullOrEmpty(filePath) && !HasTaskCard(filePath) && _historyBehindTasks.Remove(filePath, out HistoryItem? hidden))
             {
                 _gallery.Insert(TaskCount, new CaptureLibraryItem(hidden, _thumbnailWidth, _thumbnailHeight));
             }
@@ -246,37 +246,39 @@ internal sealed class CaptureLibrary : IDisposable
             item?.RefreshTask();
         }
 
-        // A failed task card shows the file with the errors, so the history card of the same file is hidden.
-        if (show && task.Status == TaskStatus.Failed && !string.IsNullOrEmpty(filePath))
+        // A task card shows the file with the progress or the errors, so the history card of the same file is hidden.
+        if (show && !string.IsNullOrEmpty(filePath))
         {
             CaptureLibraryItem? historyCard = _gallery.Items.FirstOrDefault(x => x.History != null &&
                 string.Equals(x.History.FilePath, filePath, StringComparison.OrdinalIgnoreCase));
 
             if (historyCard != null)
             {
-                _historyBehindFailedTasks[filePath] = historyCard.History!;
+                _historyBehindTasks[filePath] = historyCard.History!;
                 _gallery.Remove(historyCard);
             }
         }
     }
 
-    private bool HideBehindFailedTask(HistoryItem item)
+    private bool HideBehindTask(HistoryItem item)
     {
-        bool failedTaskShows = _gallery.Items.Any(x => x.Task?.Status == TaskStatus.Failed &&
-            string.Equals(x.Task.Info?.FilePath, item.FilePath, StringComparison.OrdinalIgnoreCase));
+        bool taskShows = HasTaskCard(item.FilePath);
 
-        if (failedTaskShows)
+        if (taskShows)
         {
-            _historyBehindFailedTasks[item.FilePath] = item;
+            _historyBehindTasks[item.FilePath] = item;
         }
 
-        return failedTaskShows;
+        return taskShows;
     }
+
+    private bool HasTaskCard(string filePath) =>
+        _gallery.Items.Any(x => string.Equals(x.Task?.Info?.FilePath, filePath, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>Removes the cards of a deleted file. The history items stay, so upload links and deletion links are kept.</summary>
     public void RemoveFile(string filePath)
     {
-        _historyBehindFailedTasks.Remove(filePath);
+        _historyBehindTasks.Remove(filePath);
 
         foreach (CaptureLibraryItem item in _gallery.Items.Where(x => x.History != null &&
             string.Equals(x.History.FilePath, filePath, StringComparison.OrdinalIgnoreCase)).ToArray())
@@ -302,12 +304,12 @@ internal sealed class CaptureLibrary : IDisposable
 
         foreach (HistoryItem item in e.Items.OrderBy(x => x.Id))
         {
-            // Keep the history item behind a failed task card current, so the card that returns later is correct.
-            if (!string.IsNullOrEmpty(item.FilePath) && _historyBehindFailedTasks.TryGetValue(item.FilePath, out HistoryItem? hidden) &&
+            // Keep the history item behind a task card current, so the card that returns later is correct.
+            if (!string.IsNullOrEmpty(item.FilePath) && _historyBehindTasks.TryGetValue(item.FilePath, out HistoryItem? hidden) &&
                 (hidden.Id == item.Id || e.Kind == HistoryChangeKind.Added))
             {
-                if (e.Kind == HistoryChangeKind.Deleted) _historyBehindFailedTasks.Remove(item.FilePath);
-                else _historyBehindFailedTasks[item.FilePath] = item;
+                if (e.Kind == HistoryChangeKind.Deleted) _historyBehindTasks.Remove(item.FilePath);
+                else _historyBehindTasks[item.FilePath] = item;
                 continue;
             }
 
@@ -333,7 +335,7 @@ internal sealed class CaptureLibrary : IDisposable
             if (e.Kind == HistoryChangeKind.Added) index = TaskCount;
 
             if (!string.IsNullOrEmpty(item.FilePath) && Matches(item.FileName, item.FilePath, item.Tags) && File.Exists(item.FilePath) &&
-                _historyPaths.Add(item.FilePath) && !HideBehindFailedTask(item))
+                _historyPaths.Add(item.FilePath) && !HideBehindTask(item))
             {
                 _gallery.Insert(index, new CaptureLibraryItem(item, _thumbnailWidth, _thumbnailHeight));
             }

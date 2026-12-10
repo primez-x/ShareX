@@ -82,7 +82,13 @@ namespace ShareX.UploadersLib.FileUploaders
 
             string filePath = account.GetLocalhostPath(fileName);
 
-            FileHelpers.CreateDirectoryFromFilePath(filePath);
+            // A folder error fails the upload, so the task shows the error. FileHelpers.CreateDirectory would open
+            // an error window for each upload attempt, and the upload would wait for the window on the upload thread.
+            string folderPath = Path.GetDirectoryName(filePath);
+            if (!string.IsNullOrEmpty(folderPath))
+            {
+                Directory.CreateDirectory(folderPath);
+            }
 
             using (FileStream fs = new FileStream(filePath, FileMode.Create))
             {

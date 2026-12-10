@@ -14,7 +14,8 @@ function Get-MenuElements($p) {
     @($A::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond))
 }
 function Get-MenuItems($p) { @(Get-MenuElements $p | ForEach-Object { $_.Current.Name } | Where-Object { $_ }) }
-function Close-Menus { [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 400; [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Seconds 1 }
+# Esc closes one menu level. Esc with no menu open closes the main window, so press Esc only while a menu is open.
+function Close-Menus { for ($i = 0; $i -lt 3 -and (Get-MenuElements $p).Count -gt 0; $i++) { [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 500 }; Start-Sleep -Milliseconds 500 }
 # Shift+F10 opens the menu of the focused card, the same way a screen reader user opens the menu.
 function Open-CardMenu($p, [string]$Name) {
     $card = Wait-SxButton $p $Name 10

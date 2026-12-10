@@ -559,6 +559,10 @@ namespace ShareX.HelpersLib
             return icon;
         }
 
+        /// <summary>
+        /// Returns the shell thumbnail of the file, or null when the shell has no thumbnail. The shell icon of the file type
+        /// is never returned: a OneDrive file with no thumbnail would otherwise show the generic image icon as the thumbnail.
+        /// </summary>
         public static SkiaSharp.SKBitmap GetFileThumbnail(string filePath, Size thumbnailSize)
         {
             Guid guid = typeof(IShellItemImageFactory).GUID;
@@ -569,8 +573,8 @@ namespace ShareX.HelpersLib
             {
                 SHCreateItemFromParsingName(filePath, IntPtr.Zero, guid, out imageFactory);
                 SIZE size = new SIZE(thumbnailSize.Width, thumbnailSize.Height);
-                imageFactory.GetImage(size, SIIGBF.SIIGBF_RESIZETOFIT, out hbitmap);
-                return hbitmap != IntPtr.Zero ? WindowsImageInterop.FromHBitmap(hbitmap) : null;
+                int result = imageFactory.GetImage(size, SIIGBF.SIIGBF_RESIZETOFIT | SIIGBF.SIIGBF_THUMBNAILONLY, out hbitmap);
+                return result >= 0 && hbitmap != IntPtr.Zero ? WindowsImageInterop.FromHBitmap(hbitmap) : null;
             }
             finally
             {

@@ -22,7 +22,17 @@ try {
     Check 'selected card offers Share' ($null -ne $share) ''
     if (-not $share) { throw 'Share button not found' }
     Invoke-SxButton $share
-    Start-Sleep -Seconds 8
+    # The upload runs for at least one second, because the failed first attempt waits one second before the retry.
+    Start-Sleep -Milliseconds 400
+    $running = @(Get-SxButtons $p | Where-Object { $_.Current.Name -eq $name })
+    Check 'one card for the file while the upload runs' ($running.Count -eq 1) "cards: $($running.Count)"
+    # The shared folder cannot be made. The upload fails, and the failed card shows the error, so no error window waits for the user.
+    $errorWindow = $null
+    for ($t = 0; $t -lt 10 -and -not $errorWindow; $t++) { Start-Sleep -Milliseconds 500; $errorWindow = Get-SxWindows $p | Where-Object { $_.Title -eq 'ShareX - Error' } | Select-Object -First 1 }
+    Check 'no error window blocks the upload' ($null -eq $errorWindow) ''
+    if ($errorWindow) { Close-SxWindow $errorWindow }
+    for ($t = 0; $t -lt 30 -and (Get-SxWindows $p | Where-Object { $_.Title -like 'ShareX 2*%' }); $t++) { Start-Sleep -Milliseconds 500 }
+    Start-Sleep -Seconds 2
 
     $cards = @(Get-SxButtons $p | Where-Object { $_.Current.Name -eq $name })
     Check 'one card for the file' ($cards.Count -eq 1) "cards: $($cards.Count)"
