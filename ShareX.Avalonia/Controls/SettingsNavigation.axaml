@@ -19,6 +19,7 @@
         <Style Selector="TreeViewItem">
             <Setter Property="IsVisible" Value="{ReflectionBinding IsVisible}"/>
             <Setter Property="IsExpanded" Value="{ReflectionBinding IsExpanded, Mode=TwoWay}"/>
+            <Setter Property="AutomationProperties.Name" Value="{ReflectionBinding Title}"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="MinHeight" Value="{DynamicResource ShareX.Density.Settings.NavItemMinHeight}"/>
             <Setter Property="Margin" Value="0,1"/>
@@ -69,6 +70,7 @@
             <TextBox Grid.ColumnSpan="2"
                      Padding="{DynamicResource ShareX.Density.Settings.SearchPadding}"
                      PlaceholderText="{x:Static localization:Strings.SettingsNavigation_Search_settings}"
+                     AutomationProperties.Name="{x:Static localization:Strings.SettingsNavigation_Search_settings}"
                      Text="{Binding SearchText, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
         </Grid>
 

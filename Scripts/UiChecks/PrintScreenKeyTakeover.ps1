@@ -1,5 +1,5 @@
 # Runtime check: Print Screen reaches ShareX right after "Use Print Screen for ShareX", without a restart.
-# Turns the Windows Snipping Tool setting on for the test, then uses the Hotkey settings button to turn the setting off.
+# Turns the Windows Snipping Tool setting on for the test, then uses the Settings > Shortcuts button to turn the setting off.
 # Leaves the Windows setting off (value 0) at the end. Stop any other ShareX that uses Print Screen first.
 # Report: %LOCALAPPDATA%\Temp\sharex-e2e\ui\PrintScreenKeyTakeover.txt
 $ErrorActionPreference = 'Stop'
@@ -24,7 +24,7 @@ try {
     Reset-SxApp
     [IO.File]::WriteAllText((Join-Path $Profile 'HotkeysConfig.json'), '{"Hotkeys": [{"HotkeyInfo": {"Hotkey": "PrintScreen"}, "TaskSettings": {"Job": "RectangleRegion"}}]}')
     $p = Start-SxApp @('-portable')
-    $win = Open-SxHotkeySettings $p
+    $win = Open-SxSettings $p 'Shortcuts'
     Start-Sleep -Seconds 1
     Invoke-SxButton (Wait-SxButton $p 'Use Print Screen for ShareX' 5)
     Start-Sleep -Seconds 1

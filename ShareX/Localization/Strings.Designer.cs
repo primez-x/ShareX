@@ -141,15 +141,6 @@ namespace ShareX.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Application settings....
-        /// </summary>
-        public static string MainMenuBuilder_ApplicationSettings {
-            get {
-                return ResourceManager.GetString("MainMenuBuilder_ApplicationSettings", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Auto capture....
         /// </summary>
         public static string MainMenuBuilder_AutoCapture {
@@ -227,15 +218,6 @@ namespace ShareX.Localization {
         public static string MainMenuBuilder_Destinations {
             get {
                 return ResourceManager.GetString("MainMenuBuilder_Destinations", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Destination settings....
-        /// </summary>
-        public static string MainMenuBuilder_DestinationSettings {
-            get {
-                return ResourceManager.GetString("MainMenuBuilder_DestinationSettings", resourceCulture);
             }
         }
         
@@ -351,15 +333,6 @@ namespace ShareX.Localization {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Hotkey settings....
-        /// </summary>
-        public static string MainMenuBuilder_HotkeySettings {
-            get {
-                return ResourceManager.GetString("MainMenuBuilder_HotkeySettings", resourceCulture);
-            }
-        }
-
         /// <summary>
         ///   Looks up a localized string similar to Animated GIF maker....
         /// </summary>
@@ -725,15 +698,6 @@ namespace ShareX.Localization {
         public static string MainMenuBuilder_ShowShareX {
             get {
                 return ResourceManager.GetString("MainMenuBuilder_ShowShareX", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Task settings....
-        /// </summary>
-        public static string MainMenuBuilder_TaskSettings {
-            get {
-                return ResourceManager.GetString("MainMenuBuilder_TaskSettings", resourceCulture);
             }
         }
         
@@ -5142,5 +5106,43 @@ namespace ShareX.Localization {
         public static string HotkeySettingsWindow_PrintScreenKeyUsedBySnippingTool => ResourceManager.GetString("HotkeySettingsWindow_PrintScreenKeyUsedBySnippingTool", resourceCulture);
         public static string HotkeySettingsWindow_UsePrintScreenKey => ResourceManager.GetString("HotkeySettingsWindow_UsePrintScreenKey", resourceCulture);
         public static string IntegrationHelpers_UsePrintScreenKeyQuestion => ResourceManager.GetString("IntegrationHelpers_UsePrintScreenKeyQuestion", resourceCulture);
+        public static string MainMenuBuilder_Settings => ResourceManager.GetString("MainMenuBuilder_Settings", resourceCulture);
+        public static string SettingsWindow_Advanced => ResourceManager.GetString("SettingsWindow_Advanced", resourceCulture);
+        public static string SettingsWindow_AdvancedHint => ResourceManager.GetString("SettingsWindow_AdvancedHint", resourceCulture);
+        public static string SettingsWindow_AfterCapture => ResourceManager.GetString("SettingsWindow_AfterCapture", resourceCulture);
+        public static string SettingsWindow_AllApplicationSettings => ResourceManager.GetString("SettingsWindow_AllApplicationSettings", resourceCulture);
+        public static string SettingsWindow_AllShortcutSettings => ResourceManager.GetString("SettingsWindow_AllShortcutSettings", resourceCulture);
+        public static string SettingsWindow_AllTaskSettings => ResourceManager.GetString("SettingsWindow_AllTaskSettings", resourceCulture);
+        public static string SettingsWindow_Appearance => ResourceManager.GetString("SettingsWindow_Appearance", resourceCulture);
+        public static string SettingsWindow_Capture => ResourceManager.GetString("SettingsWindow_Capture", resourceCulture);
+        public static string SettingsWindow_CopyImageToClipboard => ResourceManager.GetString("SettingsWindow_CopyImageToClipboard", resourceCulture);
+        public static string SettingsWindow_CustomScreenshotsFolder => ResourceManager.GetString("SettingsWindow_CustomScreenshotsFolder", resourceCulture);
+        public static string SettingsWindow_DestinationSettings => ResourceManager.GetString("SettingsWindow_DestinationSettings", resourceCulture);
+        public static string SettingsWindow_DetailedSettings => ResourceManager.GetString("SettingsWindow_DetailedSettings", resourceCulture);
+        public static string SettingsWindow_General => ResourceManager.GetString("SettingsWindow_General", resourceCulture);
+        public static string SettingsWindow_ImageFile => ResourceManager.GetString("SettingsWindow_ImageFile", resourceCulture);
+        public static string SettingsWindow_ImageFileFormatHint => ResourceManager.GetString("SettingsWindow_ImageFileFormatHint", resourceCulture);
+        public static string SettingsWindow_ImageFileFormatLabel => ResourceManager.GetString("SettingsWindow_ImageFileFormatLabel", resourceCulture);
+        public static string SettingsWindow_OpenEditorAfterCapture => ResourceManager.GetString("SettingsWindow_OpenEditorAfterCapture", resourceCulture);
+        public static string SettingsWindow_OpenFolder => ResourceManager.GetString("SettingsWindow_OpenFolder", resourceCulture);
+        public static string SettingsWindow_PlaySoundAfterCapture => ResourceManager.GetString("SettingsWindow_PlaySoundAfterCapture", resourceCulture);
+        public static string SettingsWindow_RegionSelection => ResourceManager.GetString("SettingsWindow_RegionSelection", resourceCulture);
+        public static string SettingsWindow_SaveImageToFile => ResourceManager.GetString("SettingsWindow_SaveImageToFile", resourceCulture);
+        public static string SettingsWindow_ScreenshotsFolder => ResourceManager.GetString("SettingsWindow_ScreenshotsFolder", resourceCulture);
+        public static string SettingsWindow_ScreenshotsFolderHint => ResourceManager.GetString("SettingsWindow_ScreenshotsFolderHint", resourceCulture);
+        public static string SettingsWindow_SetUpUploads => ResourceManager.GetString("SettingsWindow_SetUpUploads", resourceCulture);
+        public static string SettingsWindow_Sharing => ResourceManager.GetString("SettingsWindow_Sharing", resourceCulture);
+        public static string SettingsWindow_Shortcuts => ResourceManager.GetString("SettingsWindow_Shortcuts", resourceCulture);
+        public static string SettingsWindow_ShortcutsHint => ResourceManager.GetString("SettingsWindow_ShortcutsHint", resourceCulture);
+        public static string SettingsWindow_ShowCursor => ResourceManager.GetString("SettingsWindow_ShowCursor", resourceCulture);
+        public static string SettingsWindow_ShowTrayIcon => ResourceManager.GetString("SettingsWindow_ShowTrayIcon", resourceCulture);
+        public static string SettingsWindow_ShowTrayIconHint => ResourceManager.GetString("SettingsWindow_ShowTrayIconHint", resourceCulture);
+        public static string SettingsWindow_Startup => ResourceManager.GetString("SettingsWindow_Startup", resourceCulture);
+        public static string SettingsWindow_Upload => ResourceManager.GetString("SettingsWindow_Upload", resourceCulture);
+        public static string SettingsWindow_UploadAfterCapture => ResourceManager.GetString("SettingsWindow_UploadAfterCapture", resourceCulture);
+        public static string SettingsWindow_UploadHint => ResourceManager.GetString("SettingsWindow_UploadHint", resourceCulture);
+        public static string SettingsWindow_UseCustomScreenshotsFolder => ResourceManager.GetString("SettingsWindow_UseCustomScreenshotsFolder", resourceCulture);
+        public static string SettingsWindow_UseSystemTheme => ResourceManager.GetString("SettingsWindow_UseSystemTheme", resourceCulture);
+        public static string SettingsWindow_WindowTitle => ResourceManager.GetString("SettingsWindow_WindowTitle", resourceCulture);
     }
 }

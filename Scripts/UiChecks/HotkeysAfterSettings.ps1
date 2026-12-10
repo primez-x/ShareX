@@ -1,5 +1,5 @@
-# Runtime check: hotkeys still work after the Hotkey settings window opens and closes.
-# Binds Ctrl+Alt+F9 to region capture, opens and closes Hotkey settings, then presses Ctrl+Alt+F9.
+# Runtime check: hotkeys still work after the Settings window opens on Shortcuts and closes.
+# Binds Ctrl+Alt+F9 to region capture, opens and closes Settings on the Shortcuts page, then presses Ctrl+Alt+F9.
 # Report: %LOCALAPPDATA%\Temp\sharex-e2e\ui\HotkeysAfterSettings.txt
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'ShareXUi.psm1') -Force
@@ -25,15 +25,15 @@ try {
     if (-not (Wait-SxLog 'HotkeyManager started\.')) { throw 'hotkeys did not start' }
 
     Press-CtrlAltF9; Start-Sleep -Seconds 2; [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Seconds 2
-    Check 'hotkey works before Hotkey settings' ((Count-Triggers) -eq 1) "triggers: $(Count-Triggers)"
+    Check 'hotkey works before Settings' ((Count-Triggers) -eq 1) "triggers: $(Count-Triggers)"
 
-    $win = Open-SxHotkeySettings $p
+    $win = Open-SxSettings $p 'Shortcuts'
     Start-Sleep -Seconds 1
     Close-SxWindow $win
     Start-Sleep -Seconds 2
 
     Press-CtrlAltF9; Start-Sleep -Seconds 2; [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Seconds 1
-    Check 'hotkey works after Hotkey settings closed' ((Count-Triggers) -eq 2) "triggers: $(Count-Triggers)"
+    Check 'hotkey works after Settings closed' ((Count-Triggers) -eq 2) "triggers: $(Count-Triggers)"
 }
 finally {
     if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; [void]$p.WaitForExit(10000) }

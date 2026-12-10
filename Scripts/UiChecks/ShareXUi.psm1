@@ -98,17 +98,26 @@ function Wait-SxLog([string]$Pattern, [int]$TimeoutSec = 30) {
     $false
 }
 
-# Opens Hotkey settings from the main window sidebar. Start the app without -silent, so the main window shows.
-function Open-SxHotkeySettings($Process) {
-    $nav = Wait-SxButton $Process 'Hotkey settings...' 30
-    if (-not $nav) { throw 'Hotkey settings button not found in the main window' }
+# Opens Settings from the main window sidebar and selects a page, for example 'Shortcuts'. Start the app without -silent, so the main window shows.
+function Open-SxSettings($Process, [string]$Page = 'General') {
+    $nav = Wait-SxButton $Process 'Settings...' 30
+    if (-not $nav) { throw 'Settings button not found in the main window' }
     Invoke-SxButton $nav
-    for ($t = 0; $t -lt 20; $t++) {
+    $win = $null
+    for ($t = 0; $t -lt 20 -and -not $win; $t++) {
         Start-Sleep -Milliseconds 500
-        $win = Get-SxWindows $Process | Where-Object { $_.Title -eq 'ShareX - Hotkey settings' } | Select-Object -First 1
-        if ($win) { return $win }
+        $win = Get-SxWindows $Process | Where-Object { $_.Title -eq 'ShareX - Settings' } | Select-Object -First 1
     }
-    throw 'Hotkey settings window did not open'
+    if (-not $win) { throw 'Settings window did not open' }
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($win.Handle)
+    $cond = New-Object System.Windows.Automation.AndCondition(
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::TreeItem)),
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $Page)))
+    $item = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    if (-not $item) { throw "Settings page '$Page' not found" }
+    $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Start-Sleep -Milliseconds 800
+    $win
 }
 
 function Close-SxWindow($Window) {

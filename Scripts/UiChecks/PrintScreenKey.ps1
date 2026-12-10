@@ -1,6 +1,6 @@
-# Runtime check: the one-time Print Screen question, the Hotkey settings notice and the hotkey migration.
+# Runtime check: the one-time Print Screen question, the Settings > Shortcuts notice and the hotkey migration.
 # Turns the Windows Snipping Tool setting on for the test, answers "No", and restores the previous setting at the end. Needs Windows 11.
-# Report: %LOCALAPPDATA%\Temp\sharex-e2e\ui\PrintScreenKey.txt, screenshots printscreen-question.png and printscreen-hotkeys.png
+# Report: %LOCALAPPDATA%\Temp\sharex-e2e\ui\PrintScreenKey.txt, screenshots printscreen-question.png and printscreen-shortcuts.png
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'ShareXUi.psm1') -Force
 $report = New-Object System.Collections.Generic.List[string]
@@ -38,11 +38,11 @@ try {
     Check 'Print Screen selects a region' ($log -match 'Hotkey registered: Hotkey: Print Screen, .*Job: RectangleRegion') ''
     Check 'Ctrl+Print Screen captures the full screen' ($log -match 'Hotkey registered: Hotkey: Ctrl \+ Print Screen, .*Job: PrintScreen') ''
 
-    # Hotkey settings shows the notice while Windows owns Print Screen.
-    $win = Open-SxHotkeySettings $p
+    # Settings > Shortcuts shows the notice while Windows owns Print Screen.
+    $win = Open-SxSettings $p 'Shortcuts'
     Start-Sleep -Seconds 1
-    Check 'Hotkey settings notice button' ($null -ne (Wait-SxButton $p 'Use Print Screen for ShareX' 5)) ''
-    [void](Save-SxWindow $win 'printscreen-hotkeys')
+    Check 'Settings > Shortcuts notice button' ($null -ne (Wait-SxButton $p 'Use Print Screen for ShareX' 5)) ''
+    [void](Save-SxWindow $win 'printscreen-shortcuts')
     Stop-Process -Id $p.Id -Force; [void]$p.WaitForExit(15000)
 }
 finally {
