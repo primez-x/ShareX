@@ -158,6 +158,7 @@ public partial class RegionCaptureWindow : Window
         AddHandler(PointerMovedEvent, OnCaptureHostPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerReleasedEvent, OnCaptureHostPointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(KeyDownEvent, OnCaptureHostKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(KeyUpEvent, OnCaptureHostKeyUp, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     /// <summary>Shows the window for one capture request. A window shows one request only.</summary>
@@ -272,12 +273,6 @@ public partial class RegionCaptureWindow : Window
             return;
         }
 
-        // Ctrl switches the highlight between the control and the whole window.
-        if (e.Key is Key.LeftCtrl or Key.RightCtrl)
-        {
-            UpdateHover(_lastPointerPoint);
-        }
-
         if (_regionToolActive && _interaction == RegionInteraction.Creating &&
             (e.Key is Key.LeftShift or Key.RightShift))
         {
@@ -347,11 +342,6 @@ public partial class RegionCaptureWindow : Window
         {
             _isMovingSelectionDuringCreation = false;
             _wasControlHeldDuringCreation = false;
-        }
-
-        if (!_closing && (e.Key is Key.LeftCtrl or Key.RightCtrl))
-        {
-            UpdateHover(_lastPointerPoint);
         }
 
         if (_keyboardInputEnabled && !_closing && _request != null && _regionToolActive &&
@@ -589,13 +579,14 @@ public partial class RegionCaptureWindow : Window
                 ActivateRegionTool();
             }
 
+            // Only the window under the cursor takes the focus. All selection windows share one UI thread, so a focus call in
+            // another window would take the keyboard from the active window.
             if (_pointerInside)
             {
                 Activate();
                 Focus();
+                _regionInputSurface.Focus();
             }
-
-            _regionInputSurface.Focus();
 
             DrawingPoint cursorPosition = CaptureHelpers.GetCursorPosition();
             _lastPointerPoint = ClampPoint(new Point(
@@ -740,7 +731,10 @@ public partial class RegionCaptureWindow : Window
         _magnifierPanel.IsVisible = showMagnifier || showInfo;
         UpdateHover(_lastPointerPoint);
         UpdateHud(_lastPointerPoint);
-        _regionInputSurface.Focus();
+        if (IsActive || _pointerInside)
+        {
+            _regionInputSurface.Focus();
+        }
     }
 
     private void ActivateAnnotationTool()
@@ -1513,6 +1507,20 @@ public partial class RegionCaptureWindow : Window
             Key.LeftAlt or Key.RightAlt or Key.LWin or Key.RWin))
         {
             _captureToolbarFollowsPointer = false;
+        }
+
+        UpdateHoverForCtrl(e);
+    }
+
+    private void OnCaptureHostKeyUp(object? sender, KeyEventArgs e) => UpdateHoverForCtrl(e);
+
+    // Ctrl switches the highlight between the control and the whole window. A focused control can handle the key first,
+    // so the tunnel handlers refresh the highlight.
+    private void UpdateHoverForCtrl(KeyEventArgs e)
+    {
+        if (!_closing && e.Key is Key.LeftCtrl or Key.RightCtrl)
+        {
+            UpdateHover(_lastPointerPoint);
         }
     }
 

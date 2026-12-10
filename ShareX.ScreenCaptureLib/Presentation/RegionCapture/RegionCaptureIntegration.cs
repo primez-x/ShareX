@@ -188,6 +188,17 @@ public static class RegionCaptureIntegration
 
         try
         {
+            // Detect before a selection window takes the foreground. Chromium browsers remove the page area child window
+            // 30-500 ms after another window covers them and takes the foreground, so a later detection misses the page.
+            if (request.RegionCaptureOptions.DetectWindows)
+            {
+                _ = LoadWindowRegionsAsync(request.RegionCaptureOptions, overlayHandles, regions =>
+                {
+                    windowRegions = regions;
+                    ApplyWindowRegions();
+                });
+            }
+
             try
             {
                 ImageEditorIntegration.Initialize();
@@ -210,15 +221,6 @@ public static class RegionCaptureIntegration
 
             Show(request);
             LogFirstDraw(windows[0], request.StartTimestamp);
-
-            if (request.RegionCaptureOptions.DetectWindows)
-            {
-                _ = LoadWindowRegionsAsync(request.RegionCaptureOptions, overlayHandles, regions =>
-                {
-                    windowRegions = regions;
-                    ApplyWindowRegions();
-                });
-            }
 
             while (otherMonitors.TryPeek(out (Rectangle Bounds, Task<SKBitmap?> Screenshot) monitor))
             {

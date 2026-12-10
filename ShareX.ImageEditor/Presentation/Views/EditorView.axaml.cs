@@ -529,8 +529,12 @@ namespace ShareX.ImageEditor.Presentation.Views
                 }
             }
 
-            // Give the editor initial focus
-            this.Focus();
+            // Give the editor initial focus, unless the window opens in the background. Windows on one UI thread share the
+            // keyboard focus, so a background window would take the keys from the active window.
+            if (_parentWindow?.ShowActivated != false)
+            {
+                this.Focus();
+            }
 
             if (DataContext is MainViewModel vm)
             {
