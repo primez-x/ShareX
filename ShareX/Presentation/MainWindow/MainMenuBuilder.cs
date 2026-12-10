@@ -51,42 +51,34 @@ internal sealed class MainMenuBuilder
     }
 
     /// <summary>
-    /// Returns the navigation in groups. The main window draws a separator between groups.
+    /// The library "More" menu. The menu holds every feature of the former navigation panel.
+    /// Settings has a separate toolbar button, so the menu does not repeat Settings.
     /// </summary>
-    public IReadOnlyList<IReadOnlyList<MainNavigationSection>> BuildNavigation()
+    public IReadOnlyList<MainMenuEntry> BuildMoreMenu()
     {
         bool uploadsEnabled = !SystemOptions.DisableUpload;
 
         return
         [
-            [
-                new(Strings.MainMenuBuilder_Capture, AppIcons.Camera, BuildCaptureMenu),
-                new(Strings.MainMenuBuilder_Upload, AppIcons.Upload, BuildUploadMenu, uploadsEnabled),
-                new(Strings.MainMenuBuilder_Workflows, AppIcons.Workflows, BuildWorkflowsMenu),
-                new(Strings.MainMenuBuilder_Tools, AppIcons.Wrench, BuildToolsMenu,
-                    createCategories: BuildToolCategories)
-            ],
-            [
-                new(Strings.MainMenuBuilder_AfterCaptureTasks, AppIcons.AfterCaptureTasks, BuildAfterCaptureMenu),
-                new(Strings.MainMenuBuilder_AfterUploadTasks, AppIcons.AfterUploadTasks, BuildAfterUploadMenu, uploadsEnabled),
-                new(Strings.MainMenuBuilder_Destinations, AppIcons.Destinations, BuildDestinationsMenu, uploadsEnabled)
-            ],
-            [
-                new(Strings.MainMenuBuilder_Settings, AppIcons.Settings, () => Run(MainFormCommand.Settings)),
-                new(Strings.MainMenuBuilder_ScreenshotsFolder, AppIcons.ScreenshotsFolder, () => Run(MainFormCommand.ScreenshotsFolder))
-            ],
-            [
-                new(Strings.MainMenuBuilder_History, AppIcons.History, () => Run(MainFormCommand.History)),
-                new(Strings.MainMenuBuilder_ImageHistory, AppIcons.ImageHistory, () => Run(MainFormCommand.ImageHistory)),
-                new(Strings.MainMenuBuilder_Stats, AppIcons.BarChart, () => Run(MainFormCommand.Stats)),
-                new(Strings.MainMenuBuilder_Debug, AppIcons.Bug, BuildDebugMenu)
-            ],
-            [
-                new(Strings.MainMenuBuilder_Donate, AppIcons.Heart, () => Run(MainFormCommand.Donate)),
-                new(Strings.MainMenuBuilder_FollowShareX, AppIcons.Follow, () => Run(MainFormCommand.X)),
-                new(Strings.MainMenuBuilder_Discord, AppIcons.Discord, () => Run(MainFormCommand.Discord)),
-                new(Strings.MainMenuBuilder_About, AppIcons.Info, () => Run(MainFormCommand.About))
-            ]
+            Parent(Strings.MainMenuBuilder_Capture, AppIcons.Camera, BuildCaptureMenu),
+            Parent(Strings.MainMenuBuilder_Upload, AppIcons.Upload, BuildUploadMenu, uploadsEnabled),
+            Parent(Strings.MainMenuBuilder_Workflows, AppIcons.Workflows, BuildWorkflowsMenu),
+            CategoryParent(Strings.MainMenuBuilder_Tools, AppIcons.Wrench, BuildToolCategories),
+            MainMenuEntry.Separator(),
+            Parent(Strings.MainMenuBuilder_AfterCaptureTasks, AppIcons.AfterCaptureTasks, BuildAfterCaptureMenu),
+            Parent(Strings.MainMenuBuilder_AfterUploadTasks, AppIcons.AfterUploadTasks, BuildAfterUploadMenu, uploadsEnabled),
+            Parent(Strings.MainMenuBuilder_Destinations, AppIcons.Destinations, BuildDestinationsMenu, uploadsEnabled),
+            MainMenuEntry.Separator(),
+            Item(Strings.MainMenuBuilder_ScreenshotsFolder, AppIcons.ScreenshotsFolder, () => Run(MainFormCommand.ScreenshotsFolder)),
+            Item(Strings.MainMenuBuilder_History, AppIcons.History, () => Run(MainFormCommand.History)),
+            Item(Strings.MainMenuBuilder_ImageHistory, AppIcons.ImageHistory, () => Run(MainFormCommand.ImageHistory)),
+            Item(Strings.MainMenuBuilder_Stats, AppIcons.BarChart, () => Run(MainFormCommand.Stats)),
+            Parent(Strings.MainMenuBuilder_Debug, AppIcons.Bug, BuildDebugMenu),
+            MainMenuEntry.Separator(),
+            Item(Strings.MainMenuBuilder_Donate, AppIcons.Heart, () => Run(MainFormCommand.Donate)),
+            Item(Strings.MainMenuBuilder_FollowShareX, AppIcons.Follow, () => Run(MainFormCommand.X)),
+            Item(Strings.MainMenuBuilder_Discord, AppIcons.Discord, () => Run(MainFormCommand.Discord)),
+            Item(Strings.MainMenuBuilder_About, AppIcons.Info, () => Run(MainFormCommand.About))
         ];
     }
 

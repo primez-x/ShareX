@@ -526,12 +526,6 @@
   <data name="ApplicationSettingsWindow_Icons" xml:space="preserve">
     <value>Pictograme</value>
   </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLabel" xml:space="preserve">
-    <value>Vizibilitatea previzualizării imaginii:</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLocationLabel" xml:space="preserve">
-    <value>Locația previzualizării imaginii:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ImagePrintSettings" xml:space="preserve">
     <value>Setări de imprimare a imaginii...</value>
   </data>
@@ -564,9 +558,6 @@
   </data>
   <data name="ApplicationSettingsWindow_Light" xml:space="preserve">
     <value>Luminos</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ListView" xml:space="preserve">
-    <value>Vizualizare listă</value>
   </data>
   <data name="ApplicationSettingsWindow_MainWindow" xml:space="preserve">
     <value>Fereastra principală</value>
@@ -691,9 +682,6 @@
   <data name="ApplicationSettingsWindow_ShowClipboardContentViewer" xml:space="preserve">
     <value>Afișează vizualizatorul conținutului din clipboard</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowColumns" xml:space="preserve">
-    <value>Afișați coloanele</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowEditWithShareXButtonInWindowsExplorerContextMenu" xml:space="preserve">
     <value>Afișați butonul "Editați în editorul de imagini ShareX" în meniul contextual al Windows Explorer</value>
   </data>
@@ -718,17 +706,11 @@
   <data name="ApplicationSettingsWindow_ShowProgressInTrayIcon" xml:space="preserve">
     <value>Afișați progresul în pictograma din tavă</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup" xml:space="preserve">
-    <value>Afisați sarcinile recente în fereastra principală la pornire</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowRecentTasksInTrayMenu" xml:space="preserve">
     <value>Afișarea sarcinilor recente în bară</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowShareXInSendToMenu" xml:space="preserve">
     <value>Afișați ShareX în meniul "Trimitere la"</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ShowTitle" xml:space="preserve">
-    <value>Arată titlul</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowTrayIcon" xml:space="preserve">
     <value>Afișare pictogramă în bară</value>
@@ -760,12 +742,6 @@
   <data name="ApplicationSettingsWindow_SpacingSettingsWindowsLabel" xml:space="preserve">
     <value>Ferestre de setări:</value>
   </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebar" xml:space="preserve">
-    <value>Bară laterală</value>
-  </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebarLabel" xml:space="preserve">
-    <value>Bară laterală:</value>
-  </data>
   <data name="ApplicationSettingsWindow_SpacingToolMenus" xml:space="preserve">
     <value>Meniuri de instrumente</value>
   </data>
@@ -781,9 +757,6 @@
   <data name="ApplicationSettingsWindow_SubFolderPatternLabel" xml:space="preserve">
     <value>Model de subdosar:</value>
   </data>
-  <data name="ApplicationSettingsWindow_TaskViewModeLabel" xml:space="preserve">
-    <value>Modul de vizualizare a sarcinilor:</value>
-  </data>
   <data name="ApplicationSettingsWindow_Theme" xml:space="preserve">
     <value>Tema</value>
   </data>
@@ -793,17 +766,11 @@
   <data name="ApplicationSettingsWindow_TheseFormatsAppearUnderTheCopySubmenuInTheMainWindowContextMenu" xml:space="preserve">
     <value>Aceste formate apar în submeniul Copiere din meniul contextual al ferestrei principale.</value>
   </data>
-  <data name="ApplicationSettingsWindow_ThumbnailClickActionLabel" xml:space="preserve">
-    <value>Acțiune de clic pe miniatură:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ThumbnailSizeLabel" xml:space="preserve">
     <value>Dimensiunea miniaturii:</value>
   </data>
   <data name="ApplicationSettingsWindow_ThumbnailView" xml:space="preserve">
     <value>Vizualizare în miniatură</value>
-  </data>
-  <data name="ApplicationSettingsWindow_TitleLocationLabel" xml:space="preserve">
-    <value>Titlul locației:</value>
   </data>
   <data name="ApplicationSettingsWindow_TopCenter" xml:space="preserve">
     <value>Centru sus</value>
@@ -1535,12 +1502,6 @@ Vă rugăm să selectați o altă tastatură rapidă sau să ieșiți din aplica
   <data name="MainWindow_BeautifyImage" xml:space="preserve">
     <value>Îmbunătățește imaginea</value>
   </data>
-  <data name="MainWindow_ClearTaskList" xml:space="preserve">
-    <value>Ștergeți lista de sarcini</value>
-  </data>
-  <data name="MainWindow_ClearThumbnailView" xml:space="preserve">
-    <value>Șterge vizualizarea miniaturilor</value>
-  </data>
   <data name="MainWindow_CombineImages" xml:space="preserve">
     <value>Combină imaginile</value>
   </data>
@@ -1550,26 +1511,11 @@ Vă rugăm să selectați o altă tastatură rapidă sau să ieșiți din aplica
   <data name="MainWindow_Copy" xml:space="preserve">
     <value>Copiere</value>
   </data>
-  <data name="MainWindow_DeleteItemRemotely" xml:space="preserve">
-    <value>Șterge elementul de la distanță...</value>
-  </data>
-  <data name="MainWindow_DeleteItemRemotelyConfirmation" xml:space="preserve">
-    <value>Sigur doriți să ștergeți acest element de la distanță?</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedFile" xml:space="preserve">
-    <value>Șterge fișierul selectat...</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedItem" xml:space="preserve">
-    <value>Șterge elementul selectat</value>
-  </data>
   <data name="MainWindow_DeletionUrl" xml:space="preserve">
     <value>URL de ștergere</value>
   </data>
   <data name="MainWindow_DownloadSelectedUrl" xml:space="preserve">
     <value>Descarcă URL-ul selectat</value>
-  </data>
-  <data name="MainWindow_EditImage" xml:space="preserve">
-    <value>Editați imaginea</value>
   </data>
   <data name="MainWindow_EditImageInPhotoEditor" xml:space="preserve">
     <value>Editați în editorul foto...</value>
@@ -1585,9 +1531,6 @@ Vă rugăm să selectați o altă tastatură rapidă sau să ieșiți din aplica
   </data>
   <data name="MainWindow_FileNameWithExtension" xml:space="preserve">
     <value>Nume fișier cu extensie</value>
-  </data>
-  <data name="MainWindow_FilePath" xml:space="preserve">
-    <value>Calea fișierului</value>
   </data>
   <data name="MainWindow_FilesDroppedUploadDescription" xml:space="preserve">
     <value>Fișierele plasate aici vor fi încărcate de ShareX.</value>
@@ -1609,9 +1552,6 @@ Vă rugăm să selectați o altă tastatură rapidă sau să ieșiți din aplica
   </data>
   <data name="MainWindow_Horizontally" xml:space="preserve">
     <value>Orizontal</value>
-  </data>
-  <data name="MainWindow_HotkeyHint" xml:space="preserve">
-    <value>Folosește o tastă rapidă pentru captură sau încărcare. Rezultatele vor apărea aici ca miniaturi.</value>
   </data>
   <data name="MainWindow_HtmlImage" xml:space="preserve">
     <value>Imagine HTML</value>
@@ -1658,23 +1598,11 @@ Vă rugăm să selectați o altă tastatură rapidă sau să ieșiți din aplica
   <data name="MainWindow_ReleaseToUploadText" xml:space="preserve">
     <value>Eliberează pentru a încărca text</value>
   </data>
-  <data name="MainWindow_RemoteDeleteFailed" xml:space="preserve">
-    <value>Elementul nu a putut fi șters de la distanță.</value>
-  </data>
-  <data name="MainWindow_RemoteDeleteSucceeded" xml:space="preserve">
-    <value>Elementul a fost șters de la distanță.</value>
-  </data>
-  <data name="MainWindow_RemoteDeletion" xml:space="preserve">
-    <value>Ștergere de la distanță</value>
-  </data>
   <data name="MainWindow_ResizeImage" xml:space="preserve">
     <value>Redimensionează imaginea...</value>
   </data>
   <data name="MainWindow_RunAction" xml:space="preserve">
     <value>Execută acțiunea</value>
-  </data>
-  <data name="MainWindow_ShareXHotkeys" xml:space="preserve">
-    <value>Taste rapide ShareX</value>
   </data>
   <data name="MainWindow_ShortenedUrl" xml:space="preserve">
     <value>URL scurtat</value>
@@ -1690,12 +1618,6 @@ Vă rugăm să selectați o altă tastatură rapidă sau să ieșiți din aplica
   </data>
   <data name="MainWindow_StopUpload" xml:space="preserve">
     <value>Oprește încărcarea</value>
-  </data>
-  <data name="MainWindow_SwitchToListView" xml:space="preserve">
-    <value>Comutați la vizualizare listă</value>
-  </data>
-  <data name="MainWindow_SwitchToThumbnailView" xml:space="preserve">
-    <value>Comutați la vizualizare miniaturi</value>
   </data>
   <data name="MainWindow_Text" xml:space="preserve">
     <value>Text</value>
@@ -1717,9 +1639,6 @@ Vă rugăm să selectați o altă tastatură rapidă sau să ieșiți din aplica
   </data>
   <data name="MainWindow_TrimVideo" xml:space="preserve">
     <value>Decupează videoclipul...</value>
-  </data>
-  <data name="MainWindow_UploadSelectedFile" xml:space="preserve">
-    <value>Încarcă fișierul selectat</value>
   </data>
   <data name="MainWindow_Url" xml:space="preserve">
     <value>URL</value>
@@ -1984,33 +1903,6 @@ Vrei să anulezi înregistrarea activă a ecranului?</value>
   </data>
   <data name="TaskHelpers_ToggleHotkeys_Hotkeys_enabled_" xml:space="preserve">
     <value>Taste rapide activate.</value>
-  </data>
-  <data name="TaskListView_Elapsed" xml:space="preserve">
-    <value>A trecut</value>
-  </data>
-  <data name="TaskListView_Filename" xml:space="preserve">
-    <value>Numele fișierului</value>
-  </data>
-  <data name="TaskListView_History" xml:space="preserve">
-    <value>Istoric</value>
-  </data>
-  <data name="TaskListView_InQueue" xml:space="preserve">
-    <value>În coadă</value>
-  </data>
-  <data name="TaskListView_Progress" xml:space="preserve">
-    <value>Progres</value>
-  </data>
-  <data name="TaskListView_Remaining" xml:space="preserve">
-    <value>Rămas</value>
-  </data>
-  <data name="TaskListView_Speed" xml:space="preserve">
-    <value>Viteză</value>
-  </data>
-  <data name="TaskListView_Status" xml:space="preserve">
-    <value>Stare</value>
-  </data>
-  <data name="TaskListView_URL" xml:space="preserve">
-    <value>URL</value>
   </data>
   <data name="TaskManager_UploadCompletedURL" xml:space="preserve">
     <value>Încărcare finalizată. URL: {0}</value>
@@ -2929,9 +2821,6 @@ Vrei să anulezi înregistrarea activă a ecranului?</value>
   </data>
   <data name="ThisFeatureWillNotWorkWhenDisableUploadOptionIsEnabled" xml:space="preserve">
     <value>Această caracteristică nu va funcționa atunci când opțiunea "DisableUpload" este activată!</value>
-  </data>
-  <data name="ThumbnailItemViewModel_UntitledTask" xml:space="preserve">
-    <value>Sarcină fără titlu</value>
   </data>
   <data name="URLUploadWindow_Cancel" xml:space="preserve">
     <value>Anulare</value>

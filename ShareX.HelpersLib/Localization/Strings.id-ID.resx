@@ -879,21 +879,6 @@ Apakah Anda tetap ingin menjalankannya?</value>
   <data name="ImageHelpers_Image_files" xml:space="preserve">
     <value>Berkas gambar</value>
   </data>
-  <data name="ImagePreviewLocation_Bottom" xml:space="preserve">
-    <value>Bawah</value>
-  </data>
-  <data name="ImagePreviewLocation_Side" xml:space="preserve">
-    <value>Samping</value>
-  </data>
-  <data name="ImagePreviewVisibility_Automatic" xml:space="preserve">
-    <value>Otomatis</value>
-  </data>
-  <data name="ImagePreviewVisibility_Hide" xml:space="preserve">
-    <value>Sembunyikan</value>
-  </data>
-  <data name="ImagePreviewVisibility_Show" xml:space="preserve">
-    <value>Tampilkan</value>
-  </data>
   <data name="ImageViewerWindow_Open_image" xml:space="preserve">
     <value>Buka gambar</value>
   </data>
@@ -1257,44 +1242,11 @@ Apakah Anda tetap ingin menjalankannya?</value>
   <data name="SupportedLanguage_Automatic" xml:space="preserve">
     <value>Otomatis</value>
   </data>
-  <data name="TaskViewMode_ListView" xml:space="preserve">
-    <value>Tampilan daftar</value>
-  </data>
-  <data name="TaskViewMode_ThumbnailView" xml:space="preserve">
-    <value>Tampilan thumbnail</value>
-  </data>
   <data name="TextDestination_CustomTextUploader" xml:space="preserve">
     <value>Pengunggah teks khusus</value>
   </data>
   <data name="TextDestination_FileUploader" xml:space="preserve">
     <value>Pengunggah file</value>
-  </data>
-  <data name="ThumbnailTitleLocation_Bottom" xml:space="preserve">
-    <value>Bawah</value>
-  </data>
-  <data name="ThumbnailTitleLocation_Top" xml:space="preserve">
-    <value>Atas</value>
-  </data>
-  <data name="ThumbnailViewClickAction_Default" xml:space="preserve">
-    <value>Bawaan</value>
-  </data>
-  <data name="ThumbnailViewClickAction_EditImage" xml:space="preserve">
-    <value>Edit gambar</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenFile" xml:space="preserve">
-    <value>Buka file</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenFolder" xml:space="preserve">
-    <value>Buka folder</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenImageViewer" xml:space="preserve">
-    <value>Buka penampil gambar</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenURL" xml:space="preserve">
-    <value>Buka URL</value>
-  </data>
-  <data name="ThumbnailViewClickAction_Select" xml:space="preserve">
-    <value>Pilih</value>
   </data>
   <data name="ToastClickAction_AnnotateImage" xml:space="preserve">
     <value>Edit gambar</value>

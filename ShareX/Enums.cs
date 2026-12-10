@@ -399,44 +399,12 @@ namespace ShareX
         SpecificMonitor
     }
 
-    public enum ThumbnailViewClickAction // Localized
-    {
-        Default,
-        Select,
-        OpenImageViewer,
-        OpenFile,
-        OpenFolder,
-        OpenURL,
-        EditImage
-    }
-
     public enum FileExistAction // Localized
     {
         Ask,
         Overwrite,
         UniqueName,
         Cancel
-    }
-
-    public enum ThumbnailTitleLocation // Localized
-    {
-        Top, Bottom
-    }
-
-    public enum ImagePreviewVisibility // Localized
-    {
-        Show, Hide, Automatic
-    }
-
-    public enum ImagePreviewLocation // Localized
-    {
-        Side, Bottom
-    }
-
-    public enum TaskViewMode // Localized
-    {
-        ListView,
-        ThumbnailView
     }
 
     public enum ScreenTearingTestMode

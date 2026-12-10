@@ -526,12 +526,6 @@
   <data name="ApplicationSettingsWindow_Icons" xml:space="preserve">
     <value>Ikoner</value>
   </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLabel" xml:space="preserve">
-    <value>Synlighet för bildförhandsvisning:</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLocationLabel" xml:space="preserve">
-    <value>Placering för bildförhandsvisning:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ImagePrintSettings" xml:space="preserve">
     <value>Bildutskriftsinställningar...</value>
   </data>
@@ -564,9 +558,6 @@
   </data>
   <data name="ApplicationSettingsWindow_Light" xml:space="preserve">
     <value>Ljust</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ListView" xml:space="preserve">
-    <value>Listvy</value>
   </data>
   <data name="ApplicationSettingsWindow_MainWindow" xml:space="preserve">
     <value>Huvudfönster</value>
@@ -691,9 +682,6 @@
   <data name="ApplicationSettingsWindow_ShowClipboardContentViewer" xml:space="preserve">
     <value>Visa Urklippsvisaren</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowColumns" xml:space="preserve">
-    <value>Visa kolumner</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowEditWithShareXButtonInWindowsExplorerContextMenu" xml:space="preserve">
     <value>Visa knappen ”Redigera i ShareX bildredigerare” i Utforskarens snabbmeny</value>
   </data>
@@ -718,17 +706,11 @@
   <data name="ApplicationSettingsWindow_ShowProgressInTrayIcon" xml:space="preserve">
     <value>Visa förlopp i meddelandefältsikonen</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup" xml:space="preserve">
-    <value>Visa senaste uppgifter i huvudfönstret vid start</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowRecentTasksInTrayMenu" xml:space="preserve">
     <value>Visa senaste uppgifter i meddelandefältsmenyn</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowShareXInSendToMenu" xml:space="preserve">
     <value>Visa ShareX på menyn ”Skicka till”</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ShowTitle" xml:space="preserve">
-    <value>Visa titel</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowTrayIcon" xml:space="preserve">
     <value>Visa ikon i meddelandefältet</value>
@@ -760,12 +742,6 @@
   <data name="ApplicationSettingsWindow_SpacingSettingsWindowsLabel" xml:space="preserve">
     <value>Inställningsfönster:</value>
   </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebar" xml:space="preserve">
-    <value>Sidofält</value>
-  </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebarLabel" xml:space="preserve">
-    <value>Sidofält:</value>
-  </data>
   <data name="ApplicationSettingsWindow_SpacingToolMenus" xml:space="preserve">
     <value>Verktygsmenyer</value>
   </data>
@@ -781,9 +757,6 @@
   <data name="ApplicationSettingsWindow_SubFolderPatternLabel" xml:space="preserve">
     <value>Mönster för undermapp:</value>
   </data>
-  <data name="ApplicationSettingsWindow_TaskViewModeLabel" xml:space="preserve">
-    <value>Visningsläge för uppgifter:</value>
-  </data>
   <data name="ApplicationSettingsWindow_Theme" xml:space="preserve">
     <value>Tema</value>
   </data>
@@ -793,17 +766,11 @@
   <data name="ApplicationSettingsWindow_TheseFormatsAppearUnderTheCopySubmenuInTheMainWindowContextMenu" xml:space="preserve">
     <value>Dessa format visas på undermenyn Kopiera i huvudfönstrets snabbmeny.</value>
   </data>
-  <data name="ApplicationSettingsWindow_ThumbnailClickActionLabel" xml:space="preserve">
-    <value>Åtgärd vid klick på miniatyr:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ThumbnailSizeLabel" xml:space="preserve">
     <value>Miniatyrstorlek:</value>
   </data>
   <data name="ApplicationSettingsWindow_ThumbnailView" xml:space="preserve">
     <value>Miniatyrvy</value>
-  </data>
-  <data name="ApplicationSettingsWindow_TitleLocationLabel" xml:space="preserve">
-    <value>Titelplacering:</value>
   </data>
   <data name="ApplicationSettingsWindow_TopCenter" xml:space="preserve">
     <value>Överst i mitten</value>
@@ -1535,12 +1502,6 @@ Välj en annan snabbtangent eller avsluta programmet som orsakar konflikten och 
   <data name="MainWindow_BeautifyImage" xml:space="preserve">
     <value>Försköna bild...</value>
   </data>
-  <data name="MainWindow_ClearTaskList" xml:space="preserve">
-    <value>Rensa uppgiftslistan</value>
-  </data>
-  <data name="MainWindow_ClearThumbnailView" xml:space="preserve">
-    <value>Rensa miniatyrvyn</value>
-  </data>
   <data name="MainWindow_CombineImages" xml:space="preserve">
     <value>Kombinera bilder</value>
   </data>
@@ -1550,26 +1511,11 @@ Välj en annan snabbtangent eller avsluta programmet som orsakar konflikten och 
   <data name="MainWindow_Copy" xml:space="preserve">
     <value>Kopiera</value>
   </data>
-  <data name="MainWindow_DeleteItemRemotely" xml:space="preserve">
-    <value>Ta bort objektet på distans...</value>
-  </data>
-  <data name="MainWindow_DeleteItemRemotelyConfirmation" xml:space="preserve">
-    <value>Vill du verkligen ta bort det här objektet på distans?</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedFile" xml:space="preserve">
-    <value>Ta bort vald fil...</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedItem" xml:space="preserve">
-    <value>Ta bort valt objekt</value>
-  </data>
   <data name="MainWindow_DeletionUrl" xml:space="preserve">
     <value>Raderings-URL</value>
   </data>
   <data name="MainWindow_DownloadSelectedUrl" xml:space="preserve">
     <value>Hämta vald URL</value>
-  </data>
-  <data name="MainWindow_EditImage" xml:space="preserve">
-    <value>Redigera bild...</value>
   </data>
   <data name="MainWindow_EditImageInPhotoEditor" xml:space="preserve">
     <value>Redigera i fotoredigeraren...</value>
@@ -1585,9 +1531,6 @@ Välj en annan snabbtangent eller avsluta programmet som orsakar konflikten och 
   </data>
   <data name="MainWindow_FileNameWithExtension" xml:space="preserve">
     <value>Filnamn med filnamnstillägg</value>
-  </data>
-  <data name="MainWindow_FilePath" xml:space="preserve">
-    <value>Filsökväg</value>
   </data>
   <data name="MainWindow_FilesDroppedUploadDescription" xml:space="preserve">
     <value>Filer som släpps här laddas upp av ShareX.</value>
@@ -1609,9 +1552,6 @@ Välj en annan snabbtangent eller avsluta programmet som orsakar konflikten och 
   </data>
   <data name="MainWindow_Horizontally" xml:space="preserve">
     <value>Vågrätt</value>
-  </data>
-  <data name="MainWindow_HotkeyHint" xml:space="preserve">
-    <value>Använd en snabbtangent för att ta en bild eller ladda upp. Resultaten visas här som miniatyrer.</value>
   </data>
   <data name="MainWindow_HtmlImage" xml:space="preserve">
     <value>HTML-bild</value>
@@ -1658,23 +1598,11 @@ Välj en annan snabbtangent eller avsluta programmet som orsakar konflikten och 
   <data name="MainWindow_ReleaseToUploadText" xml:space="preserve">
     <value>Släpp för att ladda upp text</value>
   </data>
-  <data name="MainWindow_RemoteDeleteFailed" xml:space="preserve">
-    <value>Det gick inte att ta bort objektet på distans.</value>
-  </data>
-  <data name="MainWindow_RemoteDeleteSucceeded" xml:space="preserve">
-    <value>Objektet togs bort på distans.</value>
-  </data>
-  <data name="MainWindow_RemoteDeletion" xml:space="preserve">
-    <value>Fjärrborttagning</value>
-  </data>
   <data name="MainWindow_ResizeImage" xml:space="preserve">
     <value>Ändra bildstorlek...</value>
   </data>
   <data name="MainWindow_RunAction" xml:space="preserve">
     <value>Kör åtgärd</value>
-  </data>
-  <data name="MainWindow_ShareXHotkeys" xml:space="preserve">
-    <value>ShareX-snabbtangenter</value>
   </data>
   <data name="MainWindow_ShortenedUrl" xml:space="preserve">
     <value>Förkortad URL</value>
@@ -1690,12 +1618,6 @@ Välj en annan snabbtangent eller avsluta programmet som orsakar konflikten och 
   </data>
   <data name="MainWindow_StopUpload" xml:space="preserve">
     <value>Stoppa uppladdning</value>
-  </data>
-  <data name="MainWindow_SwitchToListView" xml:space="preserve">
-    <value>Växla till listvy</value>
-  </data>
-  <data name="MainWindow_SwitchToThumbnailView" xml:space="preserve">
-    <value>Växla till miniatyrvy</value>
   </data>
   <data name="MainWindow_Text" xml:space="preserve">
     <value>Text</value>
@@ -1717,9 +1639,6 @@ Välj en annan snabbtangent eller avsluta programmet som orsakar konflikten och 
   </data>
   <data name="MainWindow_TrimVideo" xml:space="preserve">
     <value>Trimma video...</value>
-  </data>
-  <data name="MainWindow_UploadSelectedFile" xml:space="preserve">
-    <value>Ladda upp vald fil</value>
   </data>
   <data name="MainWindow_Url" xml:space="preserve">
     <value>URL</value>
@@ -1984,33 +1903,6 @@ Vill du avbryta den aktiva skärminspelningen?</value>
   </data>
   <data name="TaskHelpers_ToggleHotkeys_Hotkeys_enabled_" xml:space="preserve">
     <value>Snabbtangenter har aktiverats.</value>
-  </data>
-  <data name="TaskListView_Elapsed" xml:space="preserve">
-    <value>Förfluten tid</value>
-  </data>
-  <data name="TaskListView_Filename" xml:space="preserve">
-    <value>Filnamn</value>
-  </data>
-  <data name="TaskListView_History" xml:space="preserve">
-    <value>Historik</value>
-  </data>
-  <data name="TaskListView_InQueue" xml:space="preserve">
-    <value>I kö</value>
-  </data>
-  <data name="TaskListView_Progress" xml:space="preserve">
-    <value>Förlopp</value>
-  </data>
-  <data name="TaskListView_Remaining" xml:space="preserve">
-    <value>Återstår</value>
-  </data>
-  <data name="TaskListView_Speed" xml:space="preserve">
-    <value>Hastighet</value>
-  </data>
-  <data name="TaskListView_Status" xml:space="preserve">
-    <value>Status</value>
-  </data>
-  <data name="TaskListView_URL" xml:space="preserve">
-    <value>URL</value>
   </data>
   <data name="TaskManager_UploadCompletedURL" xml:space="preserve">
     <value>Uppladdningen slutfördes. URL: {0}</value>
@@ -2929,9 +2821,6 @@ Vill du avbryta den aktiva skärminspelningen?</value>
   </data>
   <data name="ThisFeatureWillNotWorkWhenDisableUploadOptionIsEnabled" xml:space="preserve">
     <value>Den här funktionen fungerar inte när alternativet "DisableUpload" är aktiverat!</value>
-  </data>
-  <data name="ThumbnailItemViewModel_UntitledTask" xml:space="preserve">
-    <value>Namnlös uppgift</value>
   </data>
   <data name="URLUploadWindow_Cancel" xml:space="preserve">
     <value>Avbryt</value>

@@ -526,12 +526,6 @@
   <data name="ApplicationSettingsWindow_Icons" xml:space="preserve">
     <value>الأيقونات</value>
   </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLabel" xml:space="preserve">
-    <value>ظهور معاينة الصورة:</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLocationLabel" xml:space="preserve">
-    <value>موقع معاينة الصورة:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ImagePrintSettings" xml:space="preserve">
     <value>إعدادات طباعة الصورة...</value>
   </data>
@@ -564,9 +558,6 @@
   </data>
   <data name="ApplicationSettingsWindow_Light" xml:space="preserve">
     <value>فاتح</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ListView" xml:space="preserve">
-    <value>عرض كقائمة</value>
   </data>
   <data name="ApplicationSettingsWindow_MainWindow" xml:space="preserve">
     <value>النافذة الرئيسية</value>
@@ -691,9 +682,6 @@
   <data name="ApplicationSettingsWindow_ShowClipboardContentViewer" xml:space="preserve">
     <value>عرض عارض محتوى الحافظة</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowColumns" xml:space="preserve">
-    <value>عرض الأعمدة</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowEditWithShareXButtonInWindowsExplorerContextMenu" xml:space="preserve">
     <value>عرض الخيار "تعديل في محرر الصور الخاص بـ ShareX" على قائمة خيارات الملفات</value>
   </data>
@@ -718,17 +706,11 @@
   <data name="ApplicationSettingsWindow_ShowProgressInTrayIcon" xml:space="preserve">
     <value>عرض مستوى التقدم في أيقونة الإشعارات</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup" xml:space="preserve">
-    <value>عرض المهام الأخيرة على النافذة الرئيسية عند البدء</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowRecentTasksInTrayMenu" xml:space="preserve">
     <value>عرض المهام الأخيرة على قائمة أيقونة الإشعارات</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowShareXInSendToMenu" xml:space="preserve">
     <value>عرض ShareX في قائمة "إرسال إلى"</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ShowTitle" xml:space="preserve">
-    <value>عرض العنوان</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowTrayIcon" xml:space="preserve">
     <value>عرض أيقونة الإشعارات</value>
@@ -760,12 +742,6 @@
   <data name="ApplicationSettingsWindow_SpacingSettingsWindowsLabel" xml:space="preserve">
     <value>نوافذ الإعدادات:</value>
   </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebar" xml:space="preserve">
-    <value>الشريط الجانبي</value>
-  </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebarLabel" xml:space="preserve">
-    <value>الشريط الجانبي:</value>
-  </data>
   <data name="ApplicationSettingsWindow_SpacingToolMenus" xml:space="preserve">
     <value>قوائم الأدوات</value>
   </data>
@@ -781,9 +757,6 @@
   <data name="ApplicationSettingsWindow_SubFolderPatternLabel" xml:space="preserve">
     <value>نمط المجلدات الفرعية:</value>
   </data>
-  <data name="ApplicationSettingsWindow_TaskViewModeLabel" xml:space="preserve">
-    <value>طريقة عرض المهام:</value>
-  </data>
   <data name="ApplicationSettingsWindow_Theme" xml:space="preserve">
     <value>المظهر</value>
   </data>
@@ -793,17 +766,11 @@
   <data name="ApplicationSettingsWindow_TheseFormatsAppearUnderTheCopySubmenuInTheMainWindowContextMenu" xml:space="preserve">
     <value>تظهر هذه التنسيقات ضمن القائمة الفرعية «نسخ» في قائمة سياق النافذة الرئيسية.</value>
   </data>
-  <data name="ApplicationSettingsWindow_ThumbnailClickActionLabel" xml:space="preserve">
-    <value>عند النقر على الصور المصغرة:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ThumbnailSizeLabel" xml:space="preserve">
     <value>حجم الصورة المصغرة:</value>
   </data>
   <data name="ApplicationSettingsWindow_ThumbnailView" xml:space="preserve">
     <value>عرض كـ شبكة</value>
-  </data>
-  <data name="ApplicationSettingsWindow_TitleLocationLabel" xml:space="preserve">
-    <value>مكان العنوان:</value>
   </data>
   <data name="ApplicationSettingsWindow_TopCenter" xml:space="preserve">
     <value>أعلى الوسط</value>
@@ -1535,12 +1502,6 @@
   <data name="MainWindow_BeautifyImage" xml:space="preserve">
     <value>تحسين صورة</value>
   </data>
-  <data name="MainWindow_ClearTaskList" xml:space="preserve">
-    <value>مسح قائمة المهام</value>
-  </data>
-  <data name="MainWindow_ClearThumbnailView" xml:space="preserve">
-    <value>مسح عرض الصور المصغرة</value>
-  </data>
   <data name="MainWindow_CombineImages" xml:space="preserve">
     <value>دمج الصور</value>
   </data>
@@ -1550,26 +1511,11 @@
   <data name="MainWindow_Copy" xml:space="preserve">
     <value>نسخ</value>
   </data>
-  <data name="MainWindow_DeleteItemRemotely" xml:space="preserve">
-    <value>حذف العنصر عن بُعد...</value>
-  </data>
-  <data name="MainWindow_DeleteItemRemotelyConfirmation" xml:space="preserve">
-    <value>هل تريد حقًا حذف هذا العنصر عن بُعد؟</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedFile" xml:space="preserve">
-    <value>حذف الملف المحدد...</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedItem" xml:space="preserve">
-    <value>حذف العنصر المحدد</value>
-  </data>
   <data name="MainWindow_DeletionUrl" xml:space="preserve">
     <value>عنوان الحذف</value>
   </data>
   <data name="MainWindow_DownloadSelectedUrl" xml:space="preserve">
     <value>تنزيل عنوان URL المحدد</value>
-  </data>
-  <data name="MainWindow_EditImage" xml:space="preserve">
-    <value>تعديل الصورة</value>
   </data>
   <data name="MainWindow_EditImageInPhotoEditor" xml:space="preserve">
     <value>تعديل في محرر الصور...</value>
@@ -1585,9 +1531,6 @@
   </data>
   <data name="MainWindow_FileNameWithExtension" xml:space="preserve">
     <value>اسم الملف مع الامتداد</value>
-  </data>
-  <data name="MainWindow_FilePath" xml:space="preserve">
-    <value>مسار الملف</value>
   </data>
   <data name="MainWindow_FilesDroppedUploadDescription" xml:space="preserve">
     <value>سيتم رفع الملفات التي تُفلت هنا بواسطة ShareX.</value>
@@ -1609,9 +1552,6 @@
   </data>
   <data name="MainWindow_Horizontally" xml:space="preserve">
     <value>أفقياً</value>
-  </data>
-  <data name="MainWindow_HotkeyHint" xml:space="preserve">
-    <value>استخدم مفتاح اختصار للالتقاط أو الرفع. ستظهر نتائجك هنا كصور مصغرة.</value>
   </data>
   <data name="MainWindow_HtmlImage" xml:space="preserve">
     <value>صورة HTML</value>
@@ -1658,23 +1598,11 @@
   <data name="MainWindow_ReleaseToUploadText" xml:space="preserve">
     <value>أفلت لرفع النص</value>
   </data>
-  <data name="MainWindow_RemoteDeleteFailed" xml:space="preserve">
-    <value>فشل حذف العنصر عن بُعد.</value>
-  </data>
-  <data name="MainWindow_RemoteDeleteSucceeded" xml:space="preserve">
-    <value>تم حذف العنصر عن بُعد.</value>
-  </data>
-  <data name="MainWindow_RemoteDeletion" xml:space="preserve">
-    <value>الحذف عن بُعد</value>
-  </data>
   <data name="MainWindow_ResizeImage" xml:space="preserve">
     <value>تغيير حجم الصورة...</value>
   </data>
   <data name="MainWindow_RunAction" xml:space="preserve">
     <value>تشغيل الإجراء</value>
-  </data>
-  <data name="MainWindow_ShareXHotkeys" xml:space="preserve">
-    <value>اختصارات ShareX</value>
   </data>
   <data name="MainWindow_ShortenedUrl" xml:space="preserve">
     <value>عنوان URL المختصر</value>
@@ -1690,12 +1618,6 @@
   </data>
   <data name="MainWindow_StopUpload" xml:space="preserve">
     <value>إيقاف الرفع</value>
-  </data>
-  <data name="MainWindow_SwitchToListView" xml:space="preserve">
-    <value>تبديل إلى طريقة عرض القائمة</value>
-  </data>
-  <data name="MainWindow_SwitchToThumbnailView" xml:space="preserve">
-    <value>تبديل إلى طريقة عرض الشبكة</value>
   </data>
   <data name="MainWindow_Text" xml:space="preserve">
     <value>النص</value>
@@ -1717,9 +1639,6 @@
   </data>
   <data name="MainWindow_TrimVideo" xml:space="preserve">
     <value>قص الفيديو...</value>
-  </data>
-  <data name="MainWindow_UploadSelectedFile" xml:space="preserve">
-    <value>رفع الملف المحدد</value>
   </data>
   <data name="MainWindow_Url" xml:space="preserve">
     <value>عنوان URL</value>
@@ -1984,33 +1903,6 @@
   </data>
   <data name="TaskHelpers_ToggleHotkeys_Hotkeys_enabled_" xml:space="preserve">
     <value>تم تعطيل اختصارات لوحة المفاتيح.</value>
-  </data>
-  <data name="TaskListView_Elapsed" xml:space="preserve">
-    <value>المنقضي</value>
-  </data>
-  <data name="TaskListView_Filename" xml:space="preserve">
-    <value>اسم الملف</value>
-  </data>
-  <data name="TaskListView_History" xml:space="preserve">
-    <value>السجل</value>
-  </data>
-  <data name="TaskListView_InQueue" xml:space="preserve">
-    <value>إدراج في الطابور</value>
-  </data>
-  <data name="TaskListView_Progress" xml:space="preserve">
-    <value>التقدّم</value>
-  </data>
-  <data name="TaskListView_Remaining" xml:space="preserve">
-    <value>المتبقي</value>
-  </data>
-  <data name="TaskListView_Speed" xml:space="preserve">
-    <value>السرعة</value>
-  </data>
-  <data name="TaskListView_Status" xml:space="preserve">
-    <value>الحالة</value>
-  </data>
-  <data name="TaskListView_URL" xml:space="preserve">
-    <value>عنوان URL</value>
   </data>
   <data name="TaskManager_UploadCompletedURL" xml:space="preserve">
     <value>اكتمل الرفع. الرابط: {0}</value>
@@ -2929,9 +2821,6 @@
   </data>
   <data name="ThisFeatureWillNotWorkWhenDisableUploadOptionIsEnabled" xml:space="preserve">
     <value>هذا الميزة لن تعمل عندما يكون الخيار "تعطيل الرفع" مفعلًا!</value>
-  </data>
-  <data name="ThumbnailItemViewModel_UntitledTask" xml:space="preserve">
-    <value>مهمة بلا عنوان</value>
   </data>
   <data name="URLUploadWindow_Cancel" xml:space="preserve">
     <value>إلغاء</value>

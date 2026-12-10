@@ -526,12 +526,6 @@
   <data name="ApplicationSettingsWindow_Icons" xml:space="preserve">
     <value>アイコン</value>
   </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLabel" xml:space="preserve">
-    <value>画像プレビューの表示設定:</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLocationLabel" xml:space="preserve">
-    <value>画像プレビューの表示位置:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ImagePrintSettings" xml:space="preserve">
     <value>画像の印刷設定...</value>
   </data>
@@ -564,9 +558,6 @@
   </data>
   <data name="ApplicationSettingsWindow_Light" xml:space="preserve">
     <value>ライト</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ListView" xml:space="preserve">
-    <value>リスト表示</value>
   </data>
   <data name="ApplicationSettingsWindow_MainWindow" xml:space="preserve">
     <value>メインウィンドウ</value>
@@ -691,9 +682,6 @@
   <data name="ApplicationSettingsWindow_ShowClipboardContentViewer" xml:space="preserve">
     <value>クリップボード内容ビューアーを表示する</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowColumns" xml:space="preserve">
-    <value>カラム名を表示</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowEditWithShareXButtonInWindowsExplorerContextMenu" xml:space="preserve">
     <value>エクスプローラのコンテキストメニューに「ShareX 画像エディターで編集」を表示</value>
   </data>
@@ -718,17 +706,11 @@
   <data name="ApplicationSettingsWindow_ShowProgressInTrayIcon" xml:space="preserve">
     <value>進行状況をトレイアイコンに表示</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup" xml:space="preserve">
-    <value>起動時にメイン ウィンドウに最近使用したタスクを表示</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowRecentTasksInTrayMenu" xml:space="preserve">
     <value>最近使用したタスクをトレイメニューに表示</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowShareXInSendToMenu" xml:space="preserve">
     <value>「送る」メニューにShareXを表示</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ShowTitle" xml:space="preserve">
-    <value>タイトルを表示</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowTrayIcon" xml:space="preserve">
     <value>トレイアイコンを表示</value>
@@ -760,12 +742,6 @@
   <data name="ApplicationSettingsWindow_SpacingSettingsWindowsLabel" xml:space="preserve">
     <value>設定ウィンドウ:</value>
   </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebar" xml:space="preserve">
-    <value>サイドバー</value>
-  </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebarLabel" xml:space="preserve">
-    <value>サイドバー:</value>
-  </data>
   <data name="ApplicationSettingsWindow_SpacingToolMenus" xml:space="preserve">
     <value>ツール メニュー</value>
   </data>
@@ -781,9 +757,6 @@
   <data name="ApplicationSettingsWindow_SubFolderPatternLabel" xml:space="preserve">
     <value>サブフォルダー名の規則:</value>
   </data>
-  <data name="ApplicationSettingsWindow_TaskViewModeLabel" xml:space="preserve">
-    <value>タスクの表示方法:</value>
-  </data>
   <data name="ApplicationSettingsWindow_Theme" xml:space="preserve">
     <value>テーマ</value>
   </data>
@@ -793,17 +766,11 @@
   <data name="ApplicationSettingsWindow_TheseFormatsAppearUnderTheCopySubmenuInTheMainWindowContextMenu" xml:space="preserve">
     <value>これらの形式は、メイン ウィンドウのコンテキスト メニューにある [コピー] サブメニューに表示されます。</value>
   </data>
-  <data name="ApplicationSettingsWindow_ThumbnailClickActionLabel" xml:space="preserve">
-    <value>クリック時の動作:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ThumbnailSizeLabel" xml:space="preserve">
     <value>サムネイルのサイズ:</value>
   </data>
   <data name="ApplicationSettingsWindow_ThumbnailView" xml:space="preserve">
     <value>サムネイル表示</value>
-  </data>
-  <data name="ApplicationSettingsWindow_TitleLocationLabel" xml:space="preserve">
-    <value>タイトルの表示位置:</value>
   </data>
   <data name="ApplicationSettingsWindow_TopCenter" xml:space="preserve">
     <value>上中央</value>
@@ -1535,12 +1502,6 @@
   <data name="MainWindow_BeautifyImage" xml:space="preserve">
     <value>画像装飾</value>
   </data>
-  <data name="MainWindow_ClearTaskList" xml:space="preserve">
-    <value>一覧を消去</value>
-  </data>
-  <data name="MainWindow_ClearThumbnailView" xml:space="preserve">
-    <value>サムネイル表示をクリア</value>
-  </data>
   <data name="MainWindow_CombineImages" xml:space="preserve">
     <value>画像を結合</value>
   </data>
@@ -1550,26 +1511,11 @@
   <data name="MainWindow_Copy" xml:space="preserve">
     <value>コピー</value>
   </data>
-  <data name="MainWindow_DeleteItemRemotely" xml:space="preserve">
-    <value>項目をリモートから削除...</value>
-  </data>
-  <data name="MainWindow_DeleteItemRemotelyConfirmation" xml:space="preserve">
-    <value>この項目をリモートから削除してもよろしいですか？</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedFile" xml:space="preserve">
-    <value>選択したファイルを削除...</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedItem" xml:space="preserve">
-    <value>選択した項目を削除</value>
-  </data>
   <data name="MainWindow_DeletionUrl" xml:space="preserve">
     <value>削除用URL</value>
   </data>
   <data name="MainWindow_DownloadSelectedUrl" xml:space="preserve">
     <value>選択した URL をダウンロード</value>
-  </data>
-  <data name="MainWindow_EditImage" xml:space="preserve">
-    <value>画像エディタで編集</value>
   </data>
   <data name="MainWindow_EditImageInPhotoEditor" xml:space="preserve">
     <value>フォトエディターで編集...</value>
@@ -1585,9 +1531,6 @@
   </data>
   <data name="MainWindow_FileNameWithExtension" xml:space="preserve">
     <value>拡張子付きファイル名</value>
-  </data>
-  <data name="MainWindow_FilePath" xml:space="preserve">
-    <value>ファイルのパス</value>
   </data>
   <data name="MainWindow_FilesDroppedUploadDescription" xml:space="preserve">
     <value>ここにドロップしたファイルは ShareX によってアップロードされます。</value>
@@ -1609,9 +1552,6 @@
   </data>
   <data name="MainWindow_Horizontally" xml:space="preserve">
     <value>水平方向</value>
-  </data>
-  <data name="MainWindow_HotkeyHint" xml:space="preserve">
-    <value>ホットキーを使用してキャプチャまたはアップロードします。結果はここにサムネイルとして表示されます。</value>
   </data>
   <data name="MainWindow_HtmlImage" xml:space="preserve">
     <value>HTML 画像</value>
@@ -1658,23 +1598,11 @@
   <data name="MainWindow_ReleaseToUploadText" xml:space="preserve">
     <value>離してテキストをアップロード</value>
   </data>
-  <data name="MainWindow_RemoteDeleteFailed" xml:space="preserve">
-    <value>項目をリモートから削除できませんでした。</value>
-  </data>
-  <data name="MainWindow_RemoteDeleteSucceeded" xml:space="preserve">
-    <value>項目をリモートから削除しました。</value>
-  </data>
-  <data name="MainWindow_RemoteDeletion" xml:space="preserve">
-    <value>リモート削除</value>
-  </data>
   <data name="MainWindow_ResizeImage" xml:space="preserve">
     <value>画像のサイズ変更...</value>
   </data>
   <data name="MainWindow_RunAction" xml:space="preserve">
     <value>アクションを実行</value>
-  </data>
-  <data name="MainWindow_ShareXHotkeys" xml:space="preserve">
-    <value>ShareX ホットキー</value>
   </data>
   <data name="MainWindow_ShortenedUrl" xml:space="preserve">
     <value>短縮URL</value>
@@ -1690,12 +1618,6 @@
   </data>
   <data name="MainWindow_StopUpload" xml:space="preserve">
     <value>アップロードを停止</value>
-  </data>
-  <data name="MainWindow_SwitchToListView" xml:space="preserve">
-    <value>リスト表示に切り替え</value>
-  </data>
-  <data name="MainWindow_SwitchToThumbnailView" xml:space="preserve">
-    <value>サムネイル表示に切り替え</value>
   </data>
   <data name="MainWindow_Text" xml:space="preserve">
     <value>テキスト</value>
@@ -1717,9 +1639,6 @@
   </data>
   <data name="MainWindow_TrimVideo" xml:space="preserve">
     <value>動画をトリミング...</value>
-  </data>
-  <data name="MainWindow_UploadSelectedFile" xml:space="preserve">
-    <value>選択したファイルをアップロード</value>
   </data>
   <data name="MainWindow_Url" xml:space="preserve">
     <value>URL</value>
@@ -1984,33 +1903,6 @@
   </data>
   <data name="TaskHelpers_ToggleHotkeys_Hotkeys_enabled_" xml:space="preserve">
     <value>ホットキーを有効にしました。</value>
-  </data>
-  <data name="TaskListView_Elapsed" xml:space="preserve">
-    <value>経過時間</value>
-  </data>
-  <data name="TaskListView_Filename" xml:space="preserve">
-    <value>ファイル名</value>
-  </data>
-  <data name="TaskListView_History" xml:space="preserve">
-    <value>履歴</value>
-  </data>
-  <data name="TaskListView_InQueue" xml:space="preserve">
-    <value>処理待ち</value>
-  </data>
-  <data name="TaskListView_Progress" xml:space="preserve">
-    <value>進行状況</value>
-  </data>
-  <data name="TaskListView_Remaining" xml:space="preserve">
-    <value>残り</value>
-  </data>
-  <data name="TaskListView_Speed" xml:space="preserve">
-    <value>速度</value>
-  </data>
-  <data name="TaskListView_Status" xml:space="preserve">
-    <value>状態</value>
-  </data>
-  <data name="TaskListView_URL" xml:space="preserve">
-    <value>URL</value>
   </data>
   <data name="TaskManager_UploadCompletedURL" xml:space="preserve">
     <value>アップロードが完了しました。URL: {0}</value>
@@ -2929,9 +2821,6 @@
   </data>
   <data name="ThisFeatureWillNotWorkWhenDisableUploadOptionIsEnabled" xml:space="preserve">
     <value>DisableUpload (アップロード無効)の設定が有効のためこの機能は動作しません！</value>
-  </data>
-  <data name="ThumbnailItemViewModel_UntitledTask" xml:space="preserve">
-    <value>無題のタスク</value>
   </data>
   <data name="URLUploadWindow_Cancel" xml:space="preserve">
     <value>キャンセル</value>

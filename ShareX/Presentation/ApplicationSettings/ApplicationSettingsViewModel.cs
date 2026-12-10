@@ -80,11 +80,6 @@ public sealed class ApplicationSettingsViewModel : INotifyPropertyChanged, IDisp
     public IReadOnlyList<LanguageOption> LanguageOptions { get; } = CreateLanguageOptions();
     public IReadOnlyList<EnumOption<HotkeyType>> HotkeyTypeOptions { get; } = CreateEnumOptions<HotkeyType>();
     public IReadOnlyList<EnumOption<UpdateChannel>> UpdateChannelOptions { get; } = CreateEnumOptions<UpdateChannel>();
-    public IReadOnlyList<EnumOption<TaskViewMode>> TaskViewModeOptions { get; } = CreateEnumOptions<TaskViewMode>();
-    public IReadOnlyList<EnumOption<ImagePreviewVisibility>> ImagePreviewOptions { get; } = CreateEnumOptions<ImagePreviewVisibility>();
-    public IReadOnlyList<EnumOption<ImagePreviewLocation>> ImagePreviewLocationOptions { get; } = CreateEnumOptions<ImagePreviewLocation>();
-    public IReadOnlyList<EnumOption<ThumbnailTitleLocation>> ThumbnailTitleLocationOptions { get; } = CreateEnumOptions<ThumbnailTitleLocation>();
-    public IReadOnlyList<EnumOption<ThumbnailViewClickAction>> ThumbnailClickActionOptions { get; } = CreateEnumOptions<ThumbnailViewClickAction>();
     public IReadOnlyList<EnumOption<ProxyMethod>> ProxyMethodOptions { get; } = CreateEnumOptions<ProxyMethod>();
     public IReadOnlyList<EnumOption<ImageContentAlignment>> DropAlignmentOptions { get; } =
     [
@@ -282,7 +277,6 @@ public sealed class ApplicationSettingsViewModel : INotifyPropertyChanged, IDisp
 
     public IReadOnlyList<EnumOption<SpacingArea>> SpacingPreviewOptions { get; } =
     [
-        new(SpacingArea.Sidebar, Strings.ApplicationSettingsWindow_SpacingSidebar),
         new(SpacingArea.Menus, Strings.ApplicationSettingsWindow_SpacingMenus),
         new(SpacingArea.ToolMenus, Strings.ApplicationSettingsWindow_SpacingToolMenus)
     ];
@@ -306,12 +300,10 @@ public sealed class ApplicationSettingsViewModel : INotifyPropertyChanged, IDisp
     public double SpacingMinimum => ApplicationThemeOptions.CompactSpacing;
     public double SpacingMaximum => ApplicationThemeOptions.MaximumSpacing;
 
-    public double SidebarSpacing { get => GetSpacing(SpacingArea.Sidebar); set => SetSpacing(SpacingArea.Sidebar, value); }
     public double MenuSpacing { get => GetSpacing(SpacingArea.Menus); set => SetSpacing(SpacingArea.Menus, value); }
     public double ToolMenuSpacing { get => GetSpacing(SpacingArea.ToolMenus); set => SetSpacing(SpacingArea.ToolMenus, value); }
     public double SettingsSpacing { get => GetSpacing(SpacingArea.SettingsWindows); set => SetSpacing(SpacingArea.SettingsWindows, value); }
 
-    public string SidebarSpacingText => FormatSpacing(SpacingArea.Sidebar);
     public string MenuSpacingText => FormatSpacing(SpacingArea.Menus);
     public string ToolMenuSpacingText => FormatSpacing(SpacingArea.ToolMenus);
     public string SettingsSpacingText => FormatSpacing(SpacingArea.SettingsWindows);
@@ -353,7 +345,7 @@ public sealed class ApplicationSettingsViewModel : INotifyPropertyChanged, IDisp
 
     private void RaiseSpacingChanged()
     {
-        foreach (string name in new[] { nameof(SidebarSpacing), nameof(MenuSpacing), nameof(ToolMenuSpacing), nameof(SettingsSpacing) })
+        foreach (string name in new[] { nameof(MenuSpacing), nameof(ToolMenuSpacing), nameof(SettingsSpacing) })
         {
             OnPropertyChanged(name);
             OnPropertyChanged(name + "Text");
@@ -631,34 +623,6 @@ public sealed class ApplicationSettingsViewModel : INotifyPropertyChanged, IDisp
     public bool AutoCleanupLogFiles { get => Settings.AutoCleanupLogFiles; set => SetSetting(Settings.AutoCleanupLogFiles, value, x => Settings.AutoCleanupLogFiles = x); }
     public decimal CleanupKeepFileCount { get => Settings.CleanupKeepFileCount; set => SetSetting(Settings.CleanupKeepFileCount, decimal.ToInt32(value), x => Settings.CleanupKeepFileCount = x); }
 
-    public EnumOption<TaskViewMode>? SelectedTaskViewMode
-    {
-        get => Find(TaskViewModeOptions, Settings.TaskViewMode);
-        set { if (value != null) SetSetting(Settings.TaskViewMode, value.Value, x => Settings.TaskViewMode = x); }
-    }
-
-    public bool ShowColumns { get => Settings.ShowColumns; set => SetSetting(Settings.ShowColumns, value, x => Settings.ShowColumns = x); }
-
-    public EnumOption<ImagePreviewVisibility>? SelectedImagePreview
-    {
-        get => Find(ImagePreviewOptions, Settings.ImagePreview);
-        set { if (value != null) SetSetting(Settings.ImagePreview, value.Value, x => Settings.ImagePreview = x); }
-    }
-
-    public EnumOption<ImagePreviewLocation>? SelectedImagePreviewLocation
-    {
-        get => Find(ImagePreviewLocationOptions, Settings.ImagePreviewLocation);
-        set { if (value != null) SetSetting(Settings.ImagePreviewLocation, value.Value, x => Settings.ImagePreviewLocation = x); }
-    }
-
-    public bool ShowThumbnailTitle { get => Settings.ShowThumbnailTitle; set => SetSetting(Settings.ShowThumbnailTitle, value, x => Settings.ShowThumbnailTitle = x); }
-
-    public EnumOption<ThumbnailTitleLocation>? SelectedThumbnailTitleLocation
-    {
-        get => Find(ThumbnailTitleLocationOptions, Settings.ThumbnailTitleLocation);
-        set { if (value != null) SetSetting(Settings.ThumbnailTitleLocation, value.Value, x => Settings.ThumbnailTitleLocation = x); }
-    }
-
     public decimal ThumbnailWidth
     {
         get => Settings.ThumbnailSize.Width;
@@ -669,12 +633,6 @@ public sealed class ApplicationSettingsViewModel : INotifyPropertyChanged, IDisp
     {
         get => Settings.ThumbnailSize.Height;
         set => SetSetting(Settings.ThumbnailSize.Height, decimal.ToInt32(value), x => Settings.ThumbnailSize = new Size(Settings.ThumbnailSize.Width, x));
-    }
-
-    public EnumOption<ThumbnailViewClickAction>? SelectedThumbnailClickAction
-    {
-        get => Find(ThumbnailClickActionOptions, Settings.ThumbnailClickAction);
-        set { if (value != null) SetSetting(Settings.ThumbnailClickAction, value.Value, x => Settings.ThumbnailClickAction = x); }
     }
 
     public ClipboardFormatItem? SelectedClipboardFormat
@@ -706,7 +664,6 @@ public sealed class ApplicationSettingsViewModel : INotifyPropertyChanged, IDisp
     public bool HistorySaveOCRText { get => Settings.HistorySaveOCRText; set => SetSetting(Settings.HistorySaveOCRText, value, x => Settings.HistorySaveOCRText = x); }
     public bool RecentTasksSave { get => Settings.RecentTasksSave; set => SetSetting(Settings.RecentTasksSave, value, x => Settings.RecentTasksSave = x); }
     public decimal RecentTasksMaxCount { get => Settings.RecentTasksMaxCount; set => SetSetting(Settings.RecentTasksMaxCount, decimal.ToInt32(value), x => Settings.RecentTasksMaxCount = x); }
-    public bool RecentTasksShowInMainWindow { get => Settings.RecentTasksShowInMainWindow; set => SetSetting(Settings.RecentTasksShowInMainWindow, value, x => Settings.RecentTasksShowInMainWindow = x); }
     public bool RecentTasksShowInTrayMenu { get => Settings.RecentTasksShowInTrayMenu; set => SetSetting(Settings.RecentTasksShowInTrayMenu, value, x => Settings.RecentTasksShowInTrayMenu = x); }
     public bool RecentTasksTrayMenuMostRecentFirst { get => Settings.RecentTasksTrayMenuMostRecentFirst; set => SetSetting(Settings.RecentTasksTrayMenuMostRecentFirst, value, x => Settings.RecentTasksTrayMenuMostRecentFirst = x); }
 

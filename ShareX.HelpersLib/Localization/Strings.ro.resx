@@ -879,21 +879,6 @@ Doriți totuși să îl executați?</value>
   <data name="ImageHelpers_Image_files" xml:space="preserve">
     <value>Fișiere imagine</value>
   </data>
-  <data name="ImagePreviewLocation_Bottom" xml:space="preserve">
-    <value>Partea de jos</value>
-  </data>
-  <data name="ImagePreviewLocation_Side" xml:space="preserve">
-    <value>Lateral</value>
-  </data>
-  <data name="ImagePreviewVisibility_Automatic" xml:space="preserve">
-    <value>Automat</value>
-  </data>
-  <data name="ImagePreviewVisibility_Hide" xml:space="preserve">
-    <value>Ascunde</value>
-  </data>
-  <data name="ImagePreviewVisibility_Show" xml:space="preserve">
-    <value>Arată</value>
-  </data>
   <data name="ImageViewerWindow_Open_image" xml:space="preserve">
     <value>Deschideți imaginea</value>
   </data>
@@ -1257,44 +1242,11 @@ Doriți totuși să îl executați?</value>
   <data name="SupportedLanguage_Automatic" xml:space="preserve">
     <value>Automat</value>
   </data>
-  <data name="TaskViewMode_ListView" xml:space="preserve">
-    <value>Vizualizare listă</value>
-  </data>
-  <data name="TaskViewMode_ThumbnailView" xml:space="preserve">
-    <value>Vizualizare în miniatură</value>
-  </data>
   <data name="TextDestination_CustomTextUploader" xml:space="preserve">
     <value>Destinație de text personalizat</value>
   </data>
   <data name="TextDestination_FileUploader" xml:space="preserve">
     <value>Destinație de fișiere</value>
-  </data>
-  <data name="ThumbnailTitleLocation_Bottom" xml:space="preserve">
-    <value>Partea de jos</value>
-  </data>
-  <data name="ThumbnailTitleLocation_Top" xml:space="preserve">
-    <value>Sus</value>
-  </data>
-  <data name="ThumbnailViewClickAction_Default" xml:space="preserve">
-    <value>Implicit</value>
-  </data>
-  <data name="ThumbnailViewClickAction_EditImage" xml:space="preserve">
-    <value>Editați imaginea</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenFile" xml:space="preserve">
-    <value>Deschideți fișierul</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenFolder" xml:space="preserve">
-    <value>Deschideți folderul</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenImageViewer" xml:space="preserve">
-    <value>Deschideți vizualizatorul de imagini</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenURL" xml:space="preserve">
-    <value>Deschideți URL-ul</value>
-  </data>
-  <data name="ThumbnailViewClickAction_Select" xml:space="preserve">
-    <value>Selectați</value>
   </data>
   <data name="ToastClickAction_AnnotateImage" xml:space="preserve">
     <value>Editați imaginea</value>

@@ -65,11 +65,11 @@ namespace ShareX
             parser = new UploadInfoParser();
         }
 
-        public void UpdateSelectedItems(IEnumerable<WorkerTask> tasks)
+        public void UpdateSelectedItems(IEnumerable<TaskInfo> infos)
         {
-            if (tasks != null && tasks.Count() > 0)
+            if (infos != null && infos.Any())
             {
-                SelectedItems = tasks.Where(x => x != null && x.Info != null).Select(x => new UploadInfoStatus(x)).ToArray();
+                SelectedItems = infos.Where(x => x != null).Select(x => new UploadInfoStatus(x)).ToArray();
             }
             else
             {
@@ -120,35 +120,9 @@ namespace ShareX
             if (IsItemSelected && SelectedItem.IsFileExist) FileHelpers.OpenFile(SelectedItem.Info.FilePath);
         }
 
-        public void OpenThumbnailFile()
-        {
-            if (IsItemSelected && SelectedItem.IsThumbnailFileExist) FileHelpers.OpenFile(SelectedItem.Info.ThumbnailFilePath);
-        }
-
         public void OpenFolder()
         {
             if (IsItemSelected && SelectedItem.IsFileExist) FileHelpers.OpenFolderWithFile(SelectedItem.Info.FilePath);
-        }
-
-        public void TryOpen()
-        {
-            if (IsItemSelected)
-            {
-                SelectedItem.Update();
-
-                if (SelectedItem.IsShortenedURLExist)
-                {
-                    URLHelpers.OpenURL(SelectedItem.Info.Result.ShortenedURL);
-                }
-                else if (SelectedItem.IsURLExist)
-                {
-                    URLHelpers.OpenURL(SelectedItem.Info.Result.URL);
-                }
-                else if (SelectedItem.IsFilePathValid)
-                {
-                    FileHelpers.OpenFile(SelectedItem.Info.FilePath);
-                }
-            }
         }
 
         #endregion Open
@@ -195,6 +169,12 @@ namespace ShareX
                     TaskHelpers.PlayNotificationSoundAsync(NotificationSound.ActionCompleted);
                 }
             }
+        }
+
+        public void CopyImageOrFile()
+        {
+            if (IsItemSelected && SelectedItem.IsImageFile) CopyImage();
+            else CopyFile();
         }
 
         public void CopyImageDimensions()
@@ -316,55 +296,9 @@ namespace ShareX
             if (!string.IsNullOrEmpty(format) && IsItemSelected) CopyTexts(SelectedItems.Where(x => x.IsURLExist).Select(x => parser.Parse(x.Info, format)));
         }
 
-        public void TryCopy()
-        {
-            if (IsItemSelected)
-            {
-                if (SelectedItem.IsShortenedURLExist)
-                {
-                    CopyTexts(SelectedItems.Where(x => x.IsShortenedURLExist).Select(x => x.Info.Result.ShortenedURL));
-                }
-                else if (SelectedItem.IsURLExist)
-                {
-                    CopyTexts(SelectedItems.Where(x => x.IsURLExist).Select(x => x.Info.Result.URL));
-                }
-                else if (SelectedItem.IsFilePathValid)
-                {
-                    CopyTexts(SelectedItems.Where(x => x.IsFilePathValid).Select(x => x.Info.FilePath));
-                }
-            }
-        }
-
         #endregion Copy
 
         #region Other
-
-        public void ShowImagePreview()
-        {
-            if (IsItemSelected && SelectedItem.IsImageFile)
-            {
-                ImageViewerWindowIntegration.ShowImage(SelectedItem.Info.FilePath);
-            }
-        }
-
-        public void ShowErrors()
-        {
-            if (IsItemSelected)
-            {
-                SelectedItem.Task.ShowErrorWindow();
-            }
-        }
-
-        public void StopUpload()
-        {
-            if (IsItemSelected)
-            {
-                foreach (WorkerTask task in SelectedItems.Select(x => x.Task))
-                {
-                    task?.Stop();
-                }
-            }
-        }
 
         public void Upload()
         {
@@ -431,17 +365,6 @@ namespace ShareX
             if (IsItemSelected && SelectedItem.IsImageFile) TaskHelpers.PinToScreen(SelectedItem.Info.FilePath);
         }
 
-        public void DeleteFiles()
-        {
-            if (IsItemSelected)
-            {
-                foreach (string filePath in SelectedItems.Select(x => x.Info.FilePath))
-                {
-                    FileHelpers.DeleteFile(filePath, true);
-                }
-            }
-        }
-
         public void ShowQRCode()
         {
             if (IsItemSelected && SelectedItem.IsURLExist) TaskHelpers.OpenQRCode(SelectedItem.Info.Result.URL);
@@ -466,32 +389,6 @@ namespace ShareX
                 if (imageFiles.Length > 0)
                 {
                     TaskHelpers.OpenImageResizer(imageFiles);
-                }
-            }
-        }
-
-        public void CombineImages()
-        {
-            if (IsItemSelected)
-            {
-                IEnumerable<string> imageFiles = SelectedItems.Where(x => x.IsImageFile).Select(x => x.Info.FilePath);
-
-                if (imageFiles.Count() > 1)
-                {
-                    TaskHelpers.OpenImageCombiner(imageFiles);
-                }
-            }
-        }
-
-        public void CombineImages(ImageOrientation orientation)
-        {
-            if (IsItemSelected)
-            {
-                IEnumerable<string> imageFiles = SelectedItems.Where(x => x.IsImageFile).Select(x => x.Info.FilePath);
-
-                if (imageFiles.Count() > 1)
-                {
-                    TaskHelpers.CombineImages(imageFiles, orientation);
                 }
             }
         }

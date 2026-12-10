@@ -879,21 +879,6 @@ Voulez-vous quand même l’exécuter ?</value>
   <data name="ImageHelpers_Image_files" xml:space="preserve">
     <value>Fichiers image</value>
   </data>
-  <data name="ImagePreviewLocation_Bottom" xml:space="preserve">
-    <value>Bas</value>
-  </data>
-  <data name="ImagePreviewLocation_Side" xml:space="preserve">
-    <value>Côté</value>
-  </data>
-  <data name="ImagePreviewVisibility_Automatic" xml:space="preserve">
-    <value>Automatique</value>
-  </data>
-  <data name="ImagePreviewVisibility_Hide" xml:space="preserve">
-    <value>Masquer</value>
-  </data>
-  <data name="ImagePreviewVisibility_Show" xml:space="preserve">
-    <value>Afficher</value>
-  </data>
   <data name="ImageViewerWindow_Open_image" xml:space="preserve">
     <value>Ouvrir une image</value>
   </data>
@@ -1257,44 +1242,11 @@ Voulez-vous quand même l’exécuter ?</value>
   <data name="SupportedLanguage_Automatic" xml:space="preserve">
     <value>Automatique</value>
   </data>
-  <data name="TaskViewMode_ListView" xml:space="preserve">
-    <value>Vue liste</value>
-  </data>
-  <data name="TaskViewMode_ThumbnailView" xml:space="preserve">
-    <value>Vue miniatures</value>
-  </data>
   <data name="TextDestination_CustomTextUploader" xml:space="preserve">
     <value>Service de mise en ligne de textes personnalisé</value>
   </data>
   <data name="TextDestination_FileUploader" xml:space="preserve">
     <value>Service de mise en ligne de fichiers</value>
-  </data>
-  <data name="ThumbnailTitleLocation_Bottom" xml:space="preserve">
-    <value>Bas</value>
-  </data>
-  <data name="ThumbnailTitleLocation_Top" xml:space="preserve">
-    <value>Haut</value>
-  </data>
-  <data name="ThumbnailViewClickAction_Default" xml:space="preserve">
-    <value>Par défaut</value>
-  </data>
-  <data name="ThumbnailViewClickAction_EditImage" xml:space="preserve">
-    <value>Modifier l’image</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenFile" xml:space="preserve">
-    <value>Ouvrir le fichier</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenFolder" xml:space="preserve">
-    <value>Ouvrir le dossier</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenImageViewer" xml:space="preserve">
-    <value>Ouvrir la visionneuse d’images</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenURL" xml:space="preserve">
-    <value>Ouvrir l’URL</value>
-  </data>
-  <data name="ThumbnailViewClickAction_Select" xml:space="preserve">
-    <value>Sélectionner</value>
   </data>
   <data name="ToastClickAction_AnnotateImage" xml:space="preserve">
     <value>Modifier l’image</value>

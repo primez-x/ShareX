@@ -221,11 +221,6 @@
                                             <GridLength x:Key="SliderPostContentMargin">2</GridLength>
                                         </StackPanel.Resources>
                                         <Grid ColumnDefinitions="190,*,80" ColumnSpacing="8">
-                                            <TextBlock Text="{x:Static res:Strings.ApplicationSettingsWindow_SpacingSidebarLabel}" VerticalAlignment="Center" FontWeight="Normal"/>
-                                            <Slider Grid.Column="1" Classes="spacing-slider" Minimum="{Binding SpacingMinimum}" Maximum="{Binding SpacingMaximum}" Value="{Binding SidebarSpacing, Mode=TwoWay}"/>
-                                            <TextBlock Grid.Column="2" Text="{Binding SidebarSpacingText}" VerticalAlignment="Center" FontWeight="Normal"/>
-                                        </Grid>
-                                        <Grid ColumnDefinitions="190,*,80" ColumnSpacing="8">
                                             <TextBlock Text="{x:Static res:Strings.ApplicationSettingsWindow_SpacingMenusLabel}" VerticalAlignment="Center" FontWeight="Normal"/>
                                             <Slider Grid.Column="1" Classes="spacing-slider" Minimum="{Binding SpacingMinimum}" Maximum="{Binding SpacingMaximum}" Value="{Binding MenuSpacing, Mode=TwoWay}"/>
                                             <TextBlock Grid.Column="2" Text="{Binding MenuSpacingText}" VerticalAlignment="Center" FontWeight="Normal"/>
@@ -425,43 +420,14 @@
                                 <TextBlock Grid.Column="1" Classes="page-title-text" Text="{x:Static res:Strings.ApplicationSettingsWindow_MainWindow}"/>
                             </Grid>
                             <Border Classes="section-card" controls:SettingsSearch.IsPanel="True">
-                                <Grid ColumnDefinitions="180,*" ColumnSpacing="8">
-                                    <TextBlock Text="{x:Static res:Strings.ApplicationSettingsWindow_TaskViewModeLabel}" VerticalAlignment="Center" FontWeight="Normal"/>
-                                    <ComboBox Grid.Column="1" Classes="form-control" ItemsSource="{Binding TaskViewModeOptions}" SelectedItem="{Binding SelectedTaskViewMode, Mode=TwoWay}"/>
-                                </Grid>
-                            </Border>
-                            <Border Classes="section-card" controls:SettingsSearch.IsPanel="True">
-                                <StackPanel Spacing="6">
-                                    <TextBlock Classes="section-title" Text="{x:Static res:Strings.ApplicationSettingsWindow_ListView}"/>
-                                    <CheckBox Classes="setting" Content="{x:Static res:Strings.ApplicationSettingsWindow_ShowColumns}" IsChecked="{Binding ShowColumns, Mode=TwoWay}"/>
-                                    <Grid ColumnDefinitions="180,*" ColumnSpacing="8">
-                                        <TextBlock Text="{x:Static res:Strings.ApplicationSettingsWindow_ImagePreviewLabel}" VerticalAlignment="Center" FontWeight="Normal"/>
-                                        <ComboBox Grid.Column="1" Classes="form-control" ItemsSource="{Binding ImagePreviewOptions}" SelectedItem="{Binding SelectedImagePreview, Mode=TwoWay}"/>
-                                    </Grid>
-                                    <Grid ColumnDefinitions="180,*" ColumnSpacing="8">
-                                        <TextBlock Text="{x:Static res:Strings.ApplicationSettingsWindow_ImagePreviewLocationLabel}" VerticalAlignment="Center" FontWeight="Normal"/>
-                                        <ComboBox Grid.Column="1" Classes="form-control" ItemsSource="{Binding ImagePreviewLocationOptions}" SelectedItem="{Binding SelectedImagePreviewLocation, Mode=TwoWay}"/>
-                                    </Grid>
-                                </StackPanel>
-                            </Border>
-                            <Border Classes="section-card" controls:SettingsSearch.IsPanel="True">
                                 <StackPanel Spacing="6">
                                     <TextBlock Classes="section-title" Text="{x:Static res:Strings.ApplicationSettingsWindow_ThumbnailView}"/>
-                                    <CheckBox Classes="setting" Content="{x:Static res:Strings.ApplicationSettingsWindow_ShowTitle}" IsChecked="{Binding ShowThumbnailTitle, Mode=TwoWay}"/>
-                                    <Grid ColumnDefinitions="180,*" ColumnSpacing="8">
-                                        <TextBlock Text="{x:Static res:Strings.ApplicationSettingsWindow_TitleLocationLabel}" VerticalAlignment="Center" FontWeight="Normal"/>
-                                        <ComboBox Grid.Column="1" Classes="form-control" ItemsSource="{Binding ThumbnailTitleLocationOptions}" SelectedItem="{Binding SelectedThumbnailTitleLocation, Mode=TwoWay}"/>
-                                    </Grid>
                                     <Grid ColumnDefinitions="180,130,Auto,130,Auto" ColumnSpacing="8">
                                         <TextBlock Text="{x:Static res:Strings.ApplicationSettingsWindow_ThumbnailSizeLabel}" VerticalAlignment="Center" FontWeight="Normal"/>
                                         <NumericUpDown Grid.Column="1" Classes="form-control" Minimum="50" Maximum="500" Value="{Binding ThumbnailWidth, Mode=TwoWay}"/>
                                         <TextBlock Grid.Column="2" Text="×" VerticalAlignment="Center"/>
                                         <NumericUpDown Grid.Column="3" Classes="form-control" Minimum="50" Maximum="500" Value="{Binding ThumbnailHeight, Mode=TwoWay}"/>
                                         <Button Grid.Column="4" Classes="compact" Content="{x:Static res:Strings.ApplicationSettingsWindow_Reset}" Click="OnResetThumbnailSizeClick"/>
-                                    </Grid>
-                                    <Grid ColumnDefinitions="180,*" ColumnSpacing="8">
-                                        <TextBlock Text="{x:Static res:Strings.ApplicationSettingsWindow_ThumbnailClickActionLabel}" VerticalAlignment="Center" FontWeight="Normal"/>
-                                        <ComboBox Grid.Column="1" Classes="form-control" ItemsSource="{Binding ThumbnailClickActionOptions}" SelectedItem="{Binding SelectedThumbnailClickAction, Mode=TwoWay}"/>
                                     </Grid>
                                 </StackPanel>
                             </Border>
@@ -553,7 +519,6 @@
                                         <TextBlock Text="{x:Static res:Strings.ApplicationSettingsWindow_MaximumNumberOfTasksToSaveLabel}" VerticalAlignment="Center" FontWeight="Normal"/>
                                         <NumericUpDown Grid.Column="1" Classes="form-control" Minimum="1" Maximum="10000" Value="{Binding RecentTasksMaxCount, Mode=TwoWay}"/>
                                     </Grid>
-                                    <CheckBox Classes="setting" Content="{x:Static res:Strings.ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup}" IsChecked="{Binding RecentTasksShowInMainWindow, Mode=TwoWay}"/>
                                     <CheckBox Classes="setting" Content="{x:Static res:Strings.ApplicationSettingsWindow_ShowRecentTasksInTrayMenu}" IsChecked="{Binding RecentTasksShowInTrayMenu, Mode=TwoWay}"/>
                                     <CheckBox Classes="setting" Content="{x:Static res:Strings.ApplicationSettingsWindow_InTrayMenuShowMostRecentTasksFirst}" IsChecked="{Binding RecentTasksTrayMenuMostRecentFirst, Mode=TwoWay}"/>
                                 </StackPanel>

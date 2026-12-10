@@ -24,6 +24,7 @@
 #endregion License Information (GPL v3)
 
 using ShareX.HelpersLib;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -76,7 +77,6 @@ namespace ShareX
                 }
 
                 UpdateTrayMenu();
-                UpdateMainWindowList();
             }
         }
 
@@ -128,9 +128,19 @@ namespace ShareX
             string filePath = task.Info.FilePath;
             string url = task.Info.Result?.URL;
 
+            Remove(x => x.FilePath == filePath && x.URL == url);
+        }
+
+        public void RemoveFile(string filePath)
+        {
+            Remove(x => string.Equals(x.FilePath, filePath, StringComparison.OrdinalIgnoreCase));
+        }
+
+        private void Remove(Func<RecentTask, bool> match)
+        {
             lock (itemsLock)
             {
-                Tasks = new Queue<RecentTask>(Tasks.Where(x => x.FilePath != filePath || x.URL != url));
+                Tasks = new Queue<RecentTask>(Tasks.Where(x => !match(x)));
 
                 if (ApplicationState.Settings.RecentTasksSave)
                 {
@@ -156,14 +166,6 @@ namespace ShareX
         private void UpdateTrayMenu()
         {
             MainWindowIntegration.RefreshMenus();
-        }
-
-        private void UpdateMainWindowList()
-        {
-            if (ApplicationState.Settings.RecentTasksSave && ApplicationState.Settings.RecentTasksShowInMainWindow && Tasks.Count > 0)
-            {
-                TaskManager.AddRecentTasksToMainWindow();
-            }
         }
     }
 }

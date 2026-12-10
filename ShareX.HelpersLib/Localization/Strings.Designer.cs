@@ -1234,33 +1234,6 @@ namespace ShareX.HelpersLib.Localization {
         public static string TextDestination_FileUploader {
             get { return ResourceManager.GetString("TextDestination_FileUploader", resourceCulture); }
         }
-        public static string ThumbnailTitleLocation_Bottom {
-            get { return ResourceManager.GetString("ThumbnailTitleLocation_Bottom", resourceCulture); }
-        }
-        public static string ThumbnailTitleLocation_Top {
-            get { return ResourceManager.GetString("ThumbnailTitleLocation_Top", resourceCulture); }
-        }
-        public static string ThumbnailViewClickAction_Default {
-            get { return ResourceManager.GetString("ThumbnailViewClickAction_Default", resourceCulture); }
-        }
-        public static string ThumbnailViewClickAction_EditImage {
-            get { return ResourceManager.GetString("ThumbnailViewClickAction_EditImage", resourceCulture); }
-        }
-        public static string ThumbnailViewClickAction_OpenFile {
-            get { return ResourceManager.GetString("ThumbnailViewClickAction_OpenFile", resourceCulture); }
-        }
-        public static string ThumbnailViewClickAction_OpenFolder {
-            get { return ResourceManager.GetString("ThumbnailViewClickAction_OpenFolder", resourceCulture); }
-        }
-        public static string ThumbnailViewClickAction_OpenImageViewer {
-            get { return ResourceManager.GetString("ThumbnailViewClickAction_OpenImageViewer", resourceCulture); }
-        }
-        public static string ThumbnailViewClickAction_OpenURL {
-            get { return ResourceManager.GetString("ThumbnailViewClickAction_OpenURL", resourceCulture); }
-        }
-        public static string ThumbnailViewClickAction_Select {
-            get { return ResourceManager.GetString("ThumbnailViewClickAction_Select", resourceCulture); }
-        }
         public static string ToastClickAction_AnnotateImage {
             get { return ResourceManager.GetString("ToastClickAction_AnnotateImage", resourceCulture); }
         }
@@ -1354,15 +1327,8 @@ namespace ShareX.HelpersLib.Localization {
         public static string HotkeyType_AnimatedGifTrimmer => ResourceManager.GetString("HotkeyType_AnimatedGifTrimmer", resourceCulture);
         public static string AfterCaptureTasks_OpenInPhotoEditor => ResourceManager.GetString("AfterCaptureTasks_OpenInPhotoEditor", resourceCulture);
         public static string HotkeyType_RectangleTransparent => ResourceManager.GetString("HotkeyType_RectangleTransparent", resourceCulture);
-        public static string TaskViewMode_ListView => ResourceManager.GetString("TaskViewMode_ListView", resourceCulture);
-        public static string TaskViewMode_ThumbnailView => ResourceManager.GetString("TaskViewMode_ThumbnailView", resourceCulture);
-        public static string ImagePreviewVisibility_Automatic => ResourceManager.GetString("ImagePreviewVisibility_Automatic", resourceCulture);
-        public static string ImagePreviewVisibility_Hide => ResourceManager.GetString("ImagePreviewVisibility_Hide", resourceCulture);
-        public static string ImagePreviewVisibility_Show => ResourceManager.GetString("ImagePreviewVisibility_Show", resourceCulture);
         public static string RegionCaptureMagnifierScrollAction_Resize => ResourceManager.GetString("RegionCaptureMagnifierScrollAction_Resize", resourceCulture);
         public static string RegionCaptureMagnifierScrollAction_Zoom => ResourceManager.GetString("RegionCaptureMagnifierScrollAction_Zoom", resourceCulture);
-        public static string ImagePreviewLocation_Bottom => ResourceManager.GetString("ImagePreviewLocation_Bottom", resourceCulture);
-        public static string ImagePreviewLocation_Side => ResourceManager.GetString("ImagePreviewLocation_Side", resourceCulture);
         public static string ToastWindowMonitor_ActiveMonitor => ResourceManager.GetString("ToastWindowMonitor_ActiveMonitor", resourceCulture);
         public static string ToastWindowMonitor_PrimaryMonitor => ResourceManager.GetString("ToastWindowMonitor_PrimaryMonitor", resourceCulture);
         public static string HotkeyType_PixelEditor => ResourceManager.GetString("HotkeyType_PixelEditor", resourceCulture);

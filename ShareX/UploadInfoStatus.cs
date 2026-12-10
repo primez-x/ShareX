@@ -30,9 +30,7 @@ namespace ShareX
 {
     public class UploadInfoStatus
     {
-        public WorkerTask Task { get; private set; }
-
-        public TaskInfo Info => Task.Info;
+        public TaskInfo Info { get; private set; }
 
         public bool IsURLExist { get; private set; }
         public bool IsShortenedURLExist { get; private set; }
@@ -49,14 +47,10 @@ namespace ShareX
         public bool IsVideoFile { get; private set; }
         public bool IsTextFile { get; private set; }
 
-        public UploadInfoStatus(WorkerTask task)
+        public UploadInfoStatus(TaskInfo info)
         {
-            Task = task;
-            Update();
-        }
+            Info = info;
 
-        public void Update()
-        {
             if (Info.Result != null)
             {
                 IsURLExist = !string.IsNullOrEmpty(Info.Result.URL);

@@ -130,7 +130,7 @@ public partial class ActionsToolbarWindow : Window
 
         foreach (MainMenuEntry entry in new MainMenuBuilder(trayMenu: true).BuildWorkflowsMenu(onlyEdited: true))
         {
-            MenuItem item = new() { Header = entry.Header, Icon = MainWindow.CreateAccentMenuIcon(entry.Icon, 16) };
+            MenuItem item = new() { Header = entry.Header, Icon = MainMenuPresenter.CreateAccentMenuIcon(entry.Icon, 16) };
             item.Classes.Add("compact-menu-item");
             item.Click += (_, _) =>
             {

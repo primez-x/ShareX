@@ -526,12 +526,6 @@
   <data name="ApplicationSettingsWindow_Icons" xml:space="preserve">
     <value>Значки</value>
   </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLabel" xml:space="preserve">
-    <value>Видимость предпросмотра изображения:</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLocationLabel" xml:space="preserve">
-    <value>Положение предпросмотра изображения:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ImagePrintSettings" xml:space="preserve">
     <value>Настройки печати изображений...</value>
   </data>
@@ -564,9 +558,6 @@
   </data>
   <data name="ApplicationSettingsWindow_Light" xml:space="preserve">
     <value>Светлая</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ListView" xml:space="preserve">
-    <value>Режим списка</value>
   </data>
   <data name="ApplicationSettingsWindow_MainWindow" xml:space="preserve">
     <value>Главное окно</value>
@@ -691,9 +682,6 @@
   <data name="ApplicationSettingsWindow_ShowClipboardContentViewer" xml:space="preserve">
     <value>Показывать просмотр содержимого буфера обмена</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowColumns" xml:space="preserve">
-    <value>Показывать колонки</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowEditWithShareXButtonInWindowsExplorerContextMenu" xml:space="preserve">
     <value>Показывать пункт "Редактировать в редакторе изображений ShareX" в контекстном меню проводника Windows</value>
   </data>
@@ -718,17 +706,11 @@
   <data name="ApplicationSettingsWindow_ShowProgressInTrayIcon" xml:space="preserve">
     <value>Показывать прогресс на иконке в трее</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup" xml:space="preserve">
-    <value>Показывать последние задачи в основном окне при запуске</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowRecentTasksInTrayMenu" xml:space="preserve">
     <value>Показывать последние задачи в трее</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowShareXInSendToMenu" xml:space="preserve">
     <value>Показывать ShareX в меню "Отправить"</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ShowTitle" xml:space="preserve">
-    <value>Показывать заголовки</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowTrayIcon" xml:space="preserve">
     <value>Показывать иконку в трее</value>
@@ -760,12 +742,6 @@
   <data name="ApplicationSettingsWindow_SpacingSettingsWindowsLabel" xml:space="preserve">
     <value>Окна настроек:</value>
   </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebar" xml:space="preserve">
-    <value>Боковая панель</value>
-  </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebarLabel" xml:space="preserve">
-    <value>Боковая панель:</value>
-  </data>
   <data name="ApplicationSettingsWindow_SpacingToolMenus" xml:space="preserve">
     <value>Меню инструментов</value>
   </data>
@@ -781,9 +757,6 @@
   <data name="ApplicationSettingsWindow_SubFolderPatternLabel" xml:space="preserve">
     <value>Шаблон имени подпапок:</value>
   </data>
-  <data name="ApplicationSettingsWindow_TaskViewModeLabel" xml:space="preserve">
-    <value>Отображение задач:</value>
-  </data>
   <data name="ApplicationSettingsWindow_Theme" xml:space="preserve">
     <value>Тема</value>
   </data>
@@ -793,17 +766,11 @@
   <data name="ApplicationSettingsWindow_TheseFormatsAppearUnderTheCopySubmenuInTheMainWindowContextMenu" xml:space="preserve">
     <value>Эти форматы отображаются в подменю «Копировать» контекстного меню главного окна.</value>
   </data>
-  <data name="ApplicationSettingsWindow_ThumbnailClickActionLabel" xml:space="preserve">
-    <value>Действие при нажатии:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ThumbnailSizeLabel" xml:space="preserve">
     <value>Размер миниатюры:</value>
   </data>
   <data name="ApplicationSettingsWindow_ThumbnailView" xml:space="preserve">
     <value>Режим списка</value>
-  </data>
-  <data name="ApplicationSettingsWindow_TitleLocationLabel" xml:space="preserve">
-    <value>Положение заголовка:</value>
   </data>
   <data name="ApplicationSettingsWindow_TopCenter" xml:space="preserve">
     <value>Сверху по центру</value>
@@ -1535,12 +1502,6 @@
   <data name="MainWindow_BeautifyImage" xml:space="preserve">
     <value>Украсить изображение</value>
   </data>
-  <data name="MainWindow_ClearTaskList" xml:space="preserve">
-    <value>Очистить список</value>
-  </data>
-  <data name="MainWindow_ClearThumbnailView" xml:space="preserve">
-    <value>Очистить представление миниатюр</value>
-  </data>
   <data name="MainWindow_CombineImages" xml:space="preserve">
     <value>Объединить изображения</value>
   </data>
@@ -1550,26 +1511,11 @@
   <data name="MainWindow_Copy" xml:space="preserve">
     <value>Копировать</value>
   </data>
-  <data name="MainWindow_DeleteItemRemotely" xml:space="preserve">
-    <value>Удалить элемент с сервера...</value>
-  </data>
-  <data name="MainWindow_DeleteItemRemotelyConfirmation" xml:space="preserve">
-    <value>Вы действительно хотите удалить этот элемент с сервера?</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedFile" xml:space="preserve">
-    <value>Удалить выбранный файл...</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedItem" xml:space="preserve">
-    <value>Удалить выбранный элемент</value>
-  </data>
   <data name="MainWindow_DeletionUrl" xml:space="preserve">
     <value>Ссылка на удаление</value>
   </data>
   <data name="MainWindow_DownloadSelectedUrl" xml:space="preserve">
     <value>Скачать выбранный URL</value>
-  </data>
-  <data name="MainWindow_EditImage" xml:space="preserve">
-    <value>Редактировать изображение</value>
   </data>
   <data name="MainWindow_EditImageInPhotoEditor" xml:space="preserve">
     <value>Редактировать в фоторедакторе...</value>
@@ -1585,9 +1531,6 @@
   </data>
   <data name="MainWindow_FileNameWithExtension" xml:space="preserve">
     <value>Имя файла с расширением</value>
-  </data>
-  <data name="MainWindow_FilePath" xml:space="preserve">
-    <value>Путь к файлу</value>
   </data>
   <data name="MainWindow_FilesDroppedUploadDescription" xml:space="preserve">
     <value>Перетащенные сюда файлы будут загружены с помощью ShareX.</value>
@@ -1609,9 +1552,6 @@
   </data>
   <data name="MainWindow_Horizontally" xml:space="preserve">
     <value>Горизонтально</value>
-  </data>
-  <data name="MainWindow_HotkeyHint" xml:space="preserve">
-    <value>Используйте горячую клавишу для захвата или загрузки. Результаты появятся здесь в виде миниатюр.</value>
   </data>
   <data name="MainWindow_HtmlImage" xml:space="preserve">
     <value>HTML-изображение</value>
@@ -1658,23 +1598,11 @@
   <data name="MainWindow_ReleaseToUploadText" xml:space="preserve">
     <value>Отпустите, чтобы загрузить текст</value>
   </data>
-  <data name="MainWindow_RemoteDeleteFailed" xml:space="preserve">
-    <value>Не удалось удалить элемент с сервера.</value>
-  </data>
-  <data name="MainWindow_RemoteDeleteSucceeded" xml:space="preserve">
-    <value>Элемент удалён с сервера.</value>
-  </data>
-  <data name="MainWindow_RemoteDeletion" xml:space="preserve">
-    <value>Удаление с сервера</value>
-  </data>
   <data name="MainWindow_ResizeImage" xml:space="preserve">
     <value>Изменить размер изображения...</value>
   </data>
   <data name="MainWindow_RunAction" xml:space="preserve">
     <value>Выполнить действие</value>
-  </data>
-  <data name="MainWindow_ShareXHotkeys" xml:space="preserve">
-    <value>Горячие клавиши ShareX</value>
   </data>
   <data name="MainWindow_ShortenedUrl" xml:space="preserve">
     <value>Короткая ссылка</value>
@@ -1690,12 +1618,6 @@
   </data>
   <data name="MainWindow_StopUpload" xml:space="preserve">
     <value>Остановить загрузку</value>
-  </data>
-  <data name="MainWindow_SwitchToListView" xml:space="preserve">
-    <value>Перейти в режим списка</value>
-  </data>
-  <data name="MainWindow_SwitchToThumbnailView" xml:space="preserve">
-    <value>Перейти в режим миниатюр</value>
   </data>
   <data name="MainWindow_Text" xml:space="preserve">
     <value>Текст</value>
@@ -1717,9 +1639,6 @@
   </data>
   <data name="MainWindow_TrimVideo" xml:space="preserve">
     <value>Обрезать видео...</value>
-  </data>
-  <data name="MainWindow_UploadSelectedFile" xml:space="preserve">
-    <value>Загрузить выбранный файл</value>
   </data>
   <data name="MainWindow_Url" xml:space="preserve">
     <value>Ссылка</value>
@@ -1984,33 +1903,6 @@
   </data>
   <data name="TaskHelpers_ToggleHotkeys_Hotkeys_enabled_" xml:space="preserve">
     <value>Горячие клавиши включены.</value>
-  </data>
-  <data name="TaskListView_Elapsed" xml:space="preserve">
-    <value>Затрачено</value>
-  </data>
-  <data name="TaskListView_Filename" xml:space="preserve">
-    <value>Имя файла</value>
-  </data>
-  <data name="TaskListView_History" xml:space="preserve">
-    <value>История</value>
-  </data>
-  <data name="TaskListView_InQueue" xml:space="preserve">
-    <value>В очереди</value>
-  </data>
-  <data name="TaskListView_Progress" xml:space="preserve">
-    <value>Прогресс</value>
-  </data>
-  <data name="TaskListView_Remaining" xml:space="preserve">
-    <value>Осталось</value>
-  </data>
-  <data name="TaskListView_Speed" xml:space="preserve">
-    <value>Скорость</value>
-  </data>
-  <data name="TaskListView_Status" xml:space="preserve">
-    <value>Состояние</value>
-  </data>
-  <data name="TaskListView_URL" xml:space="preserve">
-    <value>Ссылка</value>
   </data>
   <data name="TaskManager_UploadCompletedURL" xml:space="preserve">
     <value>Загрузка завершена. URL: {0}</value>
@@ -2929,9 +2821,6 @@
   </data>
   <data name="ThisFeatureWillNotWorkWhenDisableUploadOptionIsEnabled" xml:space="preserve">
     <value>Эта функция не будет работать, когда опция "DisableUpload" включена!</value>
-  </data>
-  <data name="ThumbnailItemViewModel_UntitledTask" xml:space="preserve">
-    <value>Задача без названия</value>
   </data>
   <data name="URLUploadWindow_Cancel" xml:space="preserve">
     <value>Отмена</value>

@@ -526,12 +526,6 @@
   <data name="ApplicationSettingsWindow_Icons" xml:space="preserve">
     <value>आइकन</value>
   </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLabel" xml:space="preserve">
-    <value>छवि पूर्वावलोकन दृश्यता:</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLocationLabel" xml:space="preserve">
-    <value>छवि पूर्वावलोकन का स्थान:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ImagePrintSettings" xml:space="preserve">
     <value>छवि मुद्रण सेटिंग...</value>
   </data>
@@ -564,9 +558,6 @@
   </data>
   <data name="ApplicationSettingsWindow_Light" xml:space="preserve">
     <value>हल्का</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ListView" xml:space="preserve">
-    <value>सूची दृश्य</value>
   </data>
   <data name="ApplicationSettingsWindow_MainWindow" xml:space="preserve">
     <value>मुख्य विंडो</value>
@@ -691,9 +682,6 @@
   <data name="ApplicationSettingsWindow_ShowClipboardContentViewer" xml:space="preserve">
     <value>क्लिपबोर्ड सामग्री दर्शक दिखाएँ</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowColumns" xml:space="preserve">
-    <value>कॉलम दिखाएँ</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowEditWithShareXButtonInWindowsExplorerContextMenu" xml:space="preserve">
     <value>Windows Explorer संदर्भ मेनू में "ShareX छवि संपादक में संपादित करें" बटन दिखाएँ</value>
   </data>
@@ -718,17 +706,11 @@
   <data name="ApplicationSettingsWindow_ShowProgressInTrayIcon" xml:space="preserve">
     <value>ट्रे आइकन में प्रगति दिखाएँ</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup" xml:space="preserve">
-    <value>आरंभ में मुख्य विंडो में हाल के कार्य दिखाएँ</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowRecentTasksInTrayMenu" xml:space="preserve">
     <value>ट्रे मेनू में हाल के कार्य दिखाएँ</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowShareXInSendToMenu" xml:space="preserve">
     <value>"यहाँ भेजें" मेनू में ShareX दिखाएँ</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ShowTitle" xml:space="preserve">
-    <value>शीर्षक दिखाएँ</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowTrayIcon" xml:space="preserve">
     <value>ट्रे आइकन दिखाएँ</value>
@@ -760,12 +742,6 @@
   <data name="ApplicationSettingsWindow_SpacingSettingsWindowsLabel" xml:space="preserve">
     <value>सेटिंग विंडो:</value>
   </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebar" xml:space="preserve">
-    <value>साइडबार</value>
-  </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebarLabel" xml:space="preserve">
-    <value>साइडबार:</value>
-  </data>
   <data name="ApplicationSettingsWindow_SpacingToolMenus" xml:space="preserve">
     <value>उपकरण मेनू</value>
   </data>
@@ -781,9 +757,6 @@
   <data name="ApplicationSettingsWindow_SubFolderPatternLabel" xml:space="preserve">
     <value>उपफ़ोल्डर पैटर्न:</value>
   </data>
-  <data name="ApplicationSettingsWindow_TaskViewModeLabel" xml:space="preserve">
-    <value>कार्य दृश्य मोड:</value>
-  </data>
   <data name="ApplicationSettingsWindow_Theme" xml:space="preserve">
     <value>थीम</value>
   </data>
@@ -793,17 +766,11 @@
   <data name="ApplicationSettingsWindow_TheseFormatsAppearUnderTheCopySubmenuInTheMainWindowContextMenu" xml:space="preserve">
     <value>ये प्रारूप मुख्य विंडो के संदर्भ मेनू में कॉपी उपमेनू के अंतर्गत दिखाई देते हैं।</value>
   </data>
-  <data name="ApplicationSettingsWindow_ThumbnailClickActionLabel" xml:space="preserve">
-    <value>थंबनेल क्लिक क्रिया:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ThumbnailSizeLabel" xml:space="preserve">
     <value>थंबनेल आकार:</value>
   </data>
   <data name="ApplicationSettingsWindow_ThumbnailView" xml:space="preserve">
     <value>थंबनेल दृश्य</value>
-  </data>
-  <data name="ApplicationSettingsWindow_TitleLocationLabel" xml:space="preserve">
-    <value>शीर्षक स्थान:</value>
   </data>
   <data name="ApplicationSettingsWindow_TopCenter" xml:space="preserve">
     <value>ऊपर केंद्र</value>
@@ -1535,12 +1502,6 @@
   <data name="MainWindow_BeautifyImage" xml:space="preserve">
     <value>छवि सुंदर बनाएँ...</value>
   </data>
-  <data name="MainWindow_ClearTaskList" xml:space="preserve">
-    <value>कार्य सूची साफ़ करें</value>
-  </data>
-  <data name="MainWindow_ClearThumbnailView" xml:space="preserve">
-    <value>थंबनेल दृश्य साफ़ करें</value>
-  </data>
   <data name="MainWindow_CombineImages" xml:space="preserve">
     <value>छवियाँ जोड़ें</value>
   </data>
@@ -1550,26 +1511,11 @@
   <data name="MainWindow_Copy" xml:space="preserve">
     <value>कॉपी करें</value>
   </data>
-  <data name="MainWindow_DeleteItemRemotely" xml:space="preserve">
-    <value>आइटम को रिमोट रूप से हटाएं...</value>
-  </data>
-  <data name="MainWindow_DeleteItemRemotelyConfirmation" xml:space="preserve">
-    <value>क्या आप वाकई इस आइटम को रिमोट रूप से हटाना चाहते हैं?</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedFile" xml:space="preserve">
-    <value>चुनी गई फ़ाइल हटाएँ...</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedItem" xml:space="preserve">
-    <value>चुना गया आइटम हटाएँ</value>
-  </data>
   <data name="MainWindow_DeletionUrl" xml:space="preserve">
     <value>हटाने का URL</value>
   </data>
   <data name="MainWindow_DownloadSelectedUrl" xml:space="preserve">
     <value>चुना गया URL डाउनलोड करें</value>
-  </data>
-  <data name="MainWindow_EditImage" xml:space="preserve">
-    <value>छवि संपादित करें...</value>
   </data>
   <data name="MainWindow_EditImageInPhotoEditor" xml:space="preserve">
     <value>फ़ोटो संपादक में संपादित करें...</value>
@@ -1585,9 +1531,6 @@
   </data>
   <data name="MainWindow_FileNameWithExtension" xml:space="preserve">
     <value>एक्सटेंशन सहित फ़ाइल नाम</value>
-  </data>
-  <data name="MainWindow_FilePath" xml:space="preserve">
-    <value>फ़ाइल पथ</value>
   </data>
   <data name="MainWindow_FilesDroppedUploadDescription" xml:space="preserve">
     <value>यहाँ छोड़ी गई फ़ाइलें ShareX द्वारा अपलोड की जाएँगी।</value>
@@ -1609,9 +1552,6 @@
   </data>
   <data name="MainWindow_Horizontally" xml:space="preserve">
     <value>क्षैतिज रूप से</value>
-  </data>
-  <data name="MainWindow_HotkeyHint" xml:space="preserve">
-    <value>कैप्चर या अपलोड के लिए हॉटकी उपयोग करें। आपके परिणाम यहाँ थंबनेल के रूप में दिखाई देंगे।</value>
   </data>
   <data name="MainWindow_HtmlImage" xml:space="preserve">
     <value>HTML छवि</value>
@@ -1658,23 +1598,11 @@
   <data name="MainWindow_ReleaseToUploadText" xml:space="preserve">
     <value>पाठ अपलोड करने के लिए छोड़ें</value>
   </data>
-  <data name="MainWindow_RemoteDeleteFailed" xml:space="preserve">
-    <value>आइटम को रिमोट रूप से हटाने में विफल.</value>
-  </data>
-  <data name="MainWindow_RemoteDeleteSucceeded" xml:space="preserve">
-    <value>आइटम को रिमोट रूप से हटा दिया गया.</value>
-  </data>
-  <data name="MainWindow_RemoteDeletion" xml:space="preserve">
-    <value>रिमोट विलोपन</value>
-  </data>
   <data name="MainWindow_ResizeImage" xml:space="preserve">
     <value>चित्र का आकार बदलें...</value>
   </data>
   <data name="MainWindow_RunAction" xml:space="preserve">
     <value>क्रिया चलाएँ</value>
-  </data>
-  <data name="MainWindow_ShareXHotkeys" xml:space="preserve">
-    <value>ShareX हॉटकी</value>
   </data>
   <data name="MainWindow_ShortenedUrl" xml:space="preserve">
     <value>संक्षिप्त URL</value>
@@ -1690,12 +1618,6 @@
   </data>
   <data name="MainWindow_StopUpload" xml:space="preserve">
     <value>अपलोड रोकें</value>
-  </data>
-  <data name="MainWindow_SwitchToListView" xml:space="preserve">
-    <value>सूची दृश्य पर स्विच करें</value>
-  </data>
-  <data name="MainWindow_SwitchToThumbnailView" xml:space="preserve">
-    <value>थंबनेल दृश्य पर स्विच करें</value>
   </data>
   <data name="MainWindow_Text" xml:space="preserve">
     <value>पाठ</value>
@@ -1717,9 +1639,6 @@
   </data>
   <data name="MainWindow_TrimVideo" xml:space="preserve">
     <value>वीडियो ट्रिम करें...</value>
-  </data>
-  <data name="MainWindow_UploadSelectedFile" xml:space="preserve">
-    <value>चुनी गई फ़ाइल अपलोड करें</value>
   </data>
   <data name="MainWindow_Url" xml:space="preserve">
     <value>URL</value>
@@ -1984,33 +1903,6 @@
   </data>
   <data name="TaskHelpers_ToggleHotkeys_Hotkeys_enabled_" xml:space="preserve">
     <value>हॉटकी सक्षम हैं।</value>
-  </data>
-  <data name="TaskListView_Elapsed" xml:space="preserve">
-    <value>बीता समय</value>
-  </data>
-  <data name="TaskListView_Filename" xml:space="preserve">
-    <value>फ़ाइल नाम</value>
-  </data>
-  <data name="TaskListView_History" xml:space="preserve">
-    <value>इतिहास</value>
-  </data>
-  <data name="TaskListView_InQueue" xml:space="preserve">
-    <value>कतार में</value>
-  </data>
-  <data name="TaskListView_Progress" xml:space="preserve">
-    <value>प्रगति</value>
-  </data>
-  <data name="TaskListView_Remaining" xml:space="preserve">
-    <value>शेष</value>
-  </data>
-  <data name="TaskListView_Speed" xml:space="preserve">
-    <value>गति</value>
-  </data>
-  <data name="TaskListView_Status" xml:space="preserve">
-    <value>स्थिति</value>
-  </data>
-  <data name="TaskListView_URL" xml:space="preserve">
-    <value>URL</value>
   </data>
   <data name="TaskManager_UploadCompletedURL" xml:space="preserve">
     <value>अपलोड पूरा हुआ। URL: {0}</value>
@@ -2929,9 +2821,6 @@
   </data>
   <data name="ThisFeatureWillNotWorkWhenDisableUploadOptionIsEnabled" xml:space="preserve">
     <value>"DisableUpload" विकल्प सक्षम होने पर यह सुविधा काम नहीं करेगी!</value>
-  </data>
-  <data name="ThumbnailItemViewModel_UntitledTask" xml:space="preserve">
-    <value>शीर्षकहीन कार्य</value>
   </data>
   <data name="URLUploadWindow_Cancel" xml:space="preserve">
     <value>रद्द करें</value>

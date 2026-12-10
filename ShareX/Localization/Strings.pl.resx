@@ -526,12 +526,6 @@
   <data name="ApplicationSettingsWindow_Icons" xml:space="preserve">
     <value>Ikony</value>
   </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLabel" xml:space="preserve">
-    <value>Widoczność podglądu obrazu:</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLocationLabel" xml:space="preserve">
-    <value>Położenie podglądu obrazu:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ImagePrintSettings" xml:space="preserve">
     <value>Ustawienia drukowania obrazu...</value>
   </data>
@@ -564,9 +558,6 @@
   </data>
   <data name="ApplicationSettingsWindow_Light" xml:space="preserve">
     <value>Jasny</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ListView" xml:space="preserve">
-    <value>Widok listy</value>
   </data>
   <data name="ApplicationSettingsWindow_MainWindow" xml:space="preserve">
     <value>Główne okno</value>
@@ -691,9 +682,6 @@
   <data name="ApplicationSettingsWindow_ShowClipboardContentViewer" xml:space="preserve">
     <value>Pokaż podgląd zawartości schowka</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowColumns" xml:space="preserve">
-    <value>Pokaż kolumny</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowEditWithShareXButtonInWindowsExplorerContextMenu" xml:space="preserve">
     <value>Pokaż przycisk "Edytuj w edytorze obrazów ShareX" w menu kontekstowym Eksploratora Windows</value>
   </data>
@@ -718,17 +706,11 @@
   <data name="ApplicationSettingsWindow_ShowProgressInTrayIcon" xml:space="preserve">
     <value>Pokaż postęp na ikonie w zasobniku</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup" xml:space="preserve">
-    <value>Pokaż ostatnie zadania w głównym oknie przy starcie</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowRecentTasksInTrayMenu" xml:space="preserve">
     <value>Pokaż ostatnie zadania w menu zasobnika</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowShareXInSendToMenu" xml:space="preserve">
     <value>Pokaż ShareX w menu "Wyślij do"</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ShowTitle" xml:space="preserve">
-    <value>Pokaż tytuł</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowTrayIcon" xml:space="preserve">
     <value>Pokaż ikonę w zasobniku</value>
@@ -760,12 +742,6 @@
   <data name="ApplicationSettingsWindow_SpacingSettingsWindowsLabel" xml:space="preserve">
     <value>Okna ustawień:</value>
   </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebar" xml:space="preserve">
-    <value>Pasek boczny</value>
-  </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebarLabel" xml:space="preserve">
-    <value>Pasek boczny:</value>
-  </data>
   <data name="ApplicationSettingsWindow_SpacingToolMenus" xml:space="preserve">
     <value>Menu narzędzi</value>
   </data>
@@ -781,9 +757,6 @@
   <data name="ApplicationSettingsWindow_SubFolderPatternLabel" xml:space="preserve">
     <value>Wzór podfolderu:</value>
   </data>
-  <data name="ApplicationSettingsWindow_TaskViewModeLabel" xml:space="preserve">
-    <value>Tryb widoku zadań:</value>
-  </data>
   <data name="ApplicationSettingsWindow_Theme" xml:space="preserve">
     <value>Motyw</value>
   </data>
@@ -793,17 +766,11 @@
   <data name="ApplicationSettingsWindow_TheseFormatsAppearUnderTheCopySubmenuInTheMainWindowContextMenu" xml:space="preserve">
     <value>Te formaty są wyświetlane w podmenu Kopiuj menu kontekstowego głównego okna.</value>
   </data>
-  <data name="ApplicationSettingsWindow_ThumbnailClickActionLabel" xml:space="preserve">
-    <value>Akcja kliknięcia miniatury:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ThumbnailSizeLabel" xml:space="preserve">
     <value>Wielkość miniaturki:</value>
   </data>
   <data name="ApplicationSettingsWindow_ThumbnailView" xml:space="preserve">
     <value>Widok miniatur</value>
-  </data>
-  <data name="ApplicationSettingsWindow_TitleLocationLabel" xml:space="preserve">
-    <value>Lokalizacja tytułu:</value>
   </data>
   <data name="ApplicationSettingsWindow_TopCenter" xml:space="preserve">
     <value>Górny środek</value>
@@ -1535,12 +1502,6 @@ Proszę wybrać inny skrót klawiszowy lub zamknąć konfliktową aplikację i p
   <data name="MainWindow_BeautifyImage" xml:space="preserve">
     <value>Upiększ obraz</value>
   </data>
-  <data name="MainWindow_ClearTaskList" xml:space="preserve">
-    <value>Wyczyść listę zadań</value>
-  </data>
-  <data name="MainWindow_ClearThumbnailView" xml:space="preserve">
-    <value>Wyczyść widok miniatur</value>
-  </data>
   <data name="MainWindow_CombineImages" xml:space="preserve">
     <value>Połącz obrazy</value>
   </data>
@@ -1550,26 +1511,11 @@ Proszę wybrać inny skrót klawiszowy lub zamknąć konfliktową aplikację i p
   <data name="MainWindow_Copy" xml:space="preserve">
     <value>Kopiuj</value>
   </data>
-  <data name="MainWindow_DeleteItemRemotely" xml:space="preserve">
-    <value>Usuń element zdalnie...</value>
-  </data>
-  <data name="MainWindow_DeleteItemRemotelyConfirmation" xml:space="preserve">
-    <value>Czy na pewno chcesz zdalnie usunąć ten element?</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedFile" xml:space="preserve">
-    <value>Usuń wybrany plik...</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedItem" xml:space="preserve">
-    <value>Usuń wybrany element</value>
-  </data>
   <data name="MainWindow_DeletionUrl" xml:space="preserve">
     <value>Link usuwania</value>
   </data>
   <data name="MainWindow_DownloadSelectedUrl" xml:space="preserve">
     <value>Pobierz wybrany adres URL</value>
-  </data>
-  <data name="MainWindow_EditImage" xml:space="preserve">
-    <value>Edytuj obraz</value>
   </data>
   <data name="MainWindow_EditImageInPhotoEditor" xml:space="preserve">
     <value>Edytuj w edytorze zdjęć...</value>
@@ -1585,9 +1531,6 @@ Proszę wybrać inny skrót klawiszowy lub zamknąć konfliktową aplikację i p
   </data>
   <data name="MainWindow_FileNameWithExtension" xml:space="preserve">
     <value>Nazwa pliku z rozszerzeniem</value>
-  </data>
-  <data name="MainWindow_FilePath" xml:space="preserve">
-    <value>Ścieżka pliku</value>
   </data>
   <data name="MainWindow_FilesDroppedUploadDescription" xml:space="preserve">
     <value>Upuszczone tutaj pliki zostaną przesłane przez ShareX.</value>
@@ -1609,9 +1552,6 @@ Proszę wybrać inny skrót klawiszowy lub zamknąć konfliktową aplikację i p
   </data>
   <data name="MainWindow_Horizontally" xml:space="preserve">
     <value>Poziomo</value>
-  </data>
-  <data name="MainWindow_HotkeyHint" xml:space="preserve">
-    <value>Użyj skrótu klawiszowego, aby przechwycić lub przesłać. Wyniki pojawią się tutaj jako miniatury.</value>
   </data>
   <data name="MainWindow_HtmlImage" xml:space="preserve">
     <value>Obraz HTML</value>
@@ -1658,23 +1598,11 @@ Proszę wybrać inny skrót klawiszowy lub zamknąć konfliktową aplikację i p
   <data name="MainWindow_ReleaseToUploadText" xml:space="preserve">
     <value>Zwolnij, aby przesłać tekst</value>
   </data>
-  <data name="MainWindow_RemoteDeleteFailed" xml:space="preserve">
-    <value>Nie udało się zdalnie usunąć elementu.</value>
-  </data>
-  <data name="MainWindow_RemoteDeleteSucceeded" xml:space="preserve">
-    <value>Element został usunięty zdalnie.</value>
-  </data>
-  <data name="MainWindow_RemoteDeletion" xml:space="preserve">
-    <value>Usuwanie zdalne</value>
-  </data>
   <data name="MainWindow_ResizeImage" xml:space="preserve">
     <value>Zmień rozmiar obrazu...</value>
   </data>
   <data name="MainWindow_RunAction" xml:space="preserve">
     <value>Uruchom działanie</value>
-  </data>
-  <data name="MainWindow_ShareXHotkeys" xml:space="preserve">
-    <value>Skróty klawiszowe ShareX</value>
   </data>
   <data name="MainWindow_ShortenedUrl" xml:space="preserve">
     <value>Skrócony link</value>
@@ -1690,12 +1618,6 @@ Proszę wybrać inny skrót klawiszowy lub zamknąć konfliktową aplikację i p
   </data>
   <data name="MainWindow_StopUpload" xml:space="preserve">
     <value>Zatrzymaj przesyłanie</value>
-  </data>
-  <data name="MainWindow_SwitchToListView" xml:space="preserve">
-    <value>Przełącz na widok listy</value>
-  </data>
-  <data name="MainWindow_SwitchToThumbnailView" xml:space="preserve">
-    <value>Przełącz na widok miniatur</value>
   </data>
   <data name="MainWindow_Text" xml:space="preserve">
     <value>Tekst</value>
@@ -1717,9 +1639,6 @@ Proszę wybrać inny skrót klawiszowy lub zamknąć konfliktową aplikację i p
   </data>
   <data name="MainWindow_TrimVideo" xml:space="preserve">
     <value>Przytnij wideo...</value>
-  </data>
-  <data name="MainWindow_UploadSelectedFile" xml:space="preserve">
-    <value>Prześlij wybrany plik</value>
   </data>
   <data name="MainWindow_Url" xml:space="preserve">
     <value>Link</value>
@@ -1984,33 +1903,6 @@ Czy chcesz przerwać aktywne nagrywanie ekranu?</value>
   </data>
   <data name="TaskHelpers_ToggleHotkeys_Hotkeys_enabled_" xml:space="preserve">
     <value>Skróty klawiszowe włączone.</value>
-  </data>
-  <data name="TaskListView_Elapsed" xml:space="preserve">
-    <value>Upłynęło</value>
-  </data>
-  <data name="TaskListView_Filename" xml:space="preserve">
-    <value>Nazwa pliku</value>
-  </data>
-  <data name="TaskListView_History" xml:space="preserve">
-    <value>Historia</value>
-  </data>
-  <data name="TaskListView_InQueue" xml:space="preserve">
-    <value>W kolejce</value>
-  </data>
-  <data name="TaskListView_Progress" xml:space="preserve">
-    <value>Postęp</value>
-  </data>
-  <data name="TaskListView_Remaining" xml:space="preserve">
-    <value>Pozostało</value>
-  </data>
-  <data name="TaskListView_Speed" xml:space="preserve">
-    <value>Prędkość</value>
-  </data>
-  <data name="TaskListView_Status" xml:space="preserve">
-    <value>Status</value>
-  </data>
-  <data name="TaskListView_URL" xml:space="preserve">
-    <value>Link</value>
   </data>
   <data name="TaskManager_UploadCompletedURL" xml:space="preserve">
     <value>Wysyłanie zakończone. URL: {0}</value>
@@ -2929,9 +2821,6 @@ Czy chcesz przerwać aktywne nagrywanie ekranu?</value>
   </data>
   <data name="ThisFeatureWillNotWorkWhenDisableUploadOptionIsEnabled" xml:space="preserve">
     <value>Ta funkcja nie będzie działać, gdy opcja "DisableUpload" jest włączona!</value>
-  </data>
-  <data name="ThumbnailItemViewModel_UntitledTask" xml:space="preserve">
-    <value>Zadanie bez tytułu</value>
   </data>
   <data name="URLUploadWindow_Cancel" xml:space="preserve">
     <value>Anuluj</value>

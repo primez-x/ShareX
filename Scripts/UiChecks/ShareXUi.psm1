@@ -100,9 +100,9 @@ function Wait-SxLog([string]$Pattern, [int]$TimeoutSec = 30) {
     $false
 }
 
-# Opens Settings from the main window sidebar and selects a page, for example 'Shortcuts'. Start the app without -silent, so the main window shows.
+# Opens Settings from the library toolbar of the main window and selects a page, for example 'Shortcuts'. Start the app without -silent, so the main window shows.
 function Open-SxSettings($Process, [string]$Page = 'General') {
-    $nav = Wait-SxButton $Process 'Settings...' 30
+    $nav = Wait-SxButton $Process 'Settings' 30
     if (-not $nav) { throw 'Settings button not found in the main window' }
     Invoke-SxButton $nav
     $win = $null

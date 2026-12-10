@@ -879,21 +879,6 @@
   <data name="ImageHelpers_Image_files" xml:space="preserve">
     <value>فایل‌های تصویری</value>
   </data>
-  <data name="ImagePreviewLocation_Bottom" xml:space="preserve">
-    <value>پایین</value>
-  </data>
-  <data name="ImagePreviewLocation_Side" xml:space="preserve">
-    <value>کنار</value>
-  </data>
-  <data name="ImagePreviewVisibility_Automatic" xml:space="preserve">
-    <value>خودکار</value>
-  </data>
-  <data name="ImagePreviewVisibility_Hide" xml:space="preserve">
-    <value>پنهان</value>
-  </data>
-  <data name="ImagePreviewVisibility_Show" xml:space="preserve">
-    <value>نمایش</value>
-  </data>
   <data name="ImageViewerWindow_Open_image" xml:space="preserve">
     <value>باز کردن تصویر</value>
   </data>
@@ -1257,44 +1242,11 @@
   <data name="SupportedLanguage_Automatic" xml:space="preserve">
     <value>خودکار</value>
   </data>
-  <data name="TaskViewMode_ListView" xml:space="preserve">
-    <value>نمای فهرست</value>
-  </data>
-  <data name="TaskViewMode_ThumbnailView" xml:space="preserve">
-    <value>نمای بندانگشتی</value>
-  </data>
   <data name="TextDestination_CustomTextUploader" xml:space="preserve">
     <value>آپلود کننده متن سفارشی</value>
   </data>
   <data name="TextDestination_FileUploader" xml:space="preserve">
     <value>آپلود کننده فایل</value>
-  </data>
-  <data name="ThumbnailTitleLocation_Bottom" xml:space="preserve">
-    <value>پایین</value>
-  </data>
-  <data name="ThumbnailTitleLocation_Top" xml:space="preserve">
-    <value>بالا</value>
-  </data>
-  <data name="ThumbnailViewClickAction_Default" xml:space="preserve">
-    <value>پیش‌فرض</value>
-  </data>
-  <data name="ThumbnailViewClickAction_EditImage" xml:space="preserve">
-    <value>ویرایش تصویر</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenFile" xml:space="preserve">
-    <value>باز کردن فایل</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenFolder" xml:space="preserve">
-    <value>باز کردن پوشه</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenImageViewer" xml:space="preserve">
-    <value>باز کردن تصویر viewer</value>
-  </data>
-  <data name="ThumbnailViewClickAction_OpenURL" xml:space="preserve">
-    <value>باز کردن URL</value>
-  </data>
-  <data name="ThumbnailViewClickAction_Select" xml:space="preserve">
-    <value>انتخاب</value>
   </data>
   <data name="ToastClickAction_AnnotateImage" xml:space="preserve">
     <value>ویرایش تصویر</value>

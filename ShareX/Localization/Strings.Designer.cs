@@ -891,15 +891,6 @@ namespace ShareX.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Clear thumbnail view.
-        /// </summary>
-        public static string MainWindow_ClearThumbnailView {
-            get {
-                return ResourceManager.GetString("MainWindow_ClearThumbnailView", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Combine images.
         /// </summary>
         public static string MainWindow_CombineImages {
@@ -927,69 +918,6 @@ namespace ShareX.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Delete selected file....
-        /// </summary>
-        public static string MainWindow_DeleteSelectedFile {
-            get {
-                return ResourceManager.GetString("MainWindow_DeleteSelectedFile", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Delete selected item.
-        /// </summary>
-        public static string MainWindow_DeleteSelectedItem {
-            get {
-                return ResourceManager.GetString("MainWindow_DeleteSelectedItem", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Delete item remotely....
-        /// </summary>
-        public static string MainWindow_DeleteItemRemotely {
-            get {
-                return ResourceManager.GetString("MainWindow_DeleteItemRemotely", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Do you really want to delete this item remotely?.
-        /// </summary>
-        public static string MainWindow_DeleteItemRemotelyConfirmation {
-            get {
-                return ResourceManager.GetString("MainWindow_DeleteItemRemotelyConfirmation", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Remote deletion.
-        /// </summary>
-        public static string MainWindow_RemoteDeletion {
-            get {
-                return ResourceManager.GetString("MainWindow_RemoteDeletion", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The item was deleted remotely..
-        /// </summary>
-        public static string MainWindow_RemoteDeleteSucceeded {
-            get {
-                return ResourceManager.GetString("MainWindow_RemoteDeleteSucceeded", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to Failed to delete the item remotely..
-        /// </summary>
-        public static string MainWindow_RemoteDeleteFailed {
-            get {
-                return ResourceManager.GetString("MainWindow_RemoteDeleteFailed", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Deletion URL.
         /// </summary>
         public static string MainWindow_DeletionUrl {
@@ -1007,15 +935,6 @@ namespace ShareX.Localization {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Edit image....
-        /// </summary>
-        public static string MainWindow_EditImage {
-            get {
-                return ResourceManager.GetString("MainWindow_EditImage", resourceCulture);
-            }
-        }
-
         /// <summary>
         ///   Looks up a localized string similar to Edit in Photo editor....
         /// </summary>
@@ -1067,15 +986,6 @@ namespace ShareX.Localization {
         public static string MainWindow_FileNameWithExtension {
             get {
                 return ResourceManager.GetString("MainWindow_FileNameWithExtension", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to File path.
-        /// </summary>
-        public static string MainWindow_FilePath {
-            get {
-                return ResourceManager.GetString("MainWindow_FilePath", resourceCulture);
             }
         }
         
@@ -1139,15 +1049,6 @@ namespace ShareX.Localization {
         public static string MainWindow_Horizontally {
             get {
                 return ResourceManager.GetString("MainWindow_Horizontally", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Use a hotkey to capture or upload. Your results will appear here as thumbnails..
-        /// </summary>
-        public static string MainWindow_HotkeyHint {
-            get {
-                return ResourceManager.GetString("MainWindow_HotkeyHint", resourceCulture);
             }
         }
         
@@ -1278,15 +1179,6 @@ namespace ShareX.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to ShareX hotkeys.
-        /// </summary>
-        public static string MainWindow_ShareXHotkeys {
-            get {
-                return ResourceManager.GetString("MainWindow_ShareXHotkeys", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Shortened URL.
         /// </summary>
         public static string MainWindow_ShortenedUrl {
@@ -1377,15 +1269,6 @@ namespace ShareX.Localization {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Upload selected file.
-        /// </summary>
-        public static string MainWindow_UploadSelectedFile {
-            get {
-                return ResourceManager.GetString("MainWindow_UploadSelectedFile", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to URL.
         /// </summary>
         public static string MainWindow_Url {
@@ -1412,14 +1295,6 @@ namespace ShareX.Localization {
             }
         }
         
-        /// <summary>
-        ///   Looks up a localized string similar to Untitled task.
-        /// </summary>
-        public static string ThumbnailItemViewModel_UntitledTask {
-            get {
-                return ResourceManager.GetString("ThumbnailItemViewModel_UntitledTask", resourceCulture);
-            }
-        }
         public static string ApplicationSettingsWindow_WindowTitle {
             get {
                 return ResourceManager.GetString("ApplicationSettingsWindow_WindowTitle", resourceCulture);
@@ -1745,16 +1620,6 @@ namespace ShareX.Localization {
                 return ResourceManager.GetString("ApplicationSettingsWindow_ThumbnailView", resourceCulture);
             }
         }
-        public static string ApplicationSettingsWindow_ShowTitle {
-            get {
-                return ResourceManager.GetString("ApplicationSettingsWindow_ShowTitle", resourceCulture);
-            }
-        }
-        public static string ApplicationSettingsWindow_TitleLocationLabel {
-            get {
-                return ResourceManager.GetString("ApplicationSettingsWindow_TitleLocationLabel", resourceCulture);
-            }
-        }
         public static string ApplicationSettingsWindow_ThumbnailSizeLabel {
             get {
                 return ResourceManager.GetString("ApplicationSettingsWindow_ThumbnailSizeLabel", resourceCulture);
@@ -1763,11 +1628,6 @@ namespace ShareX.Localization {
         public static string ApplicationSettingsWindow_Reset {
             get {
                 return ResourceManager.GetString("ApplicationSettingsWindow_Reset", resourceCulture);
-            }
-        }
-        public static string ApplicationSettingsWindow_ThumbnailClickActionLabel {
-            get {
-                return ResourceManager.GetString("ApplicationSettingsWindow_ThumbnailClickActionLabel", resourceCulture);
             }
         }
         public static string ApplicationSettingsWindow_ClipboardFormats {
@@ -1843,11 +1703,6 @@ namespace ShareX.Localization {
         public static string ApplicationSettingsWindow_MaximumNumberOfTasksToSaveLabel {
             get {
                 return ResourceManager.GetString("ApplicationSettingsWindow_MaximumNumberOfTasksToSaveLabel", resourceCulture);
-            }
-        }
-        public static string ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup {
-            get {
-                return ResourceManager.GetString("ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup", resourceCulture);
             }
         }
         public static string ApplicationSettingsWindow_ShowRecentTasksInTrayMenu {
@@ -5008,35 +4863,17 @@ namespace ShareX.Localization {
         public static string IconPackPrompt_ModernDescription => ResourceManager.GetString("IconPackPrompt_ModernDescription", resourceCulture);
         public static string IconPackPrompt_Subtitle => ResourceManager.GetString("IconPackPrompt_Subtitle", resourceCulture);
         public static string IconPackPrompt_Title => ResourceManager.GetString("IconPackPrompt_Title", resourceCulture);
-        public static string ApplicationSettingsWindow_ListView => ResourceManager.GetString("ApplicationSettingsWindow_ListView", resourceCulture);
-        public static string ApplicationSettingsWindow_ShowColumns => ResourceManager.GetString("ApplicationSettingsWindow_ShowColumns", resourceCulture);
-        public static string ApplicationSettingsWindow_TaskViewModeLabel => ResourceManager.GetString("ApplicationSettingsWindow_TaskViewModeLabel", resourceCulture);
-        public static string MainWindow_ClearTaskList => ResourceManager.GetString("MainWindow_ClearTaskList", resourceCulture);
-        public static string MainWindow_SwitchToListView => ResourceManager.GetString("MainWindow_SwitchToListView", resourceCulture);
-        public static string MainWindow_SwitchToThumbnailView => ResourceManager.GetString("MainWindow_SwitchToThumbnailView", resourceCulture);
-        public static string TaskListView_Elapsed => ResourceManager.GetString("TaskListView_Elapsed", resourceCulture);
-        public static string TaskListView_Filename => ResourceManager.GetString("TaskListView_Filename", resourceCulture);
-        public static string TaskListView_History => ResourceManager.GetString("TaskListView_History", resourceCulture);
-        public static string TaskListView_InQueue => ResourceManager.GetString("TaskListView_InQueue", resourceCulture);
-        public static string TaskListView_Progress => ResourceManager.GetString("TaskListView_Progress", resourceCulture);
-        public static string TaskListView_Remaining => ResourceManager.GetString("TaskListView_Remaining", resourceCulture);
-        public static string TaskListView_Speed => ResourceManager.GetString("TaskListView_Speed", resourceCulture);
-        public static string TaskListView_Status => ResourceManager.GetString("TaskListView_Status", resourceCulture);
-        public static string TaskListView_URL => ResourceManager.GetString("TaskListView_URL", resourceCulture);
         public static string ApplicationSettingsWindow_CompactMode => ResourceManager.GetString("ApplicationSettingsWindow_CompactMode", resourceCulture);
         public static string ApplicationSettingsWindow_AlwaysExpandScrollBars => ResourceManager.GetString("ApplicationSettingsWindow_AlwaysExpandScrollBars", resourceCulture);
         public static string MainMenuBuilder_ScreenshotDelayJustOnce => ResourceManager.GetString("MainMenuBuilder_ScreenshotDelayJustOnce", resourceCulture);
-        public static string ApplicationSettingsWindow_ImagePreviewLabel => ResourceManager.GetString("ApplicationSettingsWindow_ImagePreviewLabel", resourceCulture);
         public static string ApplicationSettingsWindow_Spacing => ResourceManager.GetString("ApplicationSettingsWindow_Spacing", resourceCulture);
         public static string ApplicationSettingsWindow_SpacingCompact => ResourceManager.GetString("ApplicationSettingsWindow_SpacingCompact", resourceCulture);
         public static string ApplicationSettingsWindow_SpacingDefault => ResourceManager.GetString("ApplicationSettingsWindow_SpacingDefault", resourceCulture);
         public static string ApplicationSettingsWindow_SpacingMenusLabel => ResourceManager.GetString("ApplicationSettingsWindow_SpacingMenusLabel", resourceCulture);
         public static string ApplicationSettingsWindow_SpacingMenus => ResourceManager.GetString("ApplicationSettingsWindow_SpacingMenus", resourceCulture);
         public static string ApplicationSettingsWindow_SpacingPreviewLabel => ResourceManager.GetString("ApplicationSettingsWindow_SpacingPreviewLabel", resourceCulture);
-        public static string ApplicationSettingsWindow_SpacingSidebar => ResourceManager.GetString("ApplicationSettingsWindow_SpacingSidebar", resourceCulture);
         public static string ApplicationSettingsWindow_SpacingToolMenus => ResourceManager.GetString("ApplicationSettingsWindow_SpacingToolMenus", resourceCulture);
         public static string ApplicationSettingsWindow_SpacingSettingsWindowsLabel => ResourceManager.GetString("ApplicationSettingsWindow_SpacingSettingsWindowsLabel", resourceCulture);
-        public static string ApplicationSettingsWindow_SpacingSidebarLabel => ResourceManager.GetString("ApplicationSettingsWindow_SpacingSidebarLabel", resourceCulture);
         public static string ApplicationSettingsWindow_SpacingToolMenusLabel => ResourceManager.GetString("ApplicationSettingsWindow_SpacingToolMenusLabel", resourceCulture);
         public static string TaskSettingsWindow_NativeRecorderHDRToneMapping => ResourceManager.GetString("TaskSettingsWindow_NativeRecorderHDRToneMapping", resourceCulture);
         public static string ApplicationSettingsWindow_ShowFileDeleteConfirmation => ResourceManager.GetString("ApplicationSettingsWindow_ShowFileDeleteConfirmation", resourceCulture);
@@ -5045,7 +4882,6 @@ namespace ShareX.Localization {
         public static string TaskSettingsWindow_UseCustomToolbarButtonSize => ResourceManager.GetString("TaskSettingsWindow_UseCustomToolbarButtonSize", resourceCulture);
         public static string TaskSettingsWindow_MouseWheel => ResourceManager.GetString("TaskSettingsWindow_MouseWheel", resourceCulture);
         public static string TaskSettingsWindow_MouseWheelTooltip => ResourceManager.GetString("TaskSettingsWindow_MouseWheelTooltip", resourceCulture);
-        public static string ApplicationSettingsWindow_ImagePreviewLocationLabel => ResourceManager.GetString("ApplicationSettingsWindow_ImagePreviewLocationLabel", resourceCulture);
         public static string TaskSettingsWindow_Monitor => ResourceManager.GetString("TaskSettingsWindow_Monitor", resourceCulture);
         public static string TaskSettingsWindow_ToastMonitorNotConnected0 => ResourceManager.GetString("TaskSettingsWindow_ToastMonitorNotConnected0", resourceCulture);
         public static string TaskSettingsWindow_ToastMonitorScreen0123 => ResourceManager.GetString("TaskSettingsWindow_ToastMonitorScreen0123", resourceCulture);
@@ -5137,5 +4973,37 @@ namespace ShareX.Localization {
         public static string ActionsToolbarWindow_Settings => ResourceManager.GetString("ActionsToolbarWindow_Settings", resourceCulture);
         public static string MainMenuBuilder_CapturePanel => ResourceManager.GetString("MainMenuBuilder_CapturePanel", resourceCulture);
         public static string SettingsWindow_ShowCapturePanelAtStartup => ResourceManager.GetString("SettingsWindow_ShowCapturePanelAtStartup", resourceCulture);
+        public static string MainWindow_CaptureHint => ResourceManager.GetString("MainWindow_CaptureHint", resourceCulture);
+        public static string MainWindow_CaptureHintHotkey => ResourceManager.GetString("MainWindow_CaptureHintHotkey", resourceCulture);
+        public static string MainWindow_CaptureOptions => ResourceManager.GetString("MainWindow_CaptureOptions", resourceCulture);
+        public static string MainWindow_CaptureRegion => ResourceManager.GetString("MainWindow_CaptureRegion", resourceCulture);
+        public static string MainWindow_CopyFilePath => ResourceManager.GetString("MainWindow_CopyFilePath", resourceCulture);
+        public static string MainWindow_Date => ResourceManager.GetString("MainWindow_Date", resourceCulture);
+        public static string MainWindow_Delete => ResourceManager.GetString("MainWindow_Delete", resourceCulture);
+        public static string MainWindow_Dimensions => ResourceManager.GetString("MainWindow_Dimensions", resourceCulture);
+        public static string MainWindow_Edit => ResourceManager.GetString("MainWindow_Edit", resourceCulture);
+        public static string MainWindow_FilterAll => ResourceManager.GetString("MainWindow_FilterAll", resourceCulture);
+        public static string MainWindow_FilterImages => ResourceManager.GetString("MainWindow_FilterImages", resourceCulture);
+        public static string MainWindow_FilterOtherFiles => ResourceManager.GetString("MainWindow_FilterOtherFiles", resourceCulture);
+        public static string MainWindow_FilterVideos => ResourceManager.GetString("MainWindow_FilterVideos", resourceCulture);
+        public static string MainWindow_HoursAgo => ResourceManager.GetString("MainWindow_HoursAgo", resourceCulture);
+        public static string MainWindow_JustNow => ResourceManager.GetString("MainWindow_JustNow", resourceCulture);
+        public static string MainWindow_MinutesAgo => ResourceManager.GetString("MainWindow_MinutesAgo", resourceCulture);
+        public static string MainWindow_More => ResourceManager.GetString("MainWindow_More", resourceCulture);
+        public static string MainWindow_NewCapture => ResourceManager.GetString("MainWindow_NewCapture", resourceCulture);
+        public static string MainWindow_NoCapturesYet => ResourceManager.GetString("MainWindow_NoCapturesYet", resourceCulture);
+        public static string MainWindow_NoMatchingCaptures => ResourceManager.GetString("MainWindow_NoMatchingCaptures", resourceCulture);
+        public static string MainWindow_RemoveFromList => ResourceManager.GetString("MainWindow_RemoveFromList", resourceCulture);
+        public static string MainWindow_SearchCaptures => ResourceManager.GetString("MainWindow_SearchCaptures", resourceCulture);
+        public static string MainWindow_SelectCaptureHint => ResourceManager.GetString("MainWindow_SelectCaptureHint", resourceCulture);
+        public static string MainWindow_Settings => ResourceManager.GetString("MainWindow_Settings", resourceCulture);
+        public static string MainWindow_Share => ResourceManager.GetString("MainWindow_Share", resourceCulture);
+        public static string MainWindow_ShowCapturePanel => ResourceManager.GetString("MainWindow_ShowCapturePanel", resourceCulture);
+        public static string MainWindow_ShowInFolder => ResourceManager.GetString("MainWindow_ShowInFolder", resourceCulture);
+        public static string MainWindow_Size => ResourceManager.GetString("MainWindow_Size", resourceCulture);
+        public static string MainWindow_UntitledCapture => ResourceManager.GetString("MainWindow_UntitledCapture", resourceCulture);
+        public static string MainWindow_Yesterday => ResourceManager.GetString("MainWindow_Yesterday", resourceCulture);
+        public static string MainWindow_CopyAs => ResourceManager.GetString("MainWindow_CopyAs", resourceCulture);
+        public static string MainWindow_OpenLink => ResourceManager.GetString("MainWindow_OpenLink", resourceCulture);
     }
 }

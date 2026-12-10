@@ -526,12 +526,6 @@
   <data name="ApplicationSettingsWindow_Icons" xml:space="preserve">
     <value>סמלים</value>
   </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLabel" xml:space="preserve">
-    <value>נראות התצוגה המקדימה של תמונה:</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ImagePreviewLocationLabel" xml:space="preserve">
-    <value>מיקום התצוגה המקדימה של תמונה:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ImagePrintSettings" xml:space="preserve">
     <value>הגדרות הדפסת תמונה...</value>
   </data>
@@ -564,9 +558,6 @@
   </data>
   <data name="ApplicationSettingsWindow_Light" xml:space="preserve">
     <value>בהיר</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ListView" xml:space="preserve">
-    <value>תצוגת רשימה</value>
   </data>
   <data name="ApplicationSettingsWindow_MainWindow" xml:space="preserve">
     <value>חלון ראשי</value>
@@ -691,9 +682,6 @@
   <data name="ApplicationSettingsWindow_ShowClipboardContentViewer" xml:space="preserve">
     <value>הצג את מציג תוכן הלוח</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowColumns" xml:space="preserve">
-    <value>הצג עמודות</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowEditWithShareXButtonInWindowsExplorerContextMenu" xml:space="preserve">
     <value>הצג את כפתור "ערוך בעורך התמונה של ShareX" בתפריט ההקשר של סייר הקבצים</value>
   </data>
@@ -718,17 +706,11 @@
   <data name="ApplicationSettingsWindow_ShowProgressInTrayIcon" xml:space="preserve">
     <value>הצג התקדמות בסמל המגש</value>
   </data>
-  <data name="ApplicationSettingsWindow_ShowRecentTasksInMainWindowOnStartup" xml:space="preserve">
-    <value>בעת עלייה הצג משימות  אחרונות בחלון הראשי</value>
-  </data>
   <data name="ApplicationSettingsWindow_ShowRecentTasksInTrayMenu" xml:space="preserve">
     <value>הצג משימות אחרונות בתפריט המגש</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowShareXInSendToMenu" xml:space="preserve">
     <value>הצג את ShareX בתפריט "שלח אל"</value>
-  </data>
-  <data name="ApplicationSettingsWindow_ShowTitle" xml:space="preserve">
-    <value>הצג כותרת</value>
   </data>
   <data name="ApplicationSettingsWindow_ShowTrayIcon" xml:space="preserve">
     <value>הצג סמל מגש</value>
@@ -760,12 +742,6 @@
   <data name="ApplicationSettingsWindow_SpacingSettingsWindowsLabel" xml:space="preserve">
     <value>חלונות הגדרות:</value>
   </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebar" xml:space="preserve">
-    <value>סרגל צד</value>
-  </data>
-  <data name="ApplicationSettingsWindow_SpacingSidebarLabel" xml:space="preserve">
-    <value>סרגל צד:</value>
-  </data>
   <data name="ApplicationSettingsWindow_SpacingToolMenus" xml:space="preserve">
     <value>תפריטי כלים</value>
   </data>
@@ -781,9 +757,6 @@
   <data name="ApplicationSettingsWindow_SubFolderPatternLabel" xml:space="preserve">
     <value>תבנית תיקיית משנה:</value>
   </data>
-  <data name="ApplicationSettingsWindow_TaskViewModeLabel" xml:space="preserve">
-    <value>מצב תצוגת משימות:</value>
-  </data>
   <data name="ApplicationSettingsWindow_Theme" xml:space="preserve">
     <value>ערכת נושא</value>
   </data>
@@ -793,17 +766,11 @@
   <data name="ApplicationSettingsWindow_TheseFormatsAppearUnderTheCopySubmenuInTheMainWindowContextMenu" xml:space="preserve">
     <value>תבניות אלה מופיעות בתפריט המשנה „העתקה” שבתפריט ההקשר של החלון הראשי.</value>
   </data>
-  <data name="ApplicationSettingsWindow_ThumbnailClickActionLabel" xml:space="preserve">
-    <value>פעולה בעת לחיצה על תמונה ממוזערת:</value>
-  </data>
   <data name="ApplicationSettingsWindow_ThumbnailSizeLabel" xml:space="preserve">
     <value>גודל תמונה ממוזערת:</value>
   </data>
   <data name="ApplicationSettingsWindow_ThumbnailView" xml:space="preserve">
     <value>תצוגת תמונה ממוזערת</value>
-  </data>
-  <data name="ApplicationSettingsWindow_TitleLocationLabel" xml:space="preserve">
-    <value>מיקום כותרת:</value>
   </data>
   <data name="ApplicationSettingsWindow_TopCenter" xml:space="preserve">
     <value>מרכז למעלה</value>
@@ -1535,12 +1502,6 @@
   <data name="MainWindow_BeautifyImage" xml:space="preserve">
     <value>ייפוי תמונה</value>
   </data>
-  <data name="MainWindow_ClearTaskList" xml:space="preserve">
-    <value>נקה רשימת משימות</value>
-  </data>
-  <data name="MainWindow_ClearThumbnailView" xml:space="preserve">
-    <value>נקה תצוגת תמונות ממוזערות</value>
-  </data>
   <data name="MainWindow_CombineImages" xml:space="preserve">
     <value>שילוב תמונות</value>
   </data>
@@ -1550,26 +1511,11 @@
   <data name="MainWindow_Copy" xml:space="preserve">
     <value>העתק</value>
   </data>
-  <data name="MainWindow_DeleteItemRemotely" xml:space="preserve">
-    <value>מחיקת הפריט מרחוק...</value>
-  </data>
-  <data name="MainWindow_DeleteItemRemotelyConfirmation" xml:space="preserve">
-    <value>האם באמת למחוק את הפריט הזה מרחוק?</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedFile" xml:space="preserve">
-    <value>מחק קובץ נבחר...</value>
-  </data>
-  <data name="MainWindow_DeleteSelectedItem" xml:space="preserve">
-    <value>מחק פריט נבחר</value>
-  </data>
   <data name="MainWindow_DeletionUrl" xml:space="preserve">
     <value>קישור הסרה</value>
   </data>
   <data name="MainWindow_DownloadSelectedUrl" xml:space="preserve">
     <value>הורד כתובת URL נבחרת</value>
-  </data>
-  <data name="MainWindow_EditImage" xml:space="preserve">
-    <value>ערוך תמונה</value>
   </data>
   <data name="MainWindow_EditImageInPhotoEditor" xml:space="preserve">
     <value>ערוך בעורך התמונות...</value>
@@ -1585,9 +1531,6 @@
   </data>
   <data name="MainWindow_FileNameWithExtension" xml:space="preserve">
     <value>שם קובץ עם סיומת</value>
-  </data>
-  <data name="MainWindow_FilePath" xml:space="preserve">
-    <value>נתיב קובץ</value>
   </data>
   <data name="MainWindow_FilesDroppedUploadDescription" xml:space="preserve">
     <value>קבצים שיושלכו כאן יועלו באמצעות ShareX.</value>
@@ -1609,9 +1552,6 @@
   </data>
   <data name="MainWindow_Horizontally" xml:space="preserve">
     <value>אופקית</value>
-  </data>
-  <data name="MainWindow_HotkeyHint" xml:space="preserve">
-    <value>השתמש במקש קיצור כדי ללכוד או להעלות. התוצאות יופיעו כאן כתמונות ממוזערות.</value>
   </data>
   <data name="MainWindow_HtmlImage" xml:space="preserve">
     <value>תמונת HTML</value>
@@ -1658,23 +1598,11 @@
   <data name="MainWindow_ReleaseToUploadText" xml:space="preserve">
     <value>שחרר כדי להעלות טקסט</value>
   </data>
-  <data name="MainWindow_RemoteDeleteFailed" xml:space="preserve">
-    <value>מחיקת הפריט מרחוק נכשלה.</value>
-  </data>
-  <data name="MainWindow_RemoteDeleteSucceeded" xml:space="preserve">
-    <value>הפריט נמחק מרחוק.</value>
-  </data>
-  <data name="MainWindow_RemoteDeletion" xml:space="preserve">
-    <value>מחיקה מרחוק</value>
-  </data>
   <data name="MainWindow_ResizeImage" xml:space="preserve">
     <value>שינוי גודל התמונה...</value>
   </data>
   <data name="MainWindow_RunAction" xml:space="preserve">
     <value>הפעל פעולה</value>
-  </data>
-  <data name="MainWindow_ShareXHotkeys" xml:space="preserve">
-    <value>מקשי קיצור של ShareX</value>
   </data>
   <data name="MainWindow_ShortenedUrl" xml:space="preserve">
     <value>קישור מקוצר</value>
@@ -1690,12 +1618,6 @@
   </data>
   <data name="MainWindow_StopUpload" xml:space="preserve">
     <value>עצור העלאה</value>
-  </data>
-  <data name="MainWindow_SwitchToListView" xml:space="preserve">
-    <value>עבור לתצוגת רשימה</value>
-  </data>
-  <data name="MainWindow_SwitchToThumbnailView" xml:space="preserve">
-    <value>עבור לתצוגת תמונות ממוזערות</value>
   </data>
   <data name="MainWindow_Text" xml:space="preserve">
     <value>טקסט</value>
@@ -1717,9 +1639,6 @@
   </data>
   <data name="MainWindow_TrimVideo" xml:space="preserve">
     <value>חיתוך וידאו...</value>
-  </data>
-  <data name="MainWindow_UploadSelectedFile" xml:space="preserve">
-    <value>העלה קובץ נבחר</value>
   </data>
   <data name="MainWindow_Url" xml:space="preserve">
     <value>קישור</value>
@@ -1984,33 +1903,6 @@
   </data>
   <data name="TaskHelpers_ToggleHotkeys_Hotkeys_enabled_" xml:space="preserve">
     <value>קיצורי מקשים פעילים.</value>
-  </data>
-  <data name="TaskListView_Elapsed" xml:space="preserve">
-    <value>חלפו</value>
-  </data>
-  <data name="TaskListView_Filename" xml:space="preserve">
-    <value>שם קובץ</value>
-  </data>
-  <data name="TaskListView_History" xml:space="preserve">
-    <value>היסטוריה</value>
-  </data>
-  <data name="TaskListView_InQueue" xml:space="preserve">
-    <value>בתור</value>
-  </data>
-  <data name="TaskListView_Progress" xml:space="preserve">
-    <value>התקדמות</value>
-  </data>
-  <data name="TaskListView_Remaining" xml:space="preserve">
-    <value>נותרו</value>
-  </data>
-  <data name="TaskListView_Speed" xml:space="preserve">
-    <value>מהירות</value>
-  </data>
-  <data name="TaskListView_Status" xml:space="preserve">
-    <value>סטטוס</value>
-  </data>
-  <data name="TaskListView_URL" xml:space="preserve">
-    <value>קישור</value>
   </data>
   <data name="TaskManager_UploadCompletedURL" xml:space="preserve">
     <value>ההעלאה הושלמה. כתובת URL: {0}</value>
@@ -2929,9 +2821,6 @@
   </data>
   <data name="ThisFeatureWillNotWorkWhenDisableUploadOptionIsEnabled" xml:space="preserve">
     <value>תכונה זו לא תעבוד כאשר האפשרות "השבת העלאה" פעילה!</value>
-  </data>
-  <data name="ThumbnailItemViewModel_UntitledTask" xml:space="preserve">
-    <value>משימה ללא כותרת</value>
   </data>
   <data name="URLUploadWindow_Cancel" xml:space="preserve">
     <value>ביטול</value>
