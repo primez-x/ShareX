@@ -583,6 +583,7 @@ public partial class RegionCaptureWindow : Window
             // another window would take the keyboard from the active window.
             if (_pointerInside)
             {
+                TakeForeground();
                 Activate();
                 Focus();
                 _regionInputSurface.Focus();
@@ -2488,6 +2489,20 @@ public partial class RegionCaptureWindow : Window
         }
 
         Close();
+    }
+
+    // Windows lets a process take the foreground only when the process sent the last input. After a shortcut that the
+    // keyboard hook takes, such as Win+Shift+S, the last input came from the user's app, so the window stayed behind.
+    private void TakeForeground()
+    {
+        IntPtr handle = TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
+        if (!OperatingSystem.IsWindows() || handle == IntPtr.Zero || NativeMethods.SetForegroundWindow(handle))
+        {
+            return;
+        }
+
+        WindowsHotkeyHost.SendUnassignedKeyPress();
+        NativeMethods.SetForegroundWindow(handle);
     }
 
     private void DisableWindowTransitions()

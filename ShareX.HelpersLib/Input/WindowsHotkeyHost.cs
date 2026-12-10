@@ -219,7 +219,11 @@ public sealed class WindowsHotkeyHost : IHotkeyHost
         return modifiers;
     }
 
-    private static void SendUnassignedKeyPress()
+    /// <summary>
+    /// Presses a key that no app uses. The press makes this process the source of the last input, which Windows requires
+    /// before a process can take the foreground, and stops Start from opening when Win goes up.
+    /// </summary>
+    public static void SendUnassignedKeyPress()
     {
         const VirtualKeyCode unassignedKey = (VirtualKeyCode)0xE8;
         InputManager input = new();
