@@ -525,7 +525,8 @@ public sealed class ThumbnailLoader : IDisposable
         double scale = Math.Min((double)maxWidth / source.Width, (double)maxHeight / source.Height);
         int targetW = Math.Max(1, (int)Math.Round(source.Width * scale));
         int targetH = Math.Max(1, (int)Math.Round(source.Height * scale));
-        return SkiaImageHelpers.ResizeImage(source, targetW, targetH);
+        SkiaSharp.SKImageInfo info = new(targetW, targetH, source.ColorType, source.AlphaType, source.ColorSpace);
+        return source.Resize(info, new SkiaSharp.SKSamplingOptions(SkiaSharp.SKCubicResampler.Mitchell)) ?? source.Copy();
     }
 
     private AvaloniaBitmap? TryGetCachedBitmap(CacheKey key)

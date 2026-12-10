@@ -140,7 +140,8 @@ public partial class NotificationWindow : Window
                 double scale = Math.Min(maxWidth / config.Image.Width, maxHeight / config.Image.Height);
                 int targetW = Math.Max(1, (int)Math.Round(config.Image.Width * scale));
                 int targetH = Math.Max(1, (int)Math.Round(config.Image.Height * scale));
-                preScaledPreview = SkiaImageHelpers.ResizeImage(config.Image, targetW, targetH);
+                SkiaSharp.SKImageInfo info = new(targetW, targetH, config.Image.ColorType, config.Image.AlphaType, config.Image.ColorSpace);
+                preScaledPreview = config.Image.Resize(info, new SkiaSharp.SKSamplingOptions(SkiaSharp.SKCubicResampler.Mitchell));
             }
         }
 
