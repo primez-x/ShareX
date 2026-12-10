@@ -709,14 +709,18 @@ namespace ShareX
         /// Asks before deleting local files unless the user turned the confirmation off with "Don't remind me again"
         /// (it can be turned back on in Application settings).
         /// </summary>
-        public static bool ConfirmFileDelete()
+        public static bool ConfirmFileDelete(int fileCount = 1)
         {
             if (!ApplicationState.Settings.ShowFileDeleteConfirmation)
             {
                 return true;
             }
 
-            MessageBoxResult result = MessageBox.Show(Strings.MainForm_tsmiDeleteSelectedFile_Click_Do_you_really_want_to_delete_this_file_,
+            string message = fileCount == 1
+                ? Strings.MainForm_tsmiDeleteSelectedFile_Click_Do_you_really_want_to_delete_this_file_
+                : string.Format(Strings.FileDeleteConfirmation_DeleteFiles, fileCount);
+
+            MessageBoxResult result = MessageBox.Show(message,
                 "ShareX - " + Strings.MainForm_tsmiDeleteSelectedFile_Click_File_delete_confirmation,
                 MessageBoxButtons.YesNo, Strings.FileDeleteConfirmation_DontRemindAgain, out bool dontRemindAgain);
 

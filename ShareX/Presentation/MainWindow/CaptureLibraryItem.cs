@@ -32,6 +32,7 @@ using ShareX.Localization;
 using System;
 using System.Globalization;
 using System.IO;
+using System.Runtime.CompilerServices;
 
 namespace ShareX;
 
@@ -41,6 +42,7 @@ namespace ShareX;
 internal sealed class CaptureLibraryItem : ThumbnailGalleryItem
 {
     private string? _taskFilePath;
+    private bool _isCombineTarget;
 
     public CaptureLibraryItem(HistoryItem history, int thumbnailWidth, int thumbnailHeight) : base(thumbnailWidth, thumbnailHeight)
     {
@@ -58,6 +60,24 @@ internal sealed class CaptureLibraryItem : ThumbnailGalleryItem
     public bool IsTask => Task != null;
     public override string? FilePath => History != null ? History.FilePath : Task?.Info?.FilePath;
     public bool IsImage => FileHelpers.IsImageFile(FilePath);
+
+    /// <summary>
+    /// The file path, or the task while the task has no file. The selection keeps the key, so a selected file stays selected
+    /// when the card is replaced, for example when a task card becomes a history card.
+    /// </summary>
+    public string? SelectionKey => !string.IsNullOrEmpty(FilePath) ? FilePath : Task != null ? "task:" + RuntimeHelpers.GetHashCode(Task) : null;
+
+    /// <summary>True while another image card is dragged over this card, so the card shows the combine drop zones.</summary>
+    public bool IsCombineTarget
+    {
+        get => _isCombineTarget;
+        set
+        {
+            if (_isCombineTarget == value) return;
+            _isCombineTarget = value;
+            OnPropertyChanged();
+        }
+    }
     public DateTime DateTime => History?.DateTime ?? Task?.Info?.TaskStartTime ?? DateTime.MinValue;
 
     /// <summary>The task information, or task information made from the history item, so the item actions work on both.</summary>

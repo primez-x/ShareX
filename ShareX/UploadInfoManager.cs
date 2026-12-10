@@ -151,9 +151,11 @@ namespace ShareX
 
         public void CopyFile()
         {
-            if (IsItemSelected && SelectedItem.IsFileExist)
+            if (IsItemSelected)
             {
-                if (ClipboardHelpers.CopyFile(SelectedItem.Info.FilePath))
+                string[] files = SelectedItems.Where(x => x.IsFileExist).Select(x => x.Info.FilePath).ToArray();
+
+                if (files.Length > 0 && ClipboardHelpers.CopyFile(files))
                 {
                     TaskHelpers.PlayNotificationSoundAsync(NotificationSound.ActionCompleted);
                 }
@@ -173,7 +175,8 @@ namespace ShareX
 
         public void CopyImageOrFile()
         {
-            if (IsItemSelected && SelectedItem.IsImageFile) CopyImage();
+            // One image copies as an image. Several captures copy as files.
+            if (IsItemSelected && SelectedItems.Length == 1 && SelectedItem.IsImageFile) CopyImage();
             else CopyFile();
         }
 
@@ -389,6 +392,19 @@ namespace ShareX
                 if (imageFiles.Length > 0)
                 {
                     TaskHelpers.OpenImageResizer(imageFiles);
+                }
+            }
+        }
+
+        public void CombineImages(ImageOrientation orientation)
+        {
+            if (IsItemSelected)
+            {
+                string[] imageFiles = SelectedItems.Where(x => x.IsImageFile).Select(x => x.Info.FilePath).ToArray();
+
+                if (imageFiles.Length > 1)
+                {
+                    TaskHelpers.CombineImages(imageFiles, orientation);
                 }
             }
         }

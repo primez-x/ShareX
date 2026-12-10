@@ -5005,5 +5005,7 @@ namespace ShareX.Localization {
         public static string MainWindow_Yesterday => ResourceManager.GetString("MainWindow_Yesterday", resourceCulture);
         public static string MainWindow_CopyAs => ResourceManager.GetString("MainWindow_CopyAs", resourceCulture);
         public static string MainWindow_OpenLink => ResourceManager.GetString("MainWindow_OpenLink", resourceCulture);
+        public static string FileDeleteConfirmation_DeleteFiles => ResourceManager.GetString("FileDeleteConfirmation_DeleteFiles", resourceCulture);
+        public static string MainWindow_CapturesSelected => ResourceManager.GetString("MainWindow_CapturesSelected", resourceCulture);
     }
 }

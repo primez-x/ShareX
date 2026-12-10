@@ -117,6 +117,26 @@
             <Setter Property="Background" Value="{DynamicResource ShareX.Brush.Control.Background.Hover}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ShareX.Brush.Accent.Start}"/>
         </Style>
+        <Style Selector="Border.combine-drop-zone">
+            <Setter Property="Background" Value="#CC2B2B2B"/>
+        </Style>
+        <!-- The label and icon colors are set on the TextBlock and IconPresenter themselves, which the global
+             TextBlock style would otherwise override, and follow the accent fill while dragging over. -->
+        <Style Selector="Border.combine-drop-zone TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Border.combine-drop-zone controls|IconPresenter">
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style Selector="Border.combine-drop-zone.drag-over">
+            <Setter Property="Background" Value="{DynamicResource ShareX.Brush.Accent.Start}"/>
+        </Style>
+        <Style Selector="Border.combine-drop-zone.drag-over TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource ShareX.Brush.Accent.Foreground}"/>
+        </Style>
+        <Style Selector="Border.combine-drop-zone.drag-over controls|IconPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource ShareX.Brush.Accent.Foreground}"/>
+        </Style>
 
         <!-- Preview pane -->
         <Style Selector="TextBlock.detail-label">
@@ -392,8 +412,9 @@
                                     </ItemsControl.ItemsPanel>
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate DataType="local:CaptureLibraryItem">
-                                            <Button Classes="capture-card"
+                                            <local:CaptureCard Classes="capture-card"
                                                     Classes.selected="{Binding IsSelected}"
+                                                    IsSelected="{Binding IsSelected}"
                                                     AutomationProperties.Name="{Binding FileName}"
                                                     ToolTip.Tip="{Binding FilePath}"
                                                     AttachedToVisualTree="OnCardAttached"
@@ -458,6 +479,62 @@
                                                                          Maximum="100"
                                                                          Height="5"
                                                                          VerticalAlignment="Bottom"/>
+                                                            <Border IsVisible="{Binding IsCombineTarget}"
+                                                                    Background="#E61B1B1B"
+                                                                    CornerRadius="4"
+                                                                    Padding="6">
+                                                                <Grid RowDefinitions="Auto,*" RowSpacing="6">
+                                                                    <TextBlock Text="{x:Static res:Strings.MainWindow_CombineImages}"
+                                                                               Foreground="White"
+                                                                               FontWeight="SemiBold"
+                                                                               TextAlignment="Center"/>
+                                                                    <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="6">
+                                                                        <Border Classes="combine-drop-zone"
+                                                                                Tag="Horizontal"
+                                                                                BorderBrush="{DynamicResource ShareX.Brush.Accent.Border}"
+                                                                                BorderThickness="1"
+                                                                                CornerRadius="4"
+                                                                                DragDrop.AllowDrop="True"
+                                                                                DragDrop.DragEnter="OnCombineImagesDragEnter"
+                                                                                DragDrop.DragLeave="OnCombineImagesDragLeave"
+                                                                                DragDrop.DragOver="OnCombineImagesDragOver"
+                                                                                DragDrop.Drop="OnCombineImagesDrop">
+                                                                            <StackPanel HorizontalAlignment="Center"
+                                                                                        VerticalAlignment="Center"
+                                                                                        Spacing="3">
+                                                                                <controls:IconPresenter Icon="{x:Static icons:AppIcons.Columns}"
+                                                                                                        FontSize="20"
+                                                                                                        HorizontalAlignment="Center"/>
+                                                                                <TextBlock Text="{x:Static res:Strings.MainWindow_Horizontal}"
+                                                                                           FontSize="11"
+                                                                                           TextAlignment="Center"/>
+                                                                            </StackPanel>
+                                                                        </Border>
+                                                                        <Border Grid.Column="1"
+                                                                                Classes="combine-drop-zone"
+                                                                                Tag="Vertical"
+                                                                                BorderBrush="{DynamicResource ShareX.Brush.Accent.Border}"
+                                                                                BorderThickness="1"
+                                                                                CornerRadius="4"
+                                                                                DragDrop.AllowDrop="True"
+                                                                                DragDrop.DragEnter="OnCombineImagesDragEnter"
+                                                                                DragDrop.DragLeave="OnCombineImagesDragLeave"
+                                                                                DragDrop.DragOver="OnCombineImagesDragOver"
+                                                                                DragDrop.Drop="OnCombineImagesDrop">
+                                                                            <StackPanel HorizontalAlignment="Center"
+                                                                                        VerticalAlignment="Center"
+                                                                                        Spacing="3">
+                                                                                <controls:IconPresenter Icon="{x:Static icons:AppIcons.Rows}"
+                                                                                                        FontSize="20"
+                                                                                                        HorizontalAlignment="Center"/>
+                                                                                <TextBlock Text="{x:Static res:Strings.MainWindow_Vertical}"
+                                                                                           FontSize="11"
+                                                                                           TextAlignment="Center"/>
+                                                                            </StackPanel>
+                                                                        </Border>
+                                                                    </Grid>
+                                                                </Grid>
+                                                            </Border>
                                                         </Grid>
                                                     </Border>
                                                     <TextBlock Text="{Binding FileName}"
@@ -472,7 +549,7 @@
                                                                TextTrimming="CharacterEllipsis"
                                                                MaxLines="1"/>
                                                 </StackPanel>
-                                            </Button>
+                                            </local:CaptureCard>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
@@ -566,13 +643,13 @@
                                 </StackPanel>
 
                                 <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="6">
-                                    <TextBlock Classes="detail-label" Text="{x:Static res:Strings.MainWindow_Date}"/>
+                                    <TextBlock x:Name="PreviewDateLabel" Classes="detail-label" Text="{x:Static res:Strings.MainWindow_Date}"/>
                                     <TextBlock x:Name="PreviewDate" Grid.Column="1" Classes="detail-value"/>
                                     <TextBlock x:Name="PreviewDimensionsLabel" Grid.Row="1" Classes="detail-label" Text="{x:Static res:Strings.MainWindow_Dimensions}"/>
                                     <TextBlock x:Name="PreviewDimensions" Grid.Row="1" Grid.Column="1" Classes="detail-value"/>
                                     <TextBlock x:Name="PreviewSizeLabel" Grid.Row="2" Classes="detail-label" Text="{x:Static res:Strings.MainWindow_Size}"/>
                                     <TextBlock x:Name="PreviewSize" Grid.Row="2" Grid.Column="1" Classes="detail-value"/>
-                                    <TextBlock Grid.Row="3" Classes="detail-label" Text="{x:Static res:Strings.MainWindow_Folder}"/>
+                                    <TextBlock x:Name="PreviewFolderLabel" Grid.Row="3" Classes="detail-label" Text="{x:Static res:Strings.MainWindow_Folder}"/>
                                     <TextBlock x:Name="PreviewFolder" Grid.Row="3" Grid.Column="1" Classes="detail-value"/>
                                 </Grid>
 
@@ -631,6 +708,14 @@
                                         <StackPanel Orientation="Horizontal" Spacing="7">
                                             <controls:IconPresenter Icon="{x:Static icons:AppIcons.Share}"/>
                                             <TextBlock Text="{x:Static res:Strings.MainWindow_Share}"/>
+                                        </StackPanel>
+                                    </Button>
+                                    <Button x:Name="CombineButton" Classes="preview-action"
+                                            AutomationProperties.Name="{x:Static res:Strings.MainWindow_CombineImagesDialog}"
+                                            Click="OnCombineClick">
+                                        <StackPanel Orientation="Horizontal" Spacing="7">
+                                            <controls:IconPresenter Icon="{x:Static icons:AppIcons.Combine}"/>
+                                            <TextBlock Text="{x:Static res:Strings.MainWindow_CombineImagesDialog}"/>
                                         </StackPanel>
                                     </Button>
                                     <Button x:Name="DeleteButton" Classes="preview-action"

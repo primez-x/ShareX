@@ -1079,6 +1079,9 @@
   <data name="FailedToSaveSettings" xml:space="preserve">
     <value>Failed to save settings</value>
   </data>
+  <data name="FileDeleteConfirmation_DeleteFiles" xml:space="preserve">
+    <value>Do you really want to delete these {0} files?</value>
+  </data>
   <data name="FileDeleteConfirmation_DontRemindAgain" xml:space="preserve">
     <value>Don't remind me again</value>
   </data>
@@ -1580,6 +1583,9 @@ Use Print Screen for ShareX instead? You can change this later in ShareX Setting
   </data>
   <data name="MainWindow_CaptureRegion" xml:space="preserve">
     <value>Capture region</value>
+  </data>
+  <data name="MainWindow_CapturesSelected" xml:space="preserve">
+    <value>{0} captures selected</value>
   </data>
   <data name="MainWindow_CombineImages" xml:space="preserve">
     <value>Combine images</value>
