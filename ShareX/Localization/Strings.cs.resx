@@ -127,14 +127,8 @@
   <data name="ActionsToolbarEditorWindow_Separator" xml:space="preserve">
     <value>Oddělovač</value>
   </data>
-  <data name="ActionsToolbarEditorWindow_Title" xml:space="preserve">
-    <value>ShareX – Upravit panel nástrojů akcí</value>
-  </data>
   <data name="ActionsToolbarWindow_Close" xml:space="preserve">
     <value>Zavřít</value>
-  </data>
-  <data name="ActionsToolbarWindow_DropToUpload" xml:space="preserve">
-    <value>Přetažením nahrajete</value>
   </data>
   <data name="ActionsToolbarWindow_Edit" xml:space="preserve">
     <value>Upravit...</value>
@@ -150,9 +144,6 @@
   </data>
   <data name="ActionsToolbarWindow_Tip" xml:space="preserve">
     <value>Přetažením přesunete; kliknutím pravým tlačítkem otevřete nabídku</value>
-  </data>
-  <data name="ActionsToolbarWindow_Title" xml:space="preserve">
-    <value>ShareX – Panel nástrojů akcí</value>
   </data>
   <data name="AfterCaptureWindow_AfterUpload" xml:space="preserve">
     <value>Po nahrání</value>
@@ -1243,9 +1234,6 @@ Vyberte jinou klávesovou zkratku nebo ukončete konfliktní aplikaci a znovu ot
   </data>
   <data name="MainMenuBuilder_About" xml:space="preserve">
     <value>O aplikaci...</value>
-  </data>
-  <data name="MainMenuBuilder_ActionsToolbar" xml:space="preserve">
-    <value>Panel nástrojů akcí</value>
   </data>
   <data name="MainMenuBuilder_AddWorkflowsFromHotkeySettings" xml:space="preserve">
     <value>Přidat pracovní postupy z nastavení klávesových zkratek...</value>

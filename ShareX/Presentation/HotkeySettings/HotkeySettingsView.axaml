@@ -63,10 +63,17 @@
             <Setter Property="FontWeight" Value="Normal"/>
             <Setter Property="Foreground" Value="{DynamicResource ShareX.Brush.Text.Secondary}"/>
         </Style>
+        <Style Selector="Grid#ContentGrid">
+            <Setter Property="Margin" Value="10,0,10,10"/>
+        </Style>
+        <!-- A settings page that hosts the editor supplies the page margin, so the editor lines up with the cards on the other pages. -->
+        <Style Selector="local|HotkeySettingsView.embedded Grid#ContentGrid">
+            <Setter Property="Margin" Value="0"/>
+        </Style>
     </UserControl.Styles>
 
     <Grid Background="{DynamicResource ShareX.Brush.Background.Main}">
-        <Grid x:Name="ContentGrid" Margin="10,0,10,10" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="5">
+        <Grid x:Name="ContentGrid" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="5">
             <Border x:Name="Toolbar"
                     Grid.Row="0"
                     Classes="tool-panel docked-top-toolbar">

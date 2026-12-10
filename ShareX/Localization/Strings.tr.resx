@@ -127,14 +127,8 @@
   <data name="ActionsToolbarEditorWindow_Separator" xml:space="preserve">
     <value>Ayırıcı</value>
   </data>
-  <data name="ActionsToolbarEditorWindow_Title" xml:space="preserve">
-    <value>ShareX - Eylemler araç çubuğunu düzenle</value>
-  </data>
   <data name="ActionsToolbarWindow_Close" xml:space="preserve">
     <value>Kapat</value>
-  </data>
-  <data name="ActionsToolbarWindow_DropToUpload" xml:space="preserve">
-    <value>Yüklemek için bırakın</value>
   </data>
   <data name="ActionsToolbarWindow_Edit" xml:space="preserve">
     <value>Düzenle...</value>
@@ -150,9 +144,6 @@
   </data>
   <data name="ActionsToolbarWindow_Tip" xml:space="preserve">
     <value>Taşımak için sürükleyin; menü için sağ tıklayın</value>
-  </data>
-  <data name="ActionsToolbarWindow_Title" xml:space="preserve">
-    <value>ShareX - Eylemler araç çubuğu</value>
   </data>
   <data name="AfterCaptureWindow_AfterUpload" xml:space="preserve">
     <value>Yüklemeden sonra</value>
@@ -1243,9 +1234,6 @@ Lütfen başka bir kısayol seçin veya çakışan uygulamayı kapatın ve Share
   </data>
   <data name="MainMenuBuilder_About" xml:space="preserve">
     <value>Hakkında...</value>
-  </data>
-  <data name="MainMenuBuilder_ActionsToolbar" xml:space="preserve">
-    <value>Eylemler araç çubuğu</value>
   </data>
   <data name="MainMenuBuilder_AddWorkflowsFromHotkeySettings" xml:space="preserve">
     <value>Kısayol ayarlarından iş akışları ekle...</value>

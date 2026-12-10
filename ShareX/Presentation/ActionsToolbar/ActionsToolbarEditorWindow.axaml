@@ -10,7 +10,7 @@
         d:DesignWidth="620"
         d:DesignHeight="570"
         x:Class="ShareX.ActionsToolbarEditorWindow"
-        Title="{x:Static res:Strings.ActionsToolbarEditorWindow_Title}"
+        Title="{x:Static res:Strings.ActionsToolbarEditorWindow_CapturePanelTitle}"
         Width="620"
         Height="570"
         MinWidth="520"

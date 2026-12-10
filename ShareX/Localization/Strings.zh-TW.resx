@@ -127,14 +127,8 @@
   <data name="ActionsToolbarEditorWindow_Separator" xml:space="preserve">
     <value>分隔線</value>
   </data>
-  <data name="ActionsToolbarEditorWindow_Title" xml:space="preserve">
-    <value>ShareX - 編輯動作工具列</value>
-  </data>
   <data name="ActionsToolbarWindow_Close" xml:space="preserve">
     <value>關閉</value>
-  </data>
-  <data name="ActionsToolbarWindow_DropToUpload" xml:space="preserve">
-    <value>拖放以上傳</value>
   </data>
   <data name="ActionsToolbarWindow_Edit" xml:space="preserve">
     <value>編輯...</value>
@@ -150,9 +144,6 @@
   </data>
   <data name="ActionsToolbarWindow_Tip" xml:space="preserve">
     <value>拖曳可移動；按一下滑鼠右鍵可開啟功能表</value>
-  </data>
-  <data name="ActionsToolbarWindow_Title" xml:space="preserve">
-    <value>ShareX - 動作工具列</value>
   </data>
   <data name="AfterCaptureWindow_AfterUpload" xml:space="preserve">
     <value>上傳後</value>
@@ -1243,9 +1234,6 @@
   </data>
   <data name="MainMenuBuilder_About" xml:space="preserve">
     <value>關於...</value>
-  </data>
-  <data name="MainMenuBuilder_ActionsToolbar" xml:space="preserve">
-    <value>動作工具列</value>
   </data>
   <data name="MainMenuBuilder_AddWorkflowsFromHotkeySettings" xml:space="preserve">
     <value>從快速鍵設定新增工作流程...</value>

@@ -127,14 +127,8 @@
   <data name="ActionsToolbarEditorWindow_Separator" xml:space="preserve">
     <value>Separatore</value>
   </data>
-  <data name="ActionsToolbarEditorWindow_Title" xml:space="preserve">
-    <value>ShareX - Modifica barra delle azioni</value>
-  </data>
   <data name="ActionsToolbarWindow_Close" xml:space="preserve">
     <value>Chiudi</value>
-  </data>
-  <data name="ActionsToolbarWindow_DropToUpload" xml:space="preserve">
-    <value>Rilascia per caricare</value>
   </data>
   <data name="ActionsToolbarWindow_Edit" xml:space="preserve">
     <value>Modifica...</value>
@@ -150,9 +144,6 @@
   </data>
   <data name="ActionsToolbarWindow_Tip" xml:space="preserve">
     <value>Trascina per spostare; clic destro per il menu</value>
-  </data>
-  <data name="ActionsToolbarWindow_Title" xml:space="preserve">
-    <value>ShareX - Barra delle azioni</value>
   </data>
   <data name="AfterCaptureWindow_AfterUpload" xml:space="preserve">
     <value>Dopo il caricamento</value>
@@ -1243,9 +1234,6 @@ Selezione una scorciatoia diversa o chiudi l'applicazione che crea conflitto e r
   </data>
   <data name="MainMenuBuilder_About" xml:space="preserve">
     <value>Informazioni...</value>
-  </data>
-  <data name="MainMenuBuilder_ActionsToolbar" xml:space="preserve">
-    <value>Barra degli strumenti delle azioni</value>
   </data>
   <data name="MainMenuBuilder_AddWorkflowsFromHotkeySettings" xml:space="preserve">
     <value>Aggiungi flussi di lavoro dalle impostazioni dei tasti di scelta rapida...</value>

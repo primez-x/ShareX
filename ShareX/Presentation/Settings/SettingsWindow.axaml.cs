@@ -170,6 +170,9 @@ public partial class SettingsWindow : Window
                 restartNotice),
             Card(Strings.SettingsWindow_Startup,
                 startWithWindows,
+                Check(Strings.SettingsWindow_ShowCapturePanelAtStartup,
+                    () => ApplicationState.Settings.CapturePanelRunAtStartup,
+                    value => ApplicationState.Settings.CapturePanelRunAtStartup = value),
                 showTray,
                 Hint(Strings.SettingsWindow_ShowTrayIconHint)));
     }
@@ -243,17 +246,20 @@ public partial class SettingsWindow : Window
     {
         StackPanel header = new()
         {
+            Margin = new Thickness(0, 0, 0, 8),
             Children = { PageTitle(title, icon), Hint(Strings.SettingsWindow_ShortcutsHint) }
         };
-        header.Classes.Add("settings-page");
 
+        // The page margin applies to the header and the editor, so both line up with the cards on the other pages.
         Grid page = new() { RowDefinitions = new RowDefinitions("Auto,*"), IsVisible = false };
+        page.Classes.Add("settings-page");
         SettingsSearch.SetPageId(page, id);
         page.Children.Add(header);
 
         if (_hotkeys != null)
         {
             HotkeySettingsView editor = new() { DataContext = _hotkeys };
+            editor.Classes.Add("embedded");
             Grid.SetRow(editor, 1);
             page.Children.Add(editor);
         }

@@ -127,14 +127,8 @@
   <data name="ActionsToolbarEditorWindow_Separator" xml:space="preserve">
     <value>Separator</value>
   </data>
-  <data name="ActionsToolbarEditorWindow_Title" xml:space="preserve">
-    <value>ShareX - Editare bară de acțiuni</value>
-  </data>
   <data name="ActionsToolbarWindow_Close" xml:space="preserve">
     <value>Închide</value>
-  </data>
-  <data name="ActionsToolbarWindow_DropToUpload" xml:space="preserve">
-    <value>Plasați pentru încărcare</value>
   </data>
   <data name="ActionsToolbarWindow_Edit" xml:space="preserve">
     <value>Editează...</value>
@@ -150,9 +144,6 @@
   </data>
   <data name="ActionsToolbarWindow_Tip" xml:space="preserve">
     <value>Glisați pentru mutare; clic dreapta pentru meniu</value>
-  </data>
-  <data name="ActionsToolbarWindow_Title" xml:space="preserve">
-    <value>ShareX - Bară de acțiuni</value>
   </data>
   <data name="AfterCaptureWindow_AfterUpload" xml:space="preserve">
     <value>După încărcare</value>
@@ -1243,9 +1234,6 @@ Vă rugăm să selectați o altă tastatură rapidă sau să ieșiți din aplica
   </data>
   <data name="MainMenuBuilder_About" xml:space="preserve">
     <value>Despre...</value>
-  </data>
-  <data name="MainMenuBuilder_ActionsToolbar" xml:space="preserve">
-    <value>Bară de instrumente pentru acțiuni</value>
   </data>
   <data name="MainMenuBuilder_AddWorkflowsFromHotkeySettings" xml:space="preserve">
     <value>Adaugă fluxuri de lucru din setările tastelor rapide...</value>

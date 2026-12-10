@@ -112,6 +112,9 @@
   <data name="ActionsToolbarEditorWindow_Add" xml:space="preserve">
     <value>Add...</value>
   </data>
+  <data name="ActionsToolbarEditorWindow_CapturePanelTitle" xml:space="preserve">
+    <value>ShareX - Edit capture panel</value>
+  </data>
   <data name="ActionsToolbarEditorWindow_Close" xml:space="preserve">
     <value>Close</value>
   </data>
@@ -127,17 +130,47 @@
   <data name="ActionsToolbarEditorWindow_Separator" xml:space="preserve">
     <value>Separator</value>
   </data>
-  <data name="ActionsToolbarEditorWindow_Title" xml:space="preserve">
-    <value>ShareX - Edit actions toolbar</value>
+  <data name="ActionsToolbarWindow_ActionColor" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="ActionsToolbarWindow_ActionFullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="ActionsToolbarWindow_ActionGIF" xml:space="preserve">
+    <value>GIF</value>
+  </data>
+  <data name="ActionsToolbarWindow_ActionMonitor" xml:space="preserve">
+    <value>Monitor</value>
+  </data>
+  <data name="ActionsToolbarWindow_ActionOCR" xml:space="preserve">
+    <value>Text (OCR)</value>
+  </data>
+  <data name="ActionsToolbarWindow_ActionRegion" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="ActionsToolbarWindow_ActionScrolling" xml:space="preserve">
+    <value>Scrolling</value>
+  </data>
+  <data name="ActionsToolbarWindow_ActionVideo" xml:space="preserve">
+    <value>Video</value>
+  </data>
+  <data name="ActionsToolbarWindow_ActionWindow" xml:space="preserve">
+    <value>Window</value>
+  </data>
+  <data name="ActionsToolbarWindow_CapturePanelTitle" xml:space="preserve">
+    <value>ShareX - Capture panel</value>
   </data>
   <data name="ActionsToolbarWindow_Close" xml:space="preserve">
     <value>Close</value>
   </data>
-  <data name="ActionsToolbarWindow_DropToUpload" xml:space="preserve">
-    <value>Drop to upload</value>
+  <data name="ActionsToolbarWindow_DropToEdit" xml:space="preserve">
+    <value>Drop images to edit</value>
   </data>
   <data name="ActionsToolbarWindow_Edit" xml:space="preserve">
     <value>Edit...</value>
+  </data>
+  <data name="ActionsToolbarWindow_Library" xml:space="preserve">
+    <value>Library</value>
   </data>
   <data name="ActionsToolbarWindow_LockPosition" xml:space="preserve">
     <value>Lock position</value>
@@ -145,14 +178,17 @@
   <data name="ActionsToolbarWindow_OpenAtStartup" xml:space="preserve">
     <value>Open at ShareX startup</value>
   </data>
+  <data name="ActionsToolbarWindow_Presets" xml:space="preserve">
+    <value>Presets</value>
+  </data>
+  <data name="ActionsToolbarWindow_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
   <data name="ActionsToolbarWindow_StayOnTop" xml:space="preserve">
     <value>Stay on top</value>
   </data>
   <data name="ActionsToolbarWindow_Tip" xml:space="preserve">
     <value>Drag to move; right-click for menu</value>
-  </data>
-  <data name="ActionsToolbarWindow_Title" xml:space="preserve">
-    <value>ShareX - Actions toolbar</value>
   </data>
   <data name="AfterCaptureWindow_AfterUpload" xml:space="preserve">
     <value>After upload</value>
@@ -1258,9 +1294,6 @@ Use Print Screen for ShareX instead? You can change this later in ShareX Setting
   <data name="MainMenuBuilder_About" xml:space="preserve">
     <value>About...</value>
   </data>
-  <data name="MainMenuBuilder_ActionsToolbar" xml:space="preserve">
-    <value>Actions toolbar</value>
-  </data>
   <data name="MainMenuBuilder_AddWorkflowsFromHotkeySettings" xml:space="preserve">
     <value>Add workflows from Hotkey settings...</value>
   </data>
@@ -1290,6 +1323,9 @@ Use Print Screen for ShareX instead? You can change this later in ShareX Setting
   </data>
   <data name="MainMenuBuilder_Capture" xml:space="preserve">
     <value>Capture</value>
+  </data>
+  <data name="MainMenuBuilder_CapturePanel" xml:space="preserve">
+    <value>Capture panel</value>
   </data>
   <data name="MainMenuBuilder_ClassicRuler" xml:space="preserve">
     <value>Ruler...</value>
@@ -2041,6 +2077,9 @@ Please run ShareX as administrator to change personal folder path.</value>
   </data>
   <data name="SettingsWindow_ShortcutsHint" xml:space="preserve">
     <value>Click a shortcut, then press the new key combination. Press Esc to remove the shortcut.</value>
+  </data>
+  <data name="SettingsWindow_ShowCapturePanelAtStartup" xml:space="preserve">
+    <value>Show the capture panel when ShareX starts</value>
   </data>
   <data name="SettingsWindow_ShowCursor" xml:space="preserve">
     <value>Show the mouse cursor in captures</value>

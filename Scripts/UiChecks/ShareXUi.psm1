@@ -41,6 +41,8 @@ function Reset-SxApp([string]$Repo = (Split-Path (Split-Path $PSScriptRoot -Pare
     if ($null -eq $config.SnippingToolHotkeyAdded) { $config | Add-Member -NotePropertyName SnippingToolHotkeyAdded -NotePropertyValue $true }
     # Mark the preview edit defaults as applied, so a seeded DefaultTaskSettings stays as seeded. PreviewEdit.ps1 sets the value to false.
     if ($null -eq $config.PreviewEditDefaultsApplied) { $config | Add-Member -NotePropertyName PreviewEditDefaultsApplied -NotePropertyValue $true }
+    # Keep the capture panel closed unless a check asks for the panel, so the panel does not cover other windows. CapturePanel.ps1 sets the value to true.
+    if ($null -eq $config.CapturePanelRunAtStartup) { $config | Add-Member -NotePropertyName CapturePanelRunAtStartup -NotePropertyValue $false }
     # Skip the first-run icon pack question, so the question does not block unattended checks.
     $config | Add-Member -NotePropertyName ShowIconPackPrompt -NotePropertyValue $false -Force
     [IO.File]::WriteAllText((Join-Path $script:Profile 'ApplicationConfig.json'), ($config | ConvertTo-Json -Depth 10))

@@ -116,7 +116,7 @@ internal sealed class MainMenuBuilder
             Item(Strings.MainMenuBuilder_RestartAsAdministrator, AppIcons.RestartAsAdmin, () => ApplicationLifecycle.Restart(true)),
             Parent(Strings.MainMenuBuilder_RecentItems, AppIcons.RecentItems, BuildRecentItemsMenu,
                 ApplicationState.Settings.RecentTasksSave && ApplicationState.Settings.RecentTasksShowInTrayMenu && TaskManager.RecentManager.Tasks.Count > 0),
-            Item(Strings.MainMenuBuilder_ActionsToolbar, AppIcons.Toolbar, () => TaskHelpers.ToggleActionsToolbar()),
+            Item(Strings.MainMenuBuilder_CapturePanel, AppIcons.Toolbar, () => TaskHelpers.ToggleActionsToolbar()),
             Item(Strings.MainMenuBuilder_ShowShareX, AppIcons.Window, MainWindowIntegration.Activate),
             Item(Strings.MainMenuBuilder_Exit, AppIcons.Exit, ApplicationLifecycle.ForceClose)
         };
@@ -320,7 +320,10 @@ internal sealed class MainMenuBuilder
         ])
     ];
 
-    private IReadOnlyList<MainMenuEntry> BuildWorkflowsMenu()
+    private IReadOnlyList<MainMenuEntry> BuildWorkflowsMenu() => BuildWorkflowsMenu(false);
+
+    // onlyEdited lists only workflows with their own settings, which the capture panel shows as presets.
+    internal IReadOnlyList<MainMenuEntry> BuildWorkflowsMenu(bool onlyEdited)
     {
         List<MainMenuEntry> items = new();
 
@@ -329,7 +332,7 @@ internal sealed class MainMenuBuilder
             foreach (HotkeySettings hotkey in ApplicationState.HotkeysConfig.Hotkeys)
             {
                 if (hotkey.TaskSettings.Job == HotkeyType.None ||
-                    (ApplicationState.Settings.WorkflowsOnlyShowEdited && hotkey.TaskSettings.IsUsingDefaultSettings))
+                    ((onlyEdited || ApplicationState.Settings.WorkflowsOnlyShowEdited) && hotkey.TaskSettings.IsUsingDefaultSettings))
                 {
                     continue;
                 }

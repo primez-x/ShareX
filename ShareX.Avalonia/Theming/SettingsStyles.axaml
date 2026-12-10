@@ -37,7 +37,7 @@
         <Setter Property="Margin" Value="{DynamicResource ShareX.Density.Settings.CardMargin}"/>
         <Setter Property="HorizontalAlignment" Value="Stretch"/>
     </Style>
-    <Style Selector="StackPanel.settings-page">
+    <Style Selector="StackPanel.settings-page, Grid.settings-page">
         <Setter Property="Margin" Value="{DynamicResource ShareX.Density.Settings.PageMargin}"/>
     </Style>
     <Style Selector="CheckBox.setting">

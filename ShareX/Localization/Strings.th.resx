@@ -127,14 +127,8 @@
   <data name="ActionsToolbarEditorWindow_Separator" xml:space="preserve">
     <value>ตัวคั่น</value>
   </data>
-  <data name="ActionsToolbarEditorWindow_Title" xml:space="preserve">
-    <value>ShareX - แก้ไขแถบการดำเนินการ</value>
-  </data>
   <data name="ActionsToolbarWindow_Close" xml:space="preserve">
     <value>ปิด</value>
-  </data>
-  <data name="ActionsToolbarWindow_DropToUpload" xml:space="preserve">
-    <value>วาง เพื่อ อัปโหลด</value>
   </data>
   <data name="ActionsToolbarWindow_Edit" xml:space="preserve">
     <value>แก้ไข...</value>
@@ -150,9 +144,6 @@
   </data>
   <data name="ActionsToolbarWindow_Tip" xml:space="preserve">
     <value>ลากเพื่อย้าย คลิกขวาเพื่อเปิดเมนู</value>
-  </data>
-  <data name="ActionsToolbarWindow_Title" xml:space="preserve">
-    <value>ShareX - แถบการดำเนินการ</value>
   </data>
   <data name="AfterCaptureWindow_AfterUpload" xml:space="preserve">
     <value>หลังอัปโหลด</value>
@@ -1243,9 +1234,6 @@
   </data>
   <data name="MainMenuBuilder_About" xml:space="preserve">
     <value>เกี่ยวกับ...</value>
-  </data>
-  <data name="MainMenuBuilder_ActionsToolbar" xml:space="preserve">
-    <value>การดำเนินการ แถบเครื่องมือ</value>
   </data>
   <data name="MainMenuBuilder_AddWorkflowsFromHotkeySettings" xml:space="preserve">
     <value>เพิ่มเวิร์กโฟลว์จากการตั้งค่าปุ่มลัด...</value>

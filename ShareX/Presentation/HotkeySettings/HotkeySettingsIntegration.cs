@@ -103,6 +103,7 @@ public static class HotkeySettingsIntegration
         if (!ApplicationLifecycle.IsClosing)
         {
             MainWindowIntegration.RefreshMenus();
+            ActionsToolbarWindowIntegration.Refresh();
             SettingManager.SaveHotkeysConfigAsync();
         }
     }

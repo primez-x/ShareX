@@ -127,14 +127,8 @@
   <data name="ActionsToolbarEditorWindow_Separator" xml:space="preserve">
     <value>فاصل</value>
   </data>
-  <data name="ActionsToolbarEditorWindow_Title" xml:space="preserve">
-    <value>ShareX - تحرير شريط أدوات الإجراءات</value>
-  </data>
   <data name="ActionsToolbarWindow_Close" xml:space="preserve">
     <value>إغلاق</value>
-  </data>
-  <data name="ActionsToolbarWindow_DropToUpload" xml:space="preserve">
-    <value>أفلت للرفع</value>
   </data>
   <data name="ActionsToolbarWindow_Edit" xml:space="preserve">
     <value>تحرير...</value>
@@ -150,9 +144,6 @@
   </data>
   <data name="ActionsToolbarWindow_Tip" xml:space="preserve">
     <value>اسحب للتحريك؛ انقر بزر الماوس الأيمن لفتح القائمة</value>
-  </data>
-  <data name="ActionsToolbarWindow_Title" xml:space="preserve">
-    <value>ShareX - شريط أدوات الإجراءات</value>
   </data>
   <data name="AfterCaptureWindow_AfterUpload" xml:space="preserve">
     <value>بعد الرفع</value>
@@ -1243,9 +1234,6 @@
   </data>
   <data name="MainMenuBuilder_About" xml:space="preserve">
     <value>حول...</value>
-  </data>
-  <data name="MainMenuBuilder_ActionsToolbar" xml:space="preserve">
-    <value>شريط أدوات الإجراءات</value>
   </data>
   <data name="MainMenuBuilder_AddWorkflowsFromHotkeySettings" xml:space="preserve">
     <value>إضافة مهام سير عمل من إعدادات الاختصارات...</value>
