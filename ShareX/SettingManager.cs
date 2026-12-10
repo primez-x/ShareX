@@ -239,9 +239,12 @@ namespace ShareX
             return UploadersConfigFileName;
         }
 
+        // Set by the application config migration, which runs before the hotkeys config migration.
+        private static bool defaultImageDestinationBlocked;
+
         private static void ApplicationConfigBackwardCompatibilityTasks()
         {
-            DefaultTaskSettings.EnforceUploadPolicy(true);
+            defaultImageDestinationBlocked = DefaultTaskSettings.EnforceUploadPolicy(true);
 
             // A capture saves and shows a preview, and a click on the preview opens the editor. Apply these defaults one time.
             // Keep a left click action that the user changed from the old default.
@@ -351,7 +354,7 @@ namespace ShareX
         {
             foreach (TaskSettings taskSettings in HotkeysConfig.Hotkeys.Select(x => x.TaskSettings).Where(x => x != null))
             {
-                taskSettings.EnforceUploadPolicy(!taskSettings.UseDefaultDestinations);
+                taskSettings.EnforceUploadPolicy(!taskSettings.UseDefaultDestinations, defaultImageDestinationBlocked);
             }
 
             // Print Screen selects a region now, the same as Snipping Tool. Swap the keys only when both still have the old default keys.

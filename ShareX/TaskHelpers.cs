@@ -1946,7 +1946,8 @@ namespace ShareX
 
             if (UploadersConfigValidator.Validate(FileDestination.AmazonS3, config))
             {
-                providers.Add(new AmazonS3RemoteStorageProvider(config.AmazonS3Settings, !SystemOptions.DisableUpload));
+                providers.Add(new AmazonS3RemoteStorageProvider(config.AmazonS3Settings,
+                    UploadPolicy.IsAllowed(FileDestination.AmazonS3) && !SystemOptions.DisableUpload));
             }
 
             if (config.FTPAccountList != null)
@@ -2159,14 +2160,15 @@ namespace ShareX
             ShowAnalyzeImageWindow(null, taskSettings);
         }
 
-        public static void AnalyzeImage(string filePath, TaskSettings taskSettings = null)
+        /// <param name="autoStartAnalyze">False opens the window without sending the image, so the user starts the analysis.</param>
+        public static void AnalyzeImage(string filePath, TaskSettings taskSettings = null, bool autoStartAnalyze = true)
         {
             if (taskSettings == null) taskSettings = TaskSettings.GetDefaultTaskSettings();
 
-            ShowAnalyzeImageWindow(filePath, taskSettings);
+            ShowAnalyzeImageWindow(filePath, taskSettings, autoStartAnalyze);
         }
 
-        private static void ShowAnalyzeImageWindow(string filePath, TaskSettings taskSettings)
+        private static void ShowAnalyzeImageWindow(string filePath, TaskSettings taskSettings, bool autoStartAnalyze = true)
         {
             AIOptions options = taskSettings.ToolsSettingsReference.AIOptions;
 
@@ -2185,7 +2187,8 @@ namespace ShareX
                     region.Save(stream, ImageFormat.Png);
                     return stream.ToArray();
                 },
-                () => PlayNotificationSoundAsync(NotificationSound.ActionCompleted, taskSettings));
+                () => PlayNotificationSoundAsync(NotificationSound.ActionCompleted, taskSettings),
+                autoStartAnalyze);
         }
 
         public static async Task OCRImage(TaskSettings taskSettings = null, bool autoHideMainWindow = false)

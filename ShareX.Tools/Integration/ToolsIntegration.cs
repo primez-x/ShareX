@@ -43,9 +43,9 @@ public static class ToolsIntegration
         string? imagePath,
         AIOptions options,
         AnalyzeImageRegionCaptureHandler captureRegion,
-        Action? playNotificationSound = null)
+        Action? playNotificationSound = null, bool autoStartAnalyze = true)
     {
-        Show(() => new AnalyzeImageWindow(imagePath, options, captureRegion, playNotificationSound));
+        Show(() => new AnalyzeImageWindow(imagePath, options, captureRegion, playNotificationSound, autoStartAnalyze));
     }
 
     public static void ShowBackgroundRemoverWindow(string? modelsFolder, BackgroundRemoverOptions options)

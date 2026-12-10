@@ -55,6 +55,15 @@ $legacyHotkeys = @'
         "ImageDestination": "Imgur",
         "FileDestination": "MediaFire"
       }
+    },
+    {
+      "TaskSettings": {
+        "Description": "Legacy hotkey on the default destinations",
+        "Job": "ActiveWindow",
+        "UseDefaultAfterCaptureJob": false,
+        "AfterCaptureJob": "SaveImageToFile, UploadImageToHost",
+        "UseDefaultDestinations": true
+      }
     }
   ]
 }
@@ -107,6 +116,9 @@ Check 'clipboard shorten/share settings gone' ($null -eq $d.UploadSettings.Clipb
 Check 'auto shorten setting gone' ($null -eq $d.AdvancedSettings.AutoShortenURLLength) "$($d.AdvancedSettings.AutoShortenURLLength)"
 Check 'hotkey image destination' ($h.ImageDestination -eq 'FileUploader' -and $h.FileDestination -eq 'OneDrive') "$($h.ImageDestination)/$($h.FileDestination)"
 Check 'hotkey upload after capture removed' ($h.AfterCaptureJob -notmatch 'UploadImageToHost') "$($h.AfterCaptureJob)"
+# The default destination was Imgur, so an upload from a hotkey on the default destinations would now go to OneDrive, which the user did not choose.
+$hd = ($hkJson.Hotkeys | Where-Object { $_.TaskSettings.Description -eq 'Legacy hotkey on the default destinations' }).TaskSettings
+Check 'upload removed from a hotkey on blocked default destinations' ($hd.AfterCaptureJob -notmatch 'UploadImageToHost') "$($hd.AfterCaptureJob)"
 Check 'quick task shortener/share removed' ($q -and $q.AfterUploadTasks -notmatch 'UseURLShortener|ShareURL') "$($q.AfterUploadTasks)"
 Check 'PNG upload went to OneDrive, not a public host' ($log -match 'OneDrive configuration is invalid') 'log contains OneDrive invalid-config message'
 Check 'no public host in log' ($log -notmatch '(?i)https?://[^\s]*(imgur\.com|dropboxapi\.com|pastebin\.com|bit\.ly|bitly\.com)') 'no request URL to imgur/dropbox/pastebin/bitly logged'

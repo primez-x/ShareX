@@ -832,7 +832,8 @@ namespace ShareX
 
                 if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.AnalyzeImage) && Info.DataType == EDataType.Image)
                 {
-                    TaskHelpers.AnalyzeImage(Info.FilePath, Info.TaskSettings);
+                    // An after-capture task must not send every capture to an AI service: the user starts the analysis.
+                    TaskHelpers.AnalyzeImage(Info.FilePath, Info.TaskSettings, autoStartAnalyze: false);
                 }
 
                 if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.ScanQRCode) && Info.DataType == EDataType.Image)

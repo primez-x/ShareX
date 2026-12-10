@@ -47,11 +47,11 @@ public partial class AnalyzeImageWindow : Window
 
     public AnalyzeImageWindow(string? imagePath, AIOptions options,
         AnalyzeImageRegionCaptureHandler captureRegion,
-        Action? playNotificationSound = null)
+        Action? playNotificationSound = null, bool autoStartAnalyze = true)
     {
         _options = options;
         _captureRegion = captureRegion;
-        _viewModel = new AnalyzeImageViewModel(imagePath, options)
+        _viewModel = new AnalyzeImageViewModel(imagePath, options, autoStartAnalyze)
         {
             PlayNotificationSound = playNotificationSound
         };

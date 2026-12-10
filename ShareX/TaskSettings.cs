@@ -258,11 +258,14 @@ namespace ShareX
         /// If <paramref name="ownsDestinations"/> is true and the image destination was blocked, image upload after capture is turned off.
         /// The capture then stays local and does not go to a destination the user did not choose.
         /// </summary>
-        public void EnforceUploadPolicy(bool ownsDestinations)
+        /// <param name="inheritedDestinationBlocked">For task settings that use the default destinations: whether the default image
+        /// destination was blocked. The upload would then go to a destination the user did not choose, so the upload is removed.</param>
+        /// <returns>True when the image destination of these task settings was blocked.</returns>
+        public bool EnforceUploadPolicy(bool ownsDestinations, bool inheritedDestinationBlocked = false)
         {
             bool imageDestinationBlocked = !UploadPolicy.IsAllowed(ImageDestination) || !UploadPolicy.IsAllowed(ImageFileDestination);
 
-            if (ownsDestinations && imageDestinationBlocked)
+            if (ownsDestinations ? imageDestinationBlocked : inheritedDestinationBlocked)
             {
                 AfterCaptureJob = AfterCaptureJob.Remove(AfterCaptureTasks.UploadImageToHost);
             }
@@ -275,6 +278,7 @@ namespace ShareX
 
             AfterUploadJob = AfterUploadJob.Remove(AfterUploadTasks.UseURLShortener, AfterUploadTasks.ShareURL);
             UploadSettings?.UploaderFilters?.RemoveAll(x => x.GetUploaderService() == null);
+            return imageDestinationBlocked;
         }
 
         public void Cleanup()
