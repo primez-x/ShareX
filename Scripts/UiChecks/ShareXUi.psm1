@@ -79,7 +79,9 @@ function Get-SxButtons($Process) {
     $cond = New-Object System.Windows.Automation.AndCondition(
         (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $Process.Id)),
         (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
-    [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    # A window that opens or closes during the search can make UI Automation fail. The callers wait and search again.
+    try { [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond) }
+    catch [System.Runtime.InteropServices.COMException] { @() }
 }
 
 function Wait-SxButton($Process, [string]$Name, [int]$TimeoutSec = 20) {

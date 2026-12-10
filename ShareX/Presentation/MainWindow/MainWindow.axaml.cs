@@ -724,10 +724,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     // Tab moves focus onto a card, so the focused card becomes the selected capture and screen readers announce the file name.
-    // Focus on a card that is already selected keeps the selection, and a pointer press sets the selection itself.
+    // Focus on a card that is already selected keeps the selection, and a pointer press sets the selection itself. UI Automation
+    // moves the focus to a card before the card's selection pattern runs, so focus from code must not change the selection.
     private void OnRowsGotFocus(object? sender, FocusChangedEventArgs e)
     {
-        if (e.NavigationMethod != NavigationMethod.Pointer && GetItem(e.Source) is { IsSelected: false } item)
+        if (e.NavigationMethod == NavigationMethod.Tab && GetItem(e.Source) is { IsSelected: false } item)
         {
             Select(item);
         }

@@ -106,9 +106,11 @@ try {
     [void](Save-SxWindow (Find-Main $p) 'multiselect-two')
 
     # Combine horizontally: one new image, as wide as both images together and as high as the higher image.
-    $a = Get-ImageSize (Join-Path $seed $first); $b = Get-ImageSize (Join-Path $seed $second)
+    $sizeA = Get-ImageSize (Join-Path $seed $first); $sizeB = Get-ImageSize (Join-Path $seed $second)
     $before = @(Get-ChildItem (Join-Path $Profile 'Screenshots') -Recurse -File -Filter *.png | Where-Object { $_.DirectoryName -ne $seed })
-    Invoke-SxButton (Wait-SxButton $p 'Combine images...' 5)
+    $combine = Wait-SxButton $p 'Combine images...' 5
+    Check 'preview of two images offers Combine images' ($null -ne $combine) ''
+    if ($combine) { Invoke-SxButton $combine }
     Start-Sleep -Seconds 1
     $horizontal = Get-MenuElements $p | Where-Object { $_.Current.Name -eq 'Horizontally' } | Select-Object -First 1
     Check 'Combine images offers Horizontally' ($null -ne $horizontal) ((Get-MenuItems $p) -join ', ')
@@ -122,7 +124,7 @@ try {
     if ($new.Count -eq 1) {
         Start-Sleep -Seconds 1
         $c = Get-ImageSize $new[0].FullName
-        $expected = "$($a.Width + $b.Width)x$([Math]::Max($a.Height, $b.Height))"
+        $expected = "$($sizeA.Width + $sizeB.Width)x$([Math]::Max($sizeA.Height, $sizeB.Height))"
         Check 'combined size is the sum of the widths' ("$($c.Width)x$($c.Height)" -eq $expected) "got $($c.Width)x$($c.Height), expected $expected"
         Check 'combined image shows in the library' ($null -ne (Wait-SxButton $p $new[0].Name 10)) $new[0].Name
     }
@@ -147,6 +149,7 @@ try {
     Check 'other cards stay' ($null -ne (Wait-SxButton $p 'Capture 009 screen.png' 2)) ''
     [void](Save-SxWindow (Find-Main $p) 'multiselect-deleted')
 }
+catch { $report.Add("FAIL script stopped :: $($_.Exception.Message) at line $($_.InvocationInfo.ScriptLineNumber)") }
 finally {
     if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force; [void]$p.WaitForExit(15000) }
 }
