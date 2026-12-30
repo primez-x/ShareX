@@ -423,11 +423,14 @@ internal sealed unsafe class SnapTargetCollector
     // NVIDIA GeForce Overlay DT
     private static readonly string[] IgnoredClassNames = ["CEF-OSC-WIDGET"];
 
+    // Chromium places an intermediate Direct3D surface across the whole browser window ahead of the page control.
+    private static readonly string[] IgnoredControlClassNames = ["Intermediate D3D Window"];
+
     private readonly bool includeControls;
     private readonly IntPtr ignoredHandle;
     private readonly CancellationToken cancellationToken;
     private readonly List<SnapTarget> found = new List<SnapTarget>();
-    private readonly HashSet<IntPtr> visitedParents = new HashSet<IntPtr>();
+    private readonly HashSet<IntPtr> visitedControls = new HashSet<IntPtr>();
 
     public SnapTargetCollector(bool includeControls, IntPtr ignoredHandle, CancellationToken cancellationToken)
     {
@@ -473,6 +476,14 @@ internal sealed unsafe class SnapTargetCollector
         }
 
         bool isWindow = clip == null;
+
+        // EnumChildWindows lists every descendant, so each ancestor lists the control again. The first visit comes from the
+        // nearest parent and has the visible bounds.
+        if (!isWindow && !visitedControls.Add(hwnd))
+        {
+            return true;
+        }
+
         PlatformRectangle bounds;
 
         if (isWindow)
@@ -502,6 +513,13 @@ internal sealed unsafe class SnapTargetCollector
         }
         else
         {
+            string className = WindowsWindowService.GetClassName(hwnd);
+
+            if (IgnoredControlClassNames.Any(ignored => className.Equals(ignored, StringComparison.OrdinalIgnoreCase)))
+            {
+                return true;
+            }
+
             bounds = Win32.GetWindowRect(hwnd, out Win32.RECT rect) ? rect.ToRectangle().Intersect(clip!.Value) : PlatformRectangle.Empty;
         }
 
@@ -510,7 +528,7 @@ internal sealed unsafe class SnapTargetCollector
             return true;
         }
 
-        if (includeControls && visitedParents.Add(hwnd))
+        if (includeControls)
         {
             foreach (IntPtr child in Enumerate(hwnd))
             {
