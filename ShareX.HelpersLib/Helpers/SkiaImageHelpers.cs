@@ -437,9 +437,18 @@ public static partial class SkiaImageHelpers
         using SizeLimitedWStream output = new(stream, sizeLimit);
         bool encoded;
 
-        bool opaqueOutput = depth == PNGBitDepth.Bit24 || depth == PNGBitDepth.Automatic &&
+        bool opaquePixels = depth is PNGBitDepth.Bit24 or PNGBitDepth.Automatic &&
             (bitmap.AlphaType == SKAlphaType.Opaque || !IsImageTransparent(bitmap));
-        if (opaqueOutput && (bitmap.AlphaType != SKAlphaType.Opaque ||
+        bool opaqueOutput = depth == PNGBitDepth.Bit24 || opaquePixels;
+        if (opaquePixels && bitmap.AlphaType != SKAlphaType.Opaque && bitmap.ColorType is SKColorType.Bgra8888 or SKColorType.Rgba8888)
+        {
+            // Every pixel is opaque, so encode the same memory as an opaque image instead of a copy.
+            using SKPixmap pixels = new(new SKImageInfo(bitmap.Width, bitmap.Height, bitmap.ColorType, SKAlphaType.Opaque, bitmap.ColorSpace),
+                bitmap.GetPixels(), bitmap.RowBytes);
+            encoded = pixels.Encode(output, options);
+            GC.KeepAlive(bitmap);
+        }
+        else if (opaqueOutput && (bitmap.AlphaType != SKAlphaType.Opaque ||
             bitmap.ColorType is not (SKColorType.Bgra8888 or SKColorType.Rgba8888)))
         {
             using SKBitmap opaque = new(new SKImageInfo(bitmap.Width, bitmap.Height, SKColorType.Bgra8888, SKAlphaType.Opaque));

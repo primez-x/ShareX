@@ -25,8 +25,8 @@
 
 using ShareX.HelpersLib;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
 using System.Threading;
 
@@ -34,6 +34,8 @@ namespace ShareX
 {
     public class WatchFolder : IDisposable
     {
+        private const long DuplicateEventExpireTime = 1000;
+
         public WatchFolderSettings Settings { get; set; }
         public TaskSettings TaskSettings { get; set; }
 
@@ -43,7 +45,8 @@ namespace ShareX
 
         private SynchronizationContext context;
         private FileSystemWatcher fileWatcher;
-        private List<WatchFolderDuplicateEventTimer> timers = new List<WatchFolderDuplicateEventTimer>();
+        // When each path last raised an event. The keys are case-sensitive because Linux file names are.
+        private readonly ConcurrentDictionary<string, long> recentEventTicks = new ConcurrentDictionary<string, long>();
 
         public virtual void Enable()
         {
@@ -70,19 +73,22 @@ namespace ShareX
 
         private async void fileWatcher_Created(object sender, FileSystemEventArgs e)
         {
-            CleanElapsedTimers();
+            long now = Environment.TickCount64;
+            CleanExpiredEvents(now);
 
             string path = e.FullPath;
+            bool isDuplicate = false;
 
-            foreach (WatchFolderDuplicateEventTimer timer in timers)
+            recentEventTicks.AddOrUpdate(path, now, (_, previous) =>
             {
-                if (timer.IsDuplicateEvent(path))
-                {
-                    return;
-                }
-            }
+                isDuplicate = now - previous < DuplicateEventExpireTime;
+                return now;
+            });
 
-            timers.Add(new WatchFolderDuplicateEventTimer(path));
+            if (isDuplicate)
+            {
+                return;
+            }
 
             int successCount = 0;
             long previousSize = -1;
@@ -110,13 +116,13 @@ namespace ShareX
             }, 1000);
         }
 
-        protected void CleanElapsedTimers()
+        private void CleanExpiredEvents(long now)
         {
-            for (int i = 0; i < timers.Count; i++)
+            foreach (KeyValuePair<string, long> entry in recentEventTicks)
             {
-                if (timers[i].IsElapsed)
+                if (now - entry.Value >= DuplicateEventExpireTime)
                 {
-                    timers.Remove(timers[i]);
+                    recentEventTicks.TryRemove(entry);
                 }
             }
         }
@@ -127,38 +133,6 @@ namespace ShareX
             {
                 fileWatcher.Dispose();
             }
-        }
-    }
-
-    public class WatchFolderDuplicateEventTimer
-    {
-        private const int expireTime = 1000;
-
-        private Stopwatch timer;
-        private string path;
-
-        public bool IsElapsed
-        {
-            get
-            {
-                return timer.ElapsedMilliseconds >= expireTime;
-            }
-        }
-
-        public WatchFolderDuplicateEventTimer(string path)
-        {
-            timer = Stopwatch.StartNew();
-            this.path = path;
-        }
-
-        public bool IsDuplicateEvent(string path)
-        {
-            bool result = path == this.path && !IsElapsed;
-            if (result)
-            {
-                timer = Stopwatch.StartNew();
-            }
-            return result;
         }
     }
 }
