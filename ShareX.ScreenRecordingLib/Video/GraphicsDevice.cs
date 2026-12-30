@@ -24,20 +24,19 @@
 #endregion License Information (GPL v3)
 
 using ShareX.ScreenRecordingLib.Native;
-using System.Runtime.InteropServices;
 using Vortice.Direct3D;
 using Vortice.Direct3D11;
 using Vortice.DXGI;
-using Windows.Graphics.DirectX.Direct3D11;
-using WinRT;
 
 namespace ShareX.ScreenRecordingLib.Video;
 
 internal sealed unsafe class GraphicsDevice : IDisposable
 {
+    private static readonly Guid Direct3DDeviceIid = new("a37624ab-8d5f-4650-9d3e-9eae3d9bc670");
+
     public ID3D11Device Device { get; private set; } = null!;
     public ID3D11DeviceContext Context { get; private set; } = null!;
-    public IDirect3DDevice WinRTDevice { get; private set; } = null!;
+    public ComPtr<IUnknown> WinRTDevice { get; private set; } = null!;
 
     public GraphicsDevice(nint monitor)
     {
@@ -54,8 +53,14 @@ internal sealed unsafe class GraphicsDevice : IDisposable
             using IDXGIDevice dxgiDevice = Device.QueryInterface<IDXGIDevice>();
             nint inspectable;
             NativeMethods.CreateDirect3D11DeviceFromDXGIDevice(dxgiDevice.NativePointer, &inspectable).ThrowOnFailure();
-            try { WinRTDevice = MarshalInterface<IDirect3DDevice>.FromAbi(inspectable); }
-            finally { Marshal.Release(inspectable); }
+            try
+            {
+                Guid iid = Direct3DDeviceIid;
+                void* d3dDevice;
+                ((IUnknown*)inspectable)->QueryInterface(&iid, &d3dDevice).ThrowOnFailure();
+                WinRTDevice = new ComPtr<IUnknown>((IUnknown*)d3dDevice);
+            }
+            finally { ((IUnknown*)inspectable)->Release(); }
         }
         catch { Dispose(); throw; }
     }
@@ -96,7 +101,7 @@ internal sealed unsafe class GraphicsDevice : IDisposable
 
     public void Dispose()
     {
-        WinRTDevice?.Dispose();
+        WinRtHelpers.CloseAndDispose(WinRTDevice);
         Context?.Dispose();
         Device?.Dispose();
     }
