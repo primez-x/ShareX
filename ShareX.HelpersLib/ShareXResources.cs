@@ -46,12 +46,13 @@ namespace ShareX.HelpersLib
 
         public static byte[] IconBytes => UseWhiteIcon ? Resources.ShareX_Icon_White : Resources.ShareX_Icon;
 
-        private static SKBitmap logo = SkiaImageHelpers.ByteArrayToBitmap(Resources.ShareX_Logo);
+        private static SKBitmap logo;
 
         public static SKBitmap Logo
         {
             get
             {
+                logo ??= SkiaImageHelpers.ByteArrayToBitmap(Resources.ShareX_Logo);
                 return logo.Copy();
             }
             set

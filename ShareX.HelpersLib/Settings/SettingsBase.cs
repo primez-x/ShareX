@@ -187,23 +187,19 @@ namespace ShareX.HelpersLib
             return isSuccess;
         }
 
+        // A resolver caches the reflection data of every settings type, so keep one of each for all loads and saves.
+        private static readonly WritablePropertiesOnlyResolver PlainResolver = new WritablePropertiesOnlyResolver();
+        private static readonly DPAPIEncryptedStringPropertyResolver EncryptedResolver = new DPAPIEncryptedStringPropertyResolver();
+        private static readonly StringEnumConverter EnumConverter = new StringEnumConverter();
+
         private void SaveToStream(Stream stream, bool supportDPAPIEncryption = false, bool leaveOpen = false)
         {
             using (StreamWriter streamWriter = new StreamWriter(stream, new UTF8Encoding(false, true), 1024, leaveOpen))
             using (JsonTextWriter jsonWriter = new JsonTextWriter(streamWriter))
             {
                 JsonSerializer serializer = new JsonSerializer();
-
-                if (supportDPAPIEncryption)
-                {
-                    serializer.ContractResolver = new DPAPIEncryptedStringPropertyResolver();
-                }
-                else
-                {
-                    serializer.ContractResolver = new WritablePropertiesOnlyResolver();
-                }
-
-                serializer.Converters.Add(new StringEnumConverter());
+                serializer.ContractResolver = supportDPAPIEncryption ? EncryptedResolver : PlainResolver;
+                serializer.Converters.Add(EnumConverter);
                 serializer.DateTimeZoneHandling = DateTimeZoneHandling.Utc;
                 serializer.Formatting = Formatting.Indented;
                 serializer.Serialize(jsonWriter, this);
@@ -213,39 +209,7 @@ namespace ShareX.HelpersLib
 
         public static T Load(string filePath, string backupFolder = null, bool fallbackSupport = true)
         {
-            List<string> fallbackFilePaths = new List<string>();
-
-            if (fallbackSupport && !string.IsNullOrEmpty(filePath))
-            {
-                string tempFilePath = filePath + ".temp";
-                fallbackFilePaths.Add(tempFilePath);
-
-                if (!string.IsNullOrEmpty(backupFolder) && Directory.Exists(backupFolder))
-                {
-                    string fileName = Path.GetFileName(filePath);
-                    string backupFilePath = Path.Combine(backupFolder, fileName);
-                    fallbackFilePaths.Add(backupFilePath);
-
-                    string fileNameNoExt = Path.GetFileNameWithoutExtension(fileName);
-
-                    try
-                    {
-                        string lastWeeklyBackupFilePath = Directory.GetFiles(backupFolder, fileNameNoExt + "-*").OrderBy(x => x).LastOrDefault();
-                        if (!string.IsNullOrEmpty(lastWeeklyBackupFilePath))
-                        {
-                            fallbackFilePaths.Add(lastWeeklyBackupFilePath);
-                        }
-                    }
-                    catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-                    {
-                        // A backup folder that cannot be listed (for example a cloud-synced folder whose provider is not
-                        // running) only means there is no weekly backup to fall back on. It must not stop the settings loading.
-                        DebugHelper.WriteException(e, "Unable to list the settings backup folder: " + backupFolder);
-                    }
-                }
-            }
-
-            T setting = LoadInternal(filePath, fallbackFilePaths);
+            T setting = LoadInternal(filePath, backupFolder, fallbackSupport);
 
             if (setting != null)
             {
@@ -258,7 +222,57 @@ namespace ShareX.HelpersLib
             return setting;
         }
 
-        private static T LoadInternal(string filePath, List<string> fallbackFilePaths = null)
+        private static T LoadInternal(string filePath, string backupFolder, bool fallbackSupport)
+        {
+            T settings = LoadFile(filePath);
+
+            if (settings == null && fallbackSupport && !string.IsNullOrEmpty(filePath))
+            {
+                // Search the backup folder only when the settings file is missing or corrupt.
+                settings = GetFallbackFilePaths(filePath, backupFolder).Select(LoadFile).FirstOrDefault(x => x != null);
+            }
+
+            if (settings == null)
+            {
+                DebugHelper.WriteLine($"Loading new {typeof(T).Name} instance.");
+                settings = new T();
+            }
+
+            return settings;
+        }
+
+        private static List<string> GetFallbackFilePaths(string filePath, string backupFolder)
+        {
+            List<string> fallbackFilePaths = new List<string>() { filePath + ".temp" };
+
+            if (!string.IsNullOrEmpty(backupFolder) && Directory.Exists(backupFolder))
+            {
+                string fileName = Path.GetFileName(filePath);
+                fallbackFilePaths.Add(Path.Combine(backupFolder, fileName));
+
+                string fileNameNoExt = Path.GetFileNameWithoutExtension(fileName);
+
+                try
+                {
+                    string lastWeeklyBackupFilePath = Directory.GetFiles(backupFolder, fileNameNoExt + "-*").OrderBy(x => x).LastOrDefault();
+                    if (!string.IsNullOrEmpty(lastWeeklyBackupFilePath))
+                    {
+                        fallbackFilePaths.Add(lastWeeklyBackupFilePath);
+                    }
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    // A backup folder that cannot be listed (for example a cloud-synced folder whose provider is not
+                    // running) only means there is no weekly backup to fall back on. It must not stop the settings loading.
+                    DebugHelper.WriteException(e, "Unable to list the settings backup folder: " + backupFolder);
+                }
+            }
+
+            return fallbackFilePaths;
+        }
+
+        /// <summary>Returns null when the file does not exist or cannot be read.</summary>
+        private static T LoadFile(string filePath)
         {
             string typeName = typeof(T).Name;
 
@@ -278,8 +292,9 @@ namespace ShareX.HelpersLib
                             using (JsonTextReader jsonReader = new JsonTextReader(streamReader))
                             {
                                 JsonSerializer serializer = new JsonSerializer();
-                                serializer.ContractResolver = new DPAPIEncryptedStringPropertyResolver();
-                                serializer.Converters.Add(new StringEnumConverter());
+                                // Every config can hold encrypted values: the AI API keys are in the application and hotkey settings.
+                                serializer.ContractResolver = EncryptedResolver;
+                                serializer.Converters.Add(EnumConverter);
                                 serializer.DateTimeZoneHandling = DateTimeZoneHandling.Local;
                                 serializer.ObjectCreationHandling = ObjectCreationHandling.Replace;
                                 serializer.Error += Serializer_Error;
@@ -311,16 +326,7 @@ namespace ShareX.HelpersLib
                 DebugHelper.WriteLine($"{typeName} file does not exist: {filePath}");
             }
 
-            if (fallbackFilePaths != null && fallbackFilePaths.Count > 0)
-            {
-                filePath = fallbackFilePaths[0];
-                fallbackFilePaths.RemoveAt(0);
-                return LoadInternal(filePath, fallbackFilePaths);
-            }
-
-            DebugHelper.WriteLine($"Loading new {typeName} instance.");
-
-            return new T();
+            return null;
         }
 
         private static void Serializer_Error(object sender, Newtonsoft.Json.Serialization.ErrorEventArgs e)

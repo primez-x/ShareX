@@ -116,7 +116,7 @@ internal static class Program
         StartupOptions.IgnoreHotkeyWarning = ApplicationCommandLine.IsCommandPresent("NoHotkeys");
 
         PersonalPathManager.CreateApplicationFolders();
-        FileTypeRegistration.RegisterMissingExtensions();
+        Task.Run(FileTypeRegistration.RegisterMissingExtensions);
         ApplicationDiagnostics.WriteStartupFlags();
 
         // Avalonia cannot start without an active display, which a closed MacBook has until its screen wakes. Wait for one
@@ -125,6 +125,9 @@ internal static class Program
         {
             DebugHelper.WriteLine("No active display after 60 seconds; starting anyway.");
         }
+
+        // Read the settings file while Avalonia initializes.
+        SettingManager.PreloadApplicationConfig();
 
         DebugHelper.WriteLine("Avalonia application initializing.");
         AvaloniaBootstrapper.Initialize(args, StartApplicationAsync, ApplicationLifecycle.OnAvaloniaStopped);
@@ -145,7 +148,6 @@ internal static class Program
 
     private static async Task StartApplicationAsync()
     {
-        ImageEditorIntegration.Initialize();
         ApplicationActivation.Install();
 
         MainForm? hotkeyHost = null;
@@ -198,6 +200,8 @@ internal static class Program
         }
 
         DebugHelper.WriteLine("Start screen opening.");
+        // The accent color picker is an image editor control and needs the editor's styles.
+        ImageEditorIntegration.Initialize();
         StartScreenWindow startScreen = new();
         await startScreen.ShowAsync();
         DebugHelper.WriteLine("Start screen closed.");
