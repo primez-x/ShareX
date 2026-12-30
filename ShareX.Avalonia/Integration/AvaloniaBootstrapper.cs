@@ -200,7 +200,16 @@ public static class AvaloniaBootstrapper
         AppBuilder builder = AppBuilder.Configure<ShareXAvaloniaApplication>()
             .UsePlatformDetect();
 
-        if (OperatingSystem.IsLinux() && ShouldUseWaylandBackend())
+        if (OperatingSystem.IsWindows())
+        {
+            // Present windows through the redirection surface. Default WinUI composition presents full-screen
+            // overlays much slower (~31 fps vs ~50-60 fps on a 5120x2160 monitor).
+            builder = builder.With(new Win32PlatformOptions
+            {
+                CompositionMode = [Win32CompositionMode.RedirectionSurface]
+            });
+        }
+        else if (OperatingSystem.IsLinux() && ShouldUseWaylandBackend())
         {
             builder = builder
                 .With(new WaylandPlatformOptions { AppId = "sharex" })
