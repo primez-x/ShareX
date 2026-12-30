@@ -2091,33 +2091,23 @@ public partial class RegionCaptureWindow : Window
     }
 
     /// <summary>
-    /// Returns the window or control to highlight at a screen point. Detection lists the controls and the client area of
-    /// each window before the window itself, so the first window entry after a match is the topmost window under the point.
-    /// The smallest entry of that window wins, because sibling surfaces can cover the content: the Chromium D3D surface
-    /// covers the tabs and the page area. Ctrl selects the whole window.
+    /// Returns the topmost matching window or control at a screen point. Detection lists controls and the client area of
+    /// each window before the window itself, so the first match is the topmost control or window. Ctrl skips controls and
+    /// selects the topmost whole window.
     /// </summary>
     private SnapTarget? FindHoverCandidate(DrawingPoint screenPoint)
     {
-        SnapTarget? smallest = null;
-
         foreach (SnapTarget target in _windows)
         {
-            if (ContainsPoint(ToDrawingRectangle(target.Bounds), screenPoint.X, screenPoint.Y) &&
-                (smallest == null || GetArea(target.Bounds) < GetArea(smallest.Bounds)))
+            if ((!_hoverWholeWindow || target.IsWindow) &&
+                ContainsPoint(ToDrawingRectangle(target.Bounds), screenPoint.X, screenPoint.Y))
             {
-                smallest = target;
-            }
-
-            if (target.IsWindow && smallest != null)
-            {
-                return _hoverWholeWindow ? target : smallest;
+                return target;
             }
         }
 
-        return smallest;
+        return null;
     }
-
-    private static long GetArea(PlatformRectangle rectangle) => (long)rectangle.Width * rectangle.Height;
 
     private static DrawingRectangle ToDrawingRectangle(PlatformRectangle rectangle) =>
         new DrawingRectangle(rectangle.X, rectangle.Y, rectangle.Width, rectangle.Height);

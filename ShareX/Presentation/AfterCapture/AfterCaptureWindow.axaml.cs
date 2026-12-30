@@ -195,6 +195,8 @@ public partial class AfterCaptureWindow : Window
 
     private static IReadOnlyList<AfterCaptureDestinationOption> CreateDestinationOptions(TaskSettings taskSettings)
     {
+        SettingManager.WaitUploadersConfig();
+
         List<AfterCaptureDestinationOption> options = new();
 
         foreach (ImageDestination destination in Helpers.GetEnums<ImageDestination>())
