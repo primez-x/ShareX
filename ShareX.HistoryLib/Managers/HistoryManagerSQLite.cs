@@ -43,35 +43,44 @@ namespace ShareX.HistoryLib
 
         public HistoryManagerSQLite(string filePath) : base(filePath)
         {
-            Connect(filePath);
-            EnsureDatabase();
         }
 
-        private void Connect(string filePath)
+        /// <summary>Opens the database on first use, so startup does not wait for it. The caller holds <see cref="connectionLock"/>.</summary>
+        private SqliteConnection EnsureConnection()
         {
-            FileHelpers.CreateDirectoryFromFilePath(filePath);
-
-            string connectionString = $"Data Source={filePath}";
-            connection = new SqliteConnection(connectionString);
-            connection.Open();
-
-            SetBusyTimeout(5000);
-        }
-
-        private void SetBusyTimeout(int milliseconds)
-        {
-            using (SqliteCommand cmd = connection.CreateCommand())
+            if (connection == null)
             {
-                cmd.CommandText = $"PRAGMA busy_timeout = {milliseconds};";
-                cmd.ExecuteNonQuery();
+                FileHelpers.CreateDirectoryFromFilePath(FilePath);
+
+                SqliteConnection newConnection = new SqliteConnection($"Data Source={FilePath}");
+
+                try
+                {
+                    newConnection.Open();
+                    InitializeDatabase(newConnection);
+                }
+                catch
+                {
+                    // Do not keep a half-initialized connection; the next use tries again.
+                    newConnection.Dispose();
+                    throw;
+                }
+
+                connection = newConnection;
             }
+
+            return connection;
         }
 
-        private void EnsureDatabase()
+        private static void InitializeDatabase(SqliteConnection connection)
         {
             using (SqliteCommand cmd = connection.CreateCommand())
             {
                 cmd.CommandText = @"
+PRAGMA busy_timeout = 5000;
+PRAGMA journal_mode = WAL;
+PRAGMA synchronous = NORMAL;
+PRAGMA temp_store = MEMORY;
 CREATE TABLE IF NOT EXISTS History (
     Id INTEGER PRIMARY KEY AUTOINCREMENT,
     FileName TEXT,
@@ -94,32 +103,46 @@ CREATE TABLE IF NOT EXISTS History (
         {
             lock (connectionLock)
             {
-                return disposed ? new List<HistoryItem>() : LoadCore(dbPath);
+                return disposed ? new List<HistoryItem>() : LoadCore();
             }
         }
 
-        private List<HistoryItem> LoadCore(string dbPath)
+        private List<HistoryItem> LoadCore()
         {
             List<HistoryItem> items = new List<HistoryItem>();
 
-            using (SqliteCommand cmd = new SqliteCommand("SELECT * FROM History;", connection))
+            using (SqliteCommand cmd = new SqliteCommand("SELECT * FROM History;", EnsureConnection()))
             using (SqliteDataReader reader = cmd.ExecuteReader())
             {
+                int id = reader.GetOrdinal("Id");
+                int fileName = reader.GetOrdinal("FileName");
+                int filePath = reader.GetOrdinal("FilePath");
+                int dateTime = reader.GetOrdinal("DateTime");
+                int type = reader.GetOrdinal("Type");
+                int host = reader.GetOrdinal("Host");
+                int url = reader.GetOrdinal("URL");
+                int thumbnailURL = reader.GetOrdinal("ThumbnailURL");
+                int deletionURL = reader.GetOrdinal("DeletionURL");
+                int shortenedURL = reader.GetOrdinal("ShortenedURL");
+                int tags = reader.GetOrdinal("Tags");
+
+                string GetText(int ordinal) => reader.IsDBNull(ordinal) ? "" : reader.GetString(ordinal);
+
                 while (reader.Read())
                 {
                     HistoryItem item = new HistoryItem()
                     {
-                        Id = (long)reader["Id"],
-                        FileName = reader["FileName"].ToString(),
-                        FilePath = reader["FilePath"].ToString(),
-                        DateTime = DateTime.Parse(reader["DateTime"].ToString()),
-                        Type = reader["Type"].ToString(),
-                        Host = reader["Host"].ToString(),
-                        URL = reader["URL"].ToString(),
-                        ThumbnailURL = reader["ThumbnailURL"].ToString(),
-                        DeletionURL = reader["DeletionURL"].ToString(),
-                        ShortenedURL = reader["ShortenedURL"].ToString(),
-                        Tags = JsonConvert.DeserializeObject<Dictionary<string, string>>(reader["Tags"]?.ToString() ?? "{}")
+                        Id = reader.GetInt64(id),
+                        FileName = GetText(fileName),
+                        FilePath = GetText(filePath),
+                        DateTime = DateTime.Parse(GetText(dateTime)),
+                        Type = GetText(type),
+                        Host = GetText(host),
+                        URL = GetText(url),
+                        ThumbnailURL = GetText(thumbnailURL),
+                        DeletionURL = GetText(deletionURL),
+                        ShortenedURL = GetText(shortenedURL),
+                        Tags = JsonConvert.DeserializeObject<Dictionary<string, string>>(GetText(tags))
                     };
 
                     items.Add(item);
@@ -140,6 +163,8 @@ CREATE TABLE IF NOT EXISTS History (
 
         private bool AppendCore(IEnumerable<HistoryItem> historyItems)
         {
+            SqliteConnection connection = EnsureConnection();
+
             using (SqliteTransaction transaction = connection.BeginTransaction())
             {
                 foreach (HistoryItem item in historyItems)
@@ -184,6 +209,8 @@ SELECT last_insert_rowid();";
 
         private void EditCore(HistoryItem item)
         {
+            SqliteConnection connection = EnsureConnection();
+
             using (SqliteTransaction transaction = connection.BeginTransaction())
             using (SqliteCommand cmd = connection.CreateCommand())
             {
@@ -232,6 +259,8 @@ WHERE Id = @Id;";
         {
             if (items != null && items.Length > 0)
             {
+                SqliteConnection connection = EnsureConnection();
+
                 using (SqliteTransaction transaction = connection.BeginTransaction())
                 using (SqliteCommand cmd = connection.CreateCommand())
                 {
