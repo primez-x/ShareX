@@ -165,12 +165,6 @@ namespace ShareX.UploadersLib.Localization
 
         public static string DestinationSettings_Category_File_uploaders => ResourceManager.GetString("DestinationSettings_Category_File_uploaders", resourceCulture) ?? string.Empty;
 
-        public static string DestinationSettings_Category_Image_uploaders => ResourceManager.GetString("DestinationSettings_Category_Image_uploaders", resourceCulture) ?? string.Empty;
-
-        public static string DestinationSettings_Category_Text_uploaders => ResourceManager.GetString("DestinationSettings_Category_Text_uploaders", resourceCulture) ?? string.Empty;
-
-        public static string DestinationSettings_Category_URL_shorteners => ResourceManager.GetString("DestinationSettings_Category_URL_shorteners", resourceCulture) ?? string.Empty;
-
         public static string DestinationSettings_Complete_authorization => ResourceManager.GetString("DestinationSettings_Complete_authorization", resourceCulture) ?? string.Empty;
 
         public static string DestinationSettings_Connect_account => ResourceManager.GetString("DestinationSettings_Connect_account", resourceCulture) ?? string.Empty;

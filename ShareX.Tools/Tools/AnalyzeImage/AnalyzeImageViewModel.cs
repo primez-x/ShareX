@@ -33,6 +33,7 @@ namespace ShareX.Tools;
 public sealed partial class AnalyzeImageViewModel : ViewModelBase, IDisposable
 {
     private readonly AIOptions _options;
+    private readonly bool _autoStartAnalyze;
     private readonly AnalyzeImageService _service = new();
     private string? _imagePath;
     private byte[]? _imageData;
@@ -94,9 +95,10 @@ public sealed partial class AnalyzeImageViewModel : ViewModelBase, IDisposable
         return !string.IsNullOrWhiteSpace(_imagePath) && File.Exists(_imagePath) ? File.ReadAllBytes(_imagePath) : null;
     }
 
-    public AnalyzeImageViewModel(string? imagePath, AIOptions options)
+    public AnalyzeImageViewModel(string? imagePath, AIOptions options, bool autoStartAnalyze = true)
     {
         _options = options;
+        _autoStartAnalyze = autoStartAnalyze;
         _prompt = options.Input;
 
         if (!string.IsNullOrWhiteSpace(imagePath))
@@ -112,7 +114,7 @@ public sealed partial class AnalyzeImageViewModel : ViewModelBase, IDisposable
             await CaptureRegionAsync(false);
         }
 
-        if (HasImage && _options.AutoStartAnalyze)
+        if (HasImage && _options.AutoStartAnalyze && _autoStartAnalyze)
         {
             await AnalyzeAsync();
         }

@@ -187,9 +187,9 @@ public partial class AfterCaptureWindow : Window
 
     private static IReadOnlyList<AfterCaptureTaskOption> CreateAfterUploadOptions(AfterUploadTasks selected)
     {
-        return Helpers.GetEnums<AfterUploadTasks>()
-            .Where(task => task != AfterUploadTasks.None && task != AfterUploadTasks.CopyURLToClipboard)
-            .Select(task => new AfterCaptureTaskOption(task, task.GetLocalizedDescription(), selected.HasFlag(task)))
+        return MainMenuBuilder.GetAfterUploadTaskMenuOptions()
+            .Where(option => option.Task != AfterUploadTasks.CopyURLToClipboard)
+            .Select(option => new AfterCaptureTaskOption(option.Task, option.Header, selected.HasFlag(option.Task)))
             .ToArray();
     }
 
@@ -205,14 +205,8 @@ public partial class AfterCaptureWindow : Window
                 continue;
             }
 
-            string label = destination.GetLocalizedDescription();
-            if (destination == ImageDestination.CustomImageUploader)
-            {
-                label = GetCustomDestinationLabel(ApplicationState.UploadersConfig.CustomImageUploaderSelected, taskSettings, label);
-            }
-
             bool selected = taskSettings.ImageDestination == destination;
-            options.Add(new AfterCaptureDestinationOption(label, selected, () => taskSettings.ImageDestination = destination));
+            options.Add(new AfterCaptureDestinationOption(destination.GetLocalizedDescription(), selected, () => taskSettings.ImageDestination = destination));
         }
 
         foreach (FileDestination destination in Helpers.GetEnums<FileDestination>())
@@ -222,15 +216,9 @@ public partial class AfterCaptureWindow : Window
                 continue;
             }
 
-            string label = destination.GetLocalizedDescription();
-            if (destination == FileDestination.CustomFileUploader)
-            {
-                label = GetCustomDestinationLabel(ApplicationState.UploadersConfig.CustomFileUploaderSelected, taskSettings, label);
-            }
-
             bool selected = taskSettings.ImageDestination == ImageDestination.FileUploader &&
                 taskSettings.ImageFileDestination == destination;
-            options.Add(new AfterCaptureDestinationOption(label, selected, () =>
+            options.Add(new AfterCaptureDestinationOption(destination.GetLocalizedDescription(), selected, () =>
             {
                 taskSettings.ImageDestination = ImageDestination.FileUploader;
                 taskSettings.ImageFileDestination = destination;
@@ -238,19 +226,6 @@ public partial class AfterCaptureWindow : Window
         }
 
         return options;
-    }
-
-    private static string GetCustomDestinationLabel(int index, TaskSettings taskSettings, string fallback)
-    {
-        if (taskSettings.OverrideCustomUploader)
-        {
-            index = taskSettings.CustomUploaderIndex.BetweenOrDefault(0, ApplicationState.UploadersConfig.CustomUploadersList.Count - 1);
-        }
-
-        CustomUploaderItem? uploader = ApplicationState.UploadersConfig.CustomUploadersList.ReturnIfValidIndex(index);
-        return uploader == null
-            ? fallback
-            : string.Format(Strings.AfterCaptureWindow_CustomUploader, uploader);
     }
 
     private void OnContinueClick(object? sender, RoutedEventArgs e)

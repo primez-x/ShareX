@@ -1980,16 +1980,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 new KeyGesture(Key.Delete, KeyModifiers.Shift)),
             Item(Strings.MainWindow_DeleteItemRemotely, AppIcons.CloudOff, DeleteSelectedItemRemotelyAsync,
                 canDeleteRemotely),
-            Submenu(Strings.MainWindow_ShortenSelectedUrl, AppIcons.ShortLink, BuildUrlShortenerMenu,
-                !SystemOptions.DisableUpload && hasSelection && !isWorking && selected!.IsURLExist),
-            Submenu(Strings.MainWindow_ShareSelectedUrl, AppIcons.Share, BuildUrlSharingMenu,
-                !SystemOptions.DisableUpload && hasSelection && !isWorking && selected!.IsURLExist),
             Item(Strings.MainWindow_AnalyzeImage, AppIcons.Robot, _uploadInfoManager.AnalyzeImage,
                 hasSelection && !isWorking && selected!.IsImageFile),
-            Item(Strings.MainWindow_SearchWithGoogleLens, AppIcons.Search, _uploadInfoManager.SearchImageUsingGoogleLens,
-                hasSelection && !isWorking && selected!.IsURLExist),
-            Item(Strings.MainWindow_SearchWithBingVisualSearch, AppIcons.InspectWindow, _uploadInfoManager.SearchImageUsingBing,
-                hasSelection && !isWorking && selected!.IsURLExist),
             Item(Strings.MainWindow_ShowQRCode, AppIcons.QrCode, _uploadInfoManager.ShowQRCode,
                 hasSelection && !isWorking && selected!.IsURLExist),
             Item(Strings.MainWindow_OCRImage, AppIcons.TextRecognition, async () => await _uploadInfoManager.OCRImage(),
@@ -2086,14 +2078,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             .Select(action => Item(action.Name.Truncate(50, "..."), AppIcons.Play,
                 async () => await action.RunAsync(filePath))).ToArray();
     }
-
-    private IReadOnlyList<MainMenuEntry> BuildUrlShortenerMenu() =>
-        Helpers.GetEnums<UrlShortenerType>().Select(value => Item(value.GetLocalizedDescription(), AppIcons.ShortLink,
-            () => _uploadInfoManager.ShortenURL(value))).ToArray();
-
-    private IReadOnlyList<MainMenuEntry> BuildUrlSharingMenu() =>
-        Helpers.GetEnums<URLSharingServices>().Select(value => Item(value.GetLocalizedDescription(), AppIcons.Share,
-            () => _uploadInfoManager.ShareURL(value))).ToArray();
 
     private IReadOnlyList<MainMenuEntry> BuildCombineImagesMenu() => new List<MainMenuEntry>
     {

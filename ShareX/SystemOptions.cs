@@ -42,7 +42,8 @@ namespace ShareX
         /// </summary>
         public static void UpdateSystemOptions()
         {
-            DisableUpdateCheck = GetSystemOptionBoolean("DisableUpdateCheck");
+            // Fork: upstream releases would install stock ShareX over this build, and the fork publishes no releases.
+            DisableUpdateCheck = true;
             DisableUpload = GetSystemOptionBoolean("DisableUpload");
             DisableLogging = GetSystemOptionBoolean("DisableLogging");
             PersonalPath = PlatformServices.Current.Preferences.GetPolicy("PersonalPath")?.ToString();

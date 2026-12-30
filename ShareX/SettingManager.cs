@@ -257,8 +257,18 @@ namespace ShareX
             return UploadersConfigFileName;
         }
 
+        // Set by the application config migration, which runs before the hotkeys config migration.
+        private static bool defaultImageDestinationBlocked;
+
         private static void ApplicationConfigBackwardCompatibilityTasks()
         {
+            defaultImageDestinationBlocked = DefaultTaskSettings.EnforceUploadPolicy(true);
+
+            foreach (QuickTaskInfo preset in Settings.QuickTaskPresets ?? [])
+            {
+                preset.AfterUploadTasks = preset.AfterUploadTasks.Remove(AfterUploadTasks.UseURLShortener, AfterUploadTasks.ShareURL);
+            }
+
             if (SystemOptions.DisableUpload)
             {
                 DefaultTaskSettings.AfterCaptureJob = DefaultTaskSettings.AfterCaptureJob.Remove(AfterCaptureTasks.UploadImageToHost);
@@ -360,6 +370,11 @@ namespace ShareX
 
         private static void HotkeysConfigBackwardCompatibilityTasks(HotkeysConfig hotkeysConfig)
         {
+            foreach (TaskSettings taskSettings in hotkeysConfig.Hotkeys.Select(x => x.TaskSettings).Where(x => x != null))
+            {
+                taskSettings.EnforceUploadPolicy(!taskSettings.UseDefaultDestinations, defaultImageDestinationBlocked);
+            }
+
             // One time only, so a user who later restores the old keys or removes Win+Shift+S keeps that choice.
             if (!Settings.SnippingToolHotkeyAdded)
             {
