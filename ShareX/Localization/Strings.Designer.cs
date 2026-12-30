@@ -5863,5 +5863,7 @@ namespace ShareX.Localization {
         public static string HotkeySettingsWindow_UsePrintScreenKey => ResourceManager.GetString("HotkeySettingsWindow_UsePrintScreenKey", resourceCulture);
         public static string IntegrationHelpers_UsePrintScreenKeyQuestion => ResourceManager.GetString("IntegrationHelpers_UsePrintScreenKeyQuestion", resourceCulture);
         public static string TaskSettingsWindow_FFmpegRecorderOnly => ResourceManager.GetString("TaskSettingsWindow_FFmpegRecorderOnly", resourceCulture);
+        public static string TaskSettingsWindow_CopyImageBeforeEditor => ResourceManager.GetString("TaskSettingsWindow_CopyImageBeforeEditor", resourceCulture);
+        public static string TaskSettingsWindow_OpenEditorAfterCapture => ResourceManager.GetString("TaskSettingsWindow_OpenEditorAfterCapture", resourceCulture);
     }
 }

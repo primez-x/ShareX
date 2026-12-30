@@ -154,6 +154,11 @@ namespace ShareX
             {
                 TaskHelpers.PlayNotificationSoundAsync(NotificationSound.Capture, taskSettings);
 
+                if (taskSettings.OpenEditorAfterCapture)
+                {
+                    taskSettings.AfterCaptureJob = taskSettings.AfterCaptureJob.Add(AfterCaptureTasks.AnnotateImage);
+                }
+
                 if (taskSettings.ImageSettings.ImageEffectOnlyRegionCapture &&
                     GetType() != typeof(CaptureRegion) && GetType() != typeof(CaptureLastRegion) &&
                     GetType() != typeof(CaptureRegionTransparent))

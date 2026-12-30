@@ -896,6 +896,11 @@ namespace ShareX
         {
             if (taskSettings == null) taskSettings = TaskSettings.GetDefaultTaskSettings();
 
+            if (taskSettings.OpenEditorAfterCapture)
+            {
+                taskSettings.AfterCaptureJob = taskSettings.AfterCaptureJob.Add(AfterCaptureTasks.AnnotateImage);
+            }
+
             await ScrollingCaptureWindowIntegration.StartStopAsync(taskSettings.CaptureSettingsReference.ScrollingCaptureOptions,
                 img => UploadManager.RunImageTask(img, taskSettings),
                 () => PlayNotificationSoundAsync(NotificationSound.ActionCompleted, taskSettings),
@@ -941,7 +946,7 @@ namespace ShareX
                 new HistoryWindowServices
                 {
                     UploadFile = filePath => UploadManager.UploadFile(filePath),
-                    EditImage = filePath => AnnotateImageFromFile(filePath),
+                    EditImage = filePath => EditCaptureFile(filePath),
                     EditImageInPhotoEditor = filePath => OpenPhotoEditor(filePath),
                     TrimVideo = filePath => OpenVideoTrimmer(inputFilePath: filePath),
                     TrimAnimatedGif = filePath => OpenAnimatedGifTrimmer(filePath),
@@ -958,7 +963,7 @@ namespace ShareX
                 new HistoryWindowServices
                 {
                     UploadFile = filePath => UploadManager.UploadFile(filePath),
-                    EditImage = filePath => AnnotateImageFromFile(filePath),
+                    EditImage = filePath => EditCaptureFile(filePath),
                     EditImageInPhotoEditor = filePath => OpenPhotoEditor(filePath),
                     TrimVideo = filePath => OpenVideoTrimmer(inputFilePath: filePath),
                     TrimAnimatedGif = filePath => OpenAnimatedGifTrimmer(filePath),
@@ -1463,6 +1468,81 @@ namespace ShareX
             }
         }
 
+        /// <summary>
+        /// Opens a saved capture in the editor. Done writes the edits back to the same file and copies the result.
+        /// Close leaves the file unchanged. No new capture file is made.
+        /// </summary>
+        public static void EditCaptureFile(string filePath, TaskSettings taskSettings = null)
+        {
+            if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+            {
+                MessageBox.Show(string.Format(Strings.TaskHelpers_FileDoesNotExist, filePath), "ShareX", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            if (taskSettings == null) taskSettings = TaskSettings.GetDefaultTaskSettings();
+
+            // The editor edits one frame, so a write back would drop the other frames. Edit a copy instead.
+            if (IsAnimatedImageFile(filePath))
+            {
+                AnnotateImageFromFile(filePath, taskSettings);
+                return;
+            }
+
+            ThreadWorker worker = new ThreadWorker();
+
+            worker.DoWork += () =>
+            {
+                using Bitmap bmp = SkiaImageHelpers.LoadImage(filePath);
+                if (bmp == null) return;
+
+                using Bitmap editedImage = AnnotateImage(bmp, filePath, taskSettings, true);
+                if (editedImage == null) return;
+
+                // Encode with the task's image settings (quality, bit depth), as the first save of the capture did.
+                bool saved;
+                if (SkiaImageHelpers.TryGetImageFormat(filePath, out EImageFormat imageFormat))
+                {
+                    using ImageData imageData = new ImageData { ImageStream = SaveImageAsStream(editedImage, imageFormat, taskSettings), ImageFormat = imageFormat };
+                    saved = imageData.Write(filePath);
+                }
+                else
+                {
+                    saved = SkiaImageHelpers.SaveImage(editedImage, filePath);
+                }
+
+                if (saved)
+                {
+                    DebugHelper.WriteLine("Edited image saved to file: " + filePath);
+                    MainWindowIntegration.RefreshCaptureFile(filePath);
+                }
+
+                if (taskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.CopyImageToClipboard))
+                {
+                    InvokeOnUiThread(() => ClipboardHelpers.CopyImage(editedImage, Path.GetFileName(filePath)));
+                    DebugHelper.WriteLine("Image copied to clipboard.");
+                }
+            };
+
+            worker.Start(ApartmentState.STA);
+        }
+
+        private static bool IsAnimatedImageFile(string filePath)
+        {
+            if (!AnimatedImagePreview.CanBeAnimated(filePath)) return false;
+
+            try
+            {
+                using SKCodec codec = SKCodec.Create(filePath);
+                return codec != null && codec.FrameCount > 1;
+            }
+            catch (Exception e)
+            {
+                DebugHelper.WriteException(e);
+                return false;
+            }
+        }
+
         // Takes ownership of bmp; the editor works on its own copy.
         public static void AnnotateImageAsync(Bitmap bmp, string filePath, TaskSettings taskSettings)
         {
@@ -1513,7 +1593,11 @@ namespace ShareX
                         newFilePath = Path.Combine(screenshotsFolder, fileName);
                     }
 
-                    SkiaImageHelpers.SaveImage(img, newFilePath);
+                    if (SkiaImageHelpers.SaveImage(img, newFilePath))
+                    {
+                        MainWindowIntegration.RefreshCaptureFile(newFilePath);
+                    }
+
                     return newFilePath;
                 },
                 SaveImageAsRequested = (skBitmap, newFilePath) =>
@@ -1539,15 +1623,31 @@ namespace ShareX
                 {
                     Bitmap bmp = skBitmap.Copy();
                     PinToScreen(bmp, taskSettings);
-                },
-                UploadImageRequested = (skBitmap) =>
+                }
+            };
+
+            // In task mode, Done returns the edits of this capture, so the editor offers no new screenshot that could replace the capture.
+            if (!taskMode)
+            {
+                events.CaptureRegionRequested = async () => await RegionCaptureTasks.GetRegionImageAsync(taskSettings.CaptureSettings.RegionCaptureOptions);
+                events.CaptureFullscreenRequested = () => Task.FromResult(GetScreenshot(taskSettings).CaptureFullscreen());
+            }
+
+            // The editor shows the upload button only when the image upload destination is usable.
+            SettingManager.WaitUploadersConfig();
+
+            bool canUploadImage = taskSettings.ImageDestination == ImageDestination.FileUploader
+                ? UploadersConfigValidator.Validate(taskSettings.ImageFileDestination, ApplicationState.UploadersConfig)
+                : UploadersConfigValidator.Validate(taskSettings.ImageDestination, ApplicationState.UploadersConfig);
+
+            if (canUploadImage && !SystemOptions.DisableUpload && !ApplicationState.Settings.DisableUpload)
+            {
+                events.UploadImageRequested = (skBitmap) =>
                 {
                     Bitmap bmp = skBitmap.Copy();
                     UploadImageOnUiThread(bmp, taskSettings);
-                },
-                CaptureRegionRequested = async () => await RegionCaptureTasks.GetRegionImageAsync(taskSettings.CaptureSettings.RegionCaptureOptions),
-                CaptureFullscreenRequested = () => Task.FromResult(GetScreenshot(taskSettings).CaptureFullscreen())
-            };
+                };
+            }
 
             SKBitmap skBitmapResult = null;
 
@@ -1711,14 +1811,12 @@ namespace ShareX
             {
                 if (taskSettings == null) taskSettings = TaskSettings.GetDefaultTaskSettings();
 
-                try
-                {
-                    return AnnotateImageModern(bmp, null, taskSettings, taskMode: true, openBackgroundPanel: true);
-                }
-                finally
-                {
-                    bmp.Dispose();
-                }
+                // A null result means the editor closed without edits: keep the original image.
+                Bitmap beautifiedImage = AnnotateImageModern(bmp, null, taskSettings, taskMode: true, openBackgroundPanel: true);
+                if (beautifiedImage == null) return bmp;
+
+                bmp.Dispose();
+                return beautifiedImage;
             }
 
             return null;

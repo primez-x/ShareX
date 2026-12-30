@@ -588,13 +588,43 @@ namespace ShareX
                 }
             }
 
+            bool needsImageData = Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.SaveImageToFileWithDialog,
+                AfterCaptureTasks.DoOCR, AfterCaptureTasks.UploadImageToHost, AfterCaptureTasks.AnalyzeImage);
+            bool saveImage = Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.AnalyzeImage);
+            bool copyImage = Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.CopyImageToClipboard);
+            bool imageSavedBeforeEditor = false;
+            bool imageCopiedBeforeEditor = false;
+            bool imageEdited = false;
+            ImageData imageData = null;
+
+            if (Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.AnnotateImage, AfterCaptureTasks.OpenInPhotoEditor))
+            {
+                // Save the capture before an editor opens, so closing the editor never loses the capture.
+                if (saveImage)
+                {
+                    imageData = PrepareImageData();
+                    SaveImageToScreenshotsFolder(imageData);
+                    imageSavedBeforeEditor = true;
+                }
+
+                // The editor stays open until the user closes the editor, so the capture can be pasted while the editor is open.
+                if (copyImage && Info.TaskSettings.CopyImageBeforeEditor)
+                {
+                    CopyImageToClipboard(imageData);
+                    imageCopiedBeforeEditor = true;
+                }
+            }
+
             if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.AnnotateImage))
             {
-                Image = TaskHelpers.AnnotateImage(Image, null, Info.TaskSettings, true);
+                // The editor saves to the capture file path. A null result means the editor closed without edits: keep the original image.
+                Bitmap editedImage = TaskHelpers.AnnotateImage(Image, Info.FilePath, Info.TaskSettings, true);
 
-                if (Image == null)
+                if (editedImage != null)
                 {
-                    return false;
+                    Image.Dispose();
+                    Image = editedImage;
+                    imageEdited = true;
                 }
             }
 
@@ -606,32 +636,39 @@ namespace ShareX
                 {
                     Image.Dispose();
                     Image = editedImage;
+                    imageEdited = true;
                 }
             }
 
-            bool needsImageData = Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.SaveImageToFileWithDialog,
-                AfterCaptureTasks.DoOCR, AfterCaptureTasks.UploadImageToHost, AfterCaptureTasks.AnalyzeImage);
-            ImageData imageData = null;
-
-            if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.CopyImageToClipboard))
+            if (imageEdited && imageSavedBeforeEditor)
             {
-                byte[] preEncodedPng = null;
-
-                // Encode once and share the PNG between the clipboard and the later steps. Other formats cannot be shared, so they
-                // must not delay the clipboard, and 24-bit PNG drops the transparency that the clipboard image keeps.
-                if (needsImageData && Info.TaskSettings.ImageSettings.ImageFormat == EImageFormat.PNG &&
-                    Info.TaskSettings.ImageSettings.ImagePNGBitDepth != PNGBitDepth.Bit24)
+                // Write the edits back to the same file, in the same format as the first save.
+                EImageFormat imageFormat = imageData.ImageFormat;
+                imageData.Dispose();
+                imageData = new ImageData
                 {
-                    imageData = TaskHelpers.PrepareImage(Image, Info.TaskSettings);
+                    ImageStream = TaskHelpers.SaveImageAsStream(Image, imageFormat, Info.TaskSettings),
+                    ImageFormat = imageFormat
+                };
 
-                    if (imageData.ImageFormat == EImageFormat.PNG && imageData.ImageStream.Length > 0)
-                    {
-                        preEncodedPng = imageData.ImageStream.ToArray();
-                    }
+                if (!string.IsNullOrEmpty(Info.FilePath) && imageData.Write(Info.FilePath))
+                {
+                    DebugHelper.WriteLine("Edited image saved to file: " + Info.FilePath);
+                    MainWindowIntegration.RefreshCaptureFile(Info.FilePath);
+                }
+            }
+
+            // After an early copy, copy again only when the user edited the image, so the clipboard matches the saved file.
+            if (copyImage && (!imageCopiedBeforeEditor || imageEdited))
+            {
+                // Encode once and share the PNG between the clipboard and the later steps. Other formats cannot be shared, so they
+                // must not delay the clipboard.
+                if (needsImageData && imageData == null && CanSharePng)
+                {
+                    imageData = PrepareImageData();
                 }
 
-                ClipboardHelpers.CopyImage(Image, Info.FileName, preEncodedPng);
-                DebugHelper.WriteLine("Image copied to clipboard.");
+                CopyImageToClipboard(imageData);
             }
 
             if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.PinToScreen))
@@ -649,21 +686,12 @@ namespace ShareX
 
             if (needsImageData)
             {
-                imageData ??= TaskHelpers.PrepareImage(Image, Info.TaskSettings);
+                imageData ??= PrepareImageData();
                 Data = imageData.ImageStream;
-                Info.FileName = Path.ChangeExtension(Info.FileName, imageData.ImageFormat.GetFileExtension());
 
-                if (Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.AnalyzeImage))
+                if (saveImage && !imageSavedBeforeEditor)
                 {
-                    string screenshotsFolder = TaskHelpers.GetScreenshotsFolder(Info.TaskSettings, Info.Metadata);
-                    string filePath = TaskHelpers.HandleExistsFile(screenshotsFolder, Info.FileName, Info.TaskSettings);
-
-                    if (!string.IsNullOrEmpty(filePath))
-                    {
-                        Info.FilePath = filePath;
-                        imageData.Write(Info.FilePath);
-                        DebugHelper.WriteLine("Image saved to file: " + Info.FilePath);
-                    }
+                    SaveImageToScreenshotsFolder(imageData);
                 }
 
                 if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.SaveImageToFileWithDialog))
@@ -723,6 +751,43 @@ namespace ShareX
             }
 
             return true;
+        }
+
+        // 24-bit PNG drops the transparency that the clipboard image keeps.
+        private bool CanSharePng => Info.TaskSettings.ImageSettings.ImageFormat == EImageFormat.PNG &&
+            Info.TaskSettings.ImageSettings.ImagePNGBitDepth != PNGBitDepth.Bit24;
+
+        private void CopyImageToClipboard(ImageData imageData)
+        {
+            byte[] preEncodedPng = null;
+
+            if (CanSharePng && imageData is { ImageFormat: EImageFormat.PNG, ImageStream.Length: > 0 })
+            {
+                preEncodedPng = imageData.ImageStream.ToArray();
+            }
+
+            ClipboardHelpers.CopyImage(Image, Info.FileName, preEncodedPng);
+            DebugHelper.WriteLine("Image copied to clipboard.");
+        }
+
+        private ImageData PrepareImageData()
+        {
+            ImageData imageData = TaskHelpers.PrepareImage(Image, Info.TaskSettings);
+            Info.FileName = Path.ChangeExtension(Info.FileName, imageData.ImageFormat.GetFileExtension());
+            return imageData;
+        }
+
+        private void SaveImageToScreenshotsFolder(ImageData imageData)
+        {
+            string screenshotsFolder = TaskHelpers.GetScreenshotsFolder(Info.TaskSettings, Info.Metadata);
+            string filePath = TaskHelpers.HandleExistsFile(screenshotsFolder, Info.FileName, Info.TaskSettings);
+
+            if (!string.IsNullOrEmpty(filePath))
+            {
+                Info.FilePath = filePath;
+                imageData.Write(Info.FilePath);
+                DebugHelper.WriteLine("Image saved to file: " + Info.FilePath);
+            }
         }
 
         private bool DoFileJobs()

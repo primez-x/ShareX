@@ -390,18 +390,7 @@ namespace ShareX
         {
             if (bmp != null)
             {
-                if (taskSettings == null)
-                {
-                    taskSettings = TaskSettings.GetDefaultTaskSettings();
-                }
-
-                if (taskSettings.IsSafeTaskSettings)
-                {
-                    taskSettings.UseDefaultAfterCaptureJob = false;
-                    taskSettings.AfterCaptureJob = AfterCaptureTasks.UploadImageToHost;
-                }
-
-                RunImageTask(bmp, taskSettings);
+                RunImageTask(bmp, CreateImageUploadTaskSettings(taskSettings));
             }
         }
 
@@ -409,22 +398,31 @@ namespace ShareX
         {
             if (bmp != null)
             {
-                if (taskSettings == null)
-                {
-                    taskSettings = TaskSettings.GetDefaultTaskSettings();
-                }
-
-                if (taskSettings.IsSafeTaskSettings)
-                {
-                    taskSettings.UseDefaultAfterCaptureJob = false;
-                    taskSettings.AfterCaptureJob = AfterCaptureTasks.UploadImageToHost;
-                    taskSettings.UseDefaultDestinations = false;
-                    taskSettings.ImageDestination = imageDestination;
-                    taskSettings.ImageFileDestination = imageFileDestination;
-                }
+                taskSettings = CreateImageUploadTaskSettings(taskSettings);
+                taskSettings.UseDefaultDestinations = false;
+                taskSettings.ImageDestination = imageDestination;
+                taskSettings.ImageFileDestination = imageFileDestination;
 
                 RunImageTask(bmp, taskSettings);
             }
+        }
+
+        // Returns a copy, so a caller that still holds the task settings (for example a capture task that waits for the editor) is unaffected.
+        // A plain copy of safe settings keeps the choices made for this task only, such as the destination from the after capture window.
+        private static TaskSettings CreateImageUploadTaskSettings(TaskSettings taskSettings)
+        {
+            if (taskSettings == null)
+            {
+                taskSettings = TaskSettings.GetDefaultTaskSettings();
+            }
+            else
+            {
+                taskSettings = taskSettings.IsSafeTaskSettings ? taskSettings.Copy() : TaskSettings.GetSafeTaskSettings(taskSettings);
+            }
+
+            taskSettings.UseDefaultAfterCaptureJob = false;
+            taskSettings.AfterCaptureJob = AfterCaptureTasks.UploadImageToHost;
+            return taskSettings;
         }
 
         public static void UploadText(string text, TaskSettings taskSettings = null, bool allowCustomText = false)

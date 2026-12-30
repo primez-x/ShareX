@@ -1170,11 +1170,6 @@ namespace ShareX.ImageEditor.Localization {
                 return ResourceManager.GetString("MainViewModel_ShowToolbars", resourceCulture);
             }
         }
-        public static string MainViewModel_ContinueEnter {
-            get {
-                return ResourceManager.GetString("MainViewModel_ContinueEnter", resourceCulture);
-            }
-        }
         public static string MainViewModel_RunAfterCaptureTasksEnter {
             get {
                 return ResourceManager.GetString("MainViewModel_RunAfterCaptureTasksEnter", resourceCulture);
@@ -2533,6 +2528,26 @@ namespace ShareX.ImageEditor.Localization {
         public static string ToolbarCustomizationDialogView_SpacerWidth {
             get {
                 return ResourceManager.GetString("ToolbarCustomizationDialogView_SpacerWidth", resourceCulture);
+            }
+        }
+        public static string EditorView_Close {
+            get {
+                return ResourceManager.GetString("EditorView_Close", resourceCulture);
+            }
+        }
+        public static string EditorView_CloseKeepsCaptureEsc {
+            get {
+                return ResourceManager.GetString("EditorView_CloseKeepsCaptureEsc", resourceCulture);
+            }
+        }
+        public static string EditorView_Done {
+            get {
+                return ResourceManager.GetString("EditorView_Done", resourceCulture);
+            }
+        }
+        public static string MainViewModel_KeepEditsContinueEnter {
+            get {
+                return ResourceManager.GetString("MainViewModel_KeepEditsContinueEnter", resourceCulture);
             }
         }
     }
