@@ -36,6 +36,10 @@ namespace ShareX.Platform.Windows;
 [SupportedOSPlatform("windows")]
 public sealed unsafe class WindowsSystemPreferencesService : ISystemPreferencesService
 {
+    // Settings > Accessibility > Keyboard writes the same value.
+    private const string KeyboardKeyPath = @"Control Panel\Keyboard";
+    private const string PrintScreenKeyForSnippingName = "PrintScreenKeyForSnippingEnabled";
+
     private readonly Func<RegistryHive, string, object?> readPolicy;
 
     public WindowsSystemPreferencesService()
@@ -125,6 +129,26 @@ public sealed unsafe class WindowsSystemPreferencesService : ISystemPreferencesS
             using RegistryKey? key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize");
             return key?.GetValue("SystemUsesLightTheme") is not int value || value != 0;
         }
+    }
+
+    public bool HasSnippingTool => true;
+
+    /// <summary>Windows 11 opens Snipping Tool on Print Screen unless the value is 0, also when the value does not exist.</summary>
+    public bool PrintScreenOpensSnippingTool
+    {
+        get
+        {
+            if (Environment.OSVersion.Version.Build < 22000) return false;
+
+            using RegistryKey? key = Registry.CurrentUser.OpenSubKey(KeyboardKeyPath);
+            return key?.GetValue(PrintScreenKeyForSnippingName) is not 0;
+        }
+    }
+
+    public void StopPrintScreenOpeningSnippingTool()
+    {
+        using RegistryKey key = Registry.CurrentUser.CreateSubKey(KeyboardKeyPath);
+        key.SetValue(PrintScreenKeyForSnippingName, 0, RegistryValueKind.DWord);
     }
 
     private readonly object changedLock = new object();

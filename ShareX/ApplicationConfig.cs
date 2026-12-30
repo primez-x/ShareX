@@ -42,6 +42,8 @@ namespace ShareX
         // Set once ShareX has registered the browser extension host by itself (Linux, macOS), so turning it off later stays off.
         public bool BrowserExtensionSupportOffered = false;
         public bool ShowIconPackPrompt = true;
+        public bool PrintScreenKeyQuestionAsked = false;
+        public bool SnippingToolHotkeyAdded = false;
         public string FileUploadDefaultDirectory = "";
         public int NameParserAutoIncrementNumber = 0;
         public List<QuickTaskInfo> QuickTaskPresets = QuickTaskInfo.GetDefaultPresets();

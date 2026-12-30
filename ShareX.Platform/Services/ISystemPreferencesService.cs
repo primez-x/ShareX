@@ -42,6 +42,17 @@ public interface ISystemPreferencesService
     /// <summary>The size of small icons such as tray icons, in pixels. Windows scales it with the display; elsewhere it is 16.</summary>
     int SmallIconSize { get; }
 
+    /// <summary>Whether the system comes with Windows' Snipping Tool, which opens on Win+Shift+S.</summary>
+    bool HasSnippingTool => false;
+
+    /// <summary>Whether the system opens Snipping Tool on Print Screen, so hotkeys that use Print Screen never run.</summary>
+    bool PrintScreenOpensSnippingTool => false;
+
+    /// <summary>Turns <see cref="PrintScreenOpensSnippingTool"/> off for the current user. Hotkeys that use Print Screen must register again afterwards.</summary>
+    void StopPrintScreenOpeningSnippingTool()
+    {
+    }
+
     /// <summary>
     /// Raised when <see cref="SystemUsesLightTheme"/> or <see cref="SmallIconSize"/> may have changed (theme or display settings).
     /// Windows raises it; elsewhere ShareX follows Avalonia's theme changes instead. May be raised on a background thread.

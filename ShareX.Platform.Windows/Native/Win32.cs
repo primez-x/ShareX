@@ -49,6 +49,8 @@ internal static unsafe partial class Win32
     public const uint CF_DIBV5 = 17;
     public const uint GMEM_MOVEABLE = 0x0002;
 
+    public const uint WM_KEYDOWN = 0x0100;
+    public const uint WM_SYSKEYDOWN = 0x0104;
     public const uint WM_HOTKEY = 0x0312;
     public const uint WM_APP = 0x8000;
     public const uint WM_QUIT = 0x0012;
@@ -287,6 +289,9 @@ internal static unsafe partial class Win32
     [LibraryImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool UnregisterHotKey(IntPtr hwnd, int id);
+
+    [LibraryImport("user32.dll")]
+    public static partial short GetAsyncKeyState(int virtualKey);
 
     [LibraryImport("user32.dll", EntryPoint = "GetMessageW")]
     public static partial int GetMessage(out MSG msg, IntPtr hwnd, uint filterMin, uint filterMax);

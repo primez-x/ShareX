@@ -28,9 +28,11 @@ using ShareX.Localization;
 using ShareX.Platform;
 using System;
 using System.IO;
+using System.Linq;
 using MessageBox = ShareX.AvaloniaUI.MessageBox;
 using MessageBoxButtons = ShareX.AvaloniaUI.MessageBoxButtons;
 using MessageBoxIcon = ShareX.AvaloniaUI.MessageBoxIcon;
+using MessageBoxResult = ShareX.AvaloniaUI.DialogResult;
 
 namespace ShareX
 {
@@ -290,6 +292,48 @@ namespace ShareX
 
             MessageBox.Show(Strings.ApplicationSettingsForm_cbSteamShowInApp_CheckedChanged_For_settings_to_take_effect_ShareX_needs_to_be_reopened_from_Steam_,
                 "ShareX", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        /// <summary>True when the system opens Snipping Tool on Print Screen, so ShareX hotkeys that use Print Screen never run.</summary>
+        public static bool IsPrintScreenKeyUsedBySnippingTool() => PlatformServices.Current.Preferences.PrintScreenOpensSnippingTool;
+
+        /// <summary>Turns off the Windows setting that opens Snipping Tool on Print Screen, for the current user only.</summary>
+        public static void UsePrintScreenKeyForShareX()
+        {
+            try
+            {
+                PlatformServices.Current.Preferences.StopPrintScreenOpeningSnippingTool();
+            }
+            catch (Exception e)
+            {
+                DebugHelper.WriteException(e);
+                e.ShowError();
+                return;
+            }
+
+            // Windows routes Print Screen by the setting at the time a hotkey registers, so register the hotkeys again.
+            ApplicationState.HotkeyManager?.RegisterAllHotkeys();
+        }
+
+        public static bool HasPrintScreenHotkey() =>
+            ApplicationState.HotkeysConfigOrNull?.Hotkeys?.Any(x => x.HotkeyInfo?.KeyCode == InputKey.PrintScreen) == true;
+
+        /// <summary>Asks one time whether ShareX takes the Print Screen key from Snipping Tool.</summary>
+        public static void AskToUsePrintScreenKey()
+        {
+            // A sandbox run does not save the answer, so the question would return at every start.
+            if (StartupOptions.Sandbox || ApplicationState.Settings.PrintScreenKeyQuestionAsked || !HasPrintScreenHotkey() ||
+                !IsPrintScreenKeyUsedBySnippingTool())
+            {
+                return;
+            }
+
+            ApplicationState.Settings.PrintScreenKeyQuestionAsked = true;
+
+            if (MessageBox.Show(Strings.IntegrationHelpers_UsePrintScreenKeyQuestion, "ShareX", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == MessageBoxResult.Yes)
+            {
+                UsePrintScreenKeyForShareX();
+            }
         }
 
         public static void Uninstall()

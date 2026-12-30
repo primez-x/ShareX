@@ -44,6 +44,9 @@ internal sealed class HotkeySettingsAvaloniaService : IHotkeySettingsService
     public bool AreHotkeysDisabled => InvokeOnMainThread(() => ApplicationState.Settings.DisableHotkeys);
     public FeatureSupport HotkeySupport => PlatformServices.Current.Hotkeys.Support;
 
+    public bool IsPrintScreenKeyUsedBySnippingTool =>
+        InvokeOnMainThread(() => IntegrationHelpers.HasPrintScreenHotkey() && IntegrationHelpers.IsPrintScreenKeyUsedBySnippingTool());
+
     public HotkeySettingsAvaloniaService(HotkeyManager manager, Action closed)
     {
         _manager = manager;
@@ -238,6 +241,11 @@ internal sealed class HotkeySettingsAvaloniaService : IHotkeySettingsService
                 TaskHelpers.ToggleHotkeys(false);
             }
         });
+    }
+
+    public void UsePrintScreenKey()
+    {
+        InvokeOnMainThread(IntegrationHelpers.UsePrintScreenKeyForShareX);
     }
 
     private HotkeySettingsItem CreateItem(HotkeySettings settings)

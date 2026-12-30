@@ -27,6 +27,7 @@ using ShareX.AvaloniaUI.Theming;
 using ShareX.HelpersLib;
 using ShareX.HistoryLib;
 using ShareX.Localization;
+using ShareX.Platform;
 using ShareX.ScreenCaptureLib;
 using ShareX.UploadersLib;
 using System;
@@ -201,10 +202,12 @@ namespace ShareX
 
         public static void LoadHotkeysConfig(bool fallbackSupport = true)
         {
-            HotkeysConfig = HotkeysConfig.Load(HotkeysConfigFilePath, BackupFolder, fallbackSupport);
-            HotkeysConfig.CreateBackup = true;
-            HotkeysConfig.CreateWeeklyBackup = true;
-            HotkeysConfigBackwardCompatibilityTasks();
+            HotkeysConfig hotkeysConfig = HotkeysConfig.Load(HotkeysConfigFilePath, BackupFolder, fallbackSupport);
+            hotkeysConfig.CreateBackup = true;
+            hotkeysConfig.CreateWeeklyBackup = true;
+            HotkeysConfigBackwardCompatibilityTasks(hotkeysConfig);
+            // Publish last: WaitHotkeysConfig returns as soon as this is set, and hotkey registration must see the migrated keys.
+            HotkeysConfig = hotkeysConfig;
         }
 
         public static void LoadAllSettings()
@@ -342,11 +345,36 @@ namespace ShareX
             }
         }
 
-        private static void HotkeysConfigBackwardCompatibilityTasks()
+        private static void HotkeysConfigBackwardCompatibilityTasks(HotkeysConfig hotkeysConfig)
         {
+            // One time only, so a user who later restores the old keys or removes Win+Shift+S keeps that choice.
+            if (!Settings.SnippingToolHotkeyAdded)
+            {
+                Settings.SnippingToolHotkeyAdded = true;
+
+                // Print Screen selects a region now, the same as Snipping Tool. Swap the keys only when both still have the old default keys.
+                HotkeySettings regionHotkey = hotkeysConfig.Hotkeys.FirstOrDefault(x => x.TaskSettings?.Job == HotkeyType.RectangleRegion &&
+                    x.HotkeyInfo is { Win: false, Hotkey: InputKey.Control | InputKey.PrintScreen });
+                HotkeySettings fullScreenHotkey = hotkeysConfig.Hotkeys.FirstOrDefault(x => x.TaskSettings?.Job == HotkeyType.PrintScreen &&
+                    x.HotkeyInfo is { Win: false, Hotkey: InputKey.PrintScreen });
+
+                if (regionHotkey != null && fullScreenHotkey != null)
+                {
+                    regionHotkey.HotkeyInfo.Hotkey = InputKey.PrintScreen;
+                    fullScreenHotkey.HotkeyInfo.Hotkey = InputKey.Control | InputKey.PrintScreen;
+                }
+
+                if (PlatformServices.Current.Preferences.HasSnippingTool &&
+                    !hotkeysConfig.Hotkeys.Any(x => HotkeyManager.IsSnippingToolHotkey(x.HotkeyInfo)))
+                {
+                    int regionIndex = hotkeysConfig.Hotkeys.FindIndex(x => x.TaskSettings?.Job == HotkeyType.RectangleRegion);
+                    hotkeysConfig.Hotkeys.Insert(regionIndex < 0 ? hotkeysConfig.Hotkeys.Count : regionIndex + 1, HotkeyManager.SnippingToolHotkey());
+                }
+            }
+
             if (SystemOptions.DisableUpload)
             {
-                foreach (TaskSettings taskSettings in HotkeysConfig.Hotkeys.Select(x => x.TaskSettings))
+                foreach (TaskSettings taskSettings in hotkeysConfig.Hotkeys.Select(x => x.TaskSettings))
                 {
                     if (taskSettings != null)
                     {
@@ -357,7 +385,7 @@ namespace ShareX
 
             if (Settings.IsUpgradeFrom("15.0.1"))
             {
-                foreach (TaskSettings taskSettings in HotkeysConfig.Hotkeys.Select(x => x.TaskSettings))
+                foreach (TaskSettings taskSettings in hotkeysConfig.Hotkeys.Select(x => x.TaskSettings))
                 {
                     if (taskSettings != null && taskSettings.CaptureSettings != null)
                     {

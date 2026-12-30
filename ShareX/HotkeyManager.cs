@@ -227,6 +227,16 @@ namespace ShareX
             }
         }
 
+        /// <summary>
+        /// Win+Shift+S selects a region, the same as Snipping Tool. Some laptops have a screenshot key that sends Win+Shift+S
+        /// instead of Print Screen, so this shortcut also makes that key open ShareX.
+        /// </summary>
+        public static HotkeySettings SnippingToolHotkey() =>
+            new HotkeySettings(HotkeyType.RectangleRegion, InputKey.Shift | InputKey.S) { HotkeyInfo = { Win = true } };
+
+        public static bool IsSnippingToolHotkey(HotkeyInfo hotkeyInfo) =>
+            hotkeyInfo != null && hotkeyInfo.Win && hotkeyInfo.Hotkey == (InputKey.Shift | InputKey.S);
+
         public static List<HotkeySettings> GetDefaultHotkeyList()
         {
             if (!PlatformServices.Current.SystemInfo.KeyboardHasPrintScreen)
@@ -243,14 +253,22 @@ namespace ShareX
                 };
             }
 
-            return new List<HotkeySettings>
+            List<HotkeySettings> hotkeys = new List<HotkeySettings>
             {
-                new HotkeySettings(HotkeyType.RectangleRegion, InputKey.Control | InputKey.PrintScreen),
-                new HotkeySettings(HotkeyType.PrintScreen, InputKey.PrintScreen),
+                // Print Screen selects a region, the same as the Windows Snipping Tool that ShareX replaces.
+                new HotkeySettings(HotkeyType.RectangleRegion, InputKey.PrintScreen),
+                new HotkeySettings(HotkeyType.PrintScreen, InputKey.Control | InputKey.PrintScreen),
                 new HotkeySettings(HotkeyType.ActiveWindow, InputKey.Alt | InputKey.PrintScreen),
                 new HotkeySettings(HotkeyType.ScreenRecorder, InputKey.Shift | InputKey.PrintScreen),
                 new HotkeySettings(HotkeyType.ScreenRecorderGIF, InputKey.Control | InputKey.Shift | InputKey.PrintScreen)
             };
+
+            if (PlatformServices.Current.Preferences.HasSnippingTool)
+            {
+                hotkeys.Insert(1, SnippingToolHotkey());
+            }
+
+            return hotkeys;
         }
     }
 }
