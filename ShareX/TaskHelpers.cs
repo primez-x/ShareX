@@ -2631,6 +2631,8 @@ namespace ShareX
 
         public static void ImportCustomUploader(string filePath)
         {
+            SettingManager.WaitUploadersConfig();
+
             if (ApplicationState.UploadersConfigOrNull != null)
             {
                 try

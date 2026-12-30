@@ -93,6 +93,8 @@ public partial class BeforeUploadWindow : Window
 
     private IReadOnlyList<BeforeUploadDestinationOption> CreateDestinationOptions(TaskInfo info)
     {
+        SettingManager.WaitUploadersConfig();
+
         List<BeforeUploadDestinationOption> options = new();
         TaskSettings taskSettings = info.TaskSettings;
 

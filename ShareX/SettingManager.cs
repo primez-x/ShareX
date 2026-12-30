@@ -123,7 +123,11 @@ namespace ShareX
             {
                 LoadUploadersConfig();
                 uploadersConfigResetEvent.Set();
+            });
 
+            // On its own task, so a large uploaders config never delays hotkey registration.
+            Task.Run(() =>
+            {
                 LoadHotkeysConfig();
                 hotkeysConfigResetEvent.Set();
             });
@@ -145,9 +149,20 @@ namespace ShareX
             }
         }
 
+        private static Task<ApplicationConfig> preloadedApplicationConfig;
+
+        /// <summary>Starts to read the application settings in the background. The first <see cref="LoadApplicationConfig"/> uses the result.</summary>
+        public static void PreloadApplicationConfig()
+        {
+            preloadedApplicationConfig = Task.Run(() => ApplicationConfig.Load(ApplicationConfigFilePath, BackupFolder));
+        }
+
         public static void LoadApplicationConfig(bool fallbackSupport = true)
         {
-            Settings = ApplicationConfig.Load(ApplicationConfigFilePath, BackupFolder, fallbackSupport);
+            Task<ApplicationConfig> preloaded = Interlocked.Exchange(ref preloadedApplicationConfig, null);
+            Settings = preloaded != null && fallbackSupport
+                ? preloaded.GetAwaiter().GetResult()
+                : ApplicationConfig.Load(ApplicationConfigFilePath, BackupFolder, fallbackSupport);
             Settings.CreateBackup = true;
             Settings.CreateWeeklyBackup = true;
             Settings.SettingsSaveFailed += Settings_SettingsSaveFailed;

@@ -71,11 +71,21 @@ internal sealed class MainForm
         TrayIconService.SetIcon(ShareXResources.IconBytes);
     }
 
+    private static bool? _appliedWhiteIcon;
+
     private static void ApplyIconSetting()
     {
-        ShareXResources.UseWhiteIcon = ApplicationState.Settings.UseWhiteShareXIcon;
+        bool useWhiteIcon = ApplicationState.Settings.UseWhiteShareXIcon;
+
+        if (_appliedWhiteIcon == useWhiteIcon)
+        {
+            return;
+        }
+
+        ShareXResources.UseWhiteIcon = useWhiteIcon;
         using MemoryStream stream = new(ShareXResources.IconBytes, writable: false);
         Avalonia.Application.Current!.Resources["ShareX.WindowIcon"] = new Avalonia.Controls.WindowIcon(stream);
+        _appliedWhiteIcon = useWhiteIcon;
     }
 
     internal async Task UpdateHotkeysAsync()
