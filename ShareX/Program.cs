@@ -182,7 +182,7 @@ internal static class Program
             {
                 IconPackPromptWindow.ShowOnceWithMainWindow();
 
-                if (ApplicationState.Settings.ActionsToolbarRunAtStartup)
+                if (ApplicationState.Settings.CapturePanelRunAtStartup)
                 {
                     TaskHelpers.OpenActionsToolbar();
                 }

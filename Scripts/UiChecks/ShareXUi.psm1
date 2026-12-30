@@ -41,6 +41,8 @@ function Reset-SxApp([string]$Repo = (Split-Path (Split-Path $PSScriptRoot -Pare
     if ($null -eq $config.SnippingToolHotkeyAdded) { $config | Add-Member -NotePropertyName SnippingToolHotkeyAdded -NotePropertyValue $true }
     # Mark the preview edit defaults as applied, so a seeded DefaultTaskSettings stays as seeded. PreviewEdit.ps1 sets the value to false.
     if ($null -eq $config.PreviewEditDefaultsApplied) { $config | Add-Member -NotePropertyName PreviewEditDefaultsApplied -NotePropertyValue $true }
+    # Keep the capture panel closed unless a check asks for the panel, so the panel does not cover other windows. CapturePanel.ps1 sets the value to true.
+    if ($null -eq $config.CapturePanelRunAtStartup) { $config | Add-Member -NotePropertyName CapturePanelRunAtStartup -NotePropertyValue $false }
     # Skip the first-run icon pack question, so the question does not block unattended checks.
     $config | Add-Member -NotePropertyName ShowIconPackPrompt -NotePropertyValue $false -Force
     [IO.File]::WriteAllText((Join-Path $script:Profile 'ApplicationConfig.json'), ($config | ConvertTo-Json -Depth 10))
@@ -87,6 +89,41 @@ function Wait-SxButton($Process, [string]$Name, [int]$TimeoutSec = 20) {
         Start-Sleep -Milliseconds 500
     }
     $null
+}
+
+function Wait-SxLog([string]$Pattern, [int]$TimeoutSec = 30) {
+    for ($t = 0; $t -lt $TimeoutSec * 2; $t++) {
+        $log = (Get-ChildItem (Join-Path $script:Profile 'Logs') -Filter *.txt -Recurse -ErrorAction SilentlyContinue | Get-Content -Raw) -join "`n"
+        if ($log -match $Pattern) { return $true }
+        Start-Sleep -Milliseconds 500
+    }
+    $false
+}
+
+# Opens Settings from the main window sidebar and selects a page, for example 'Shortcuts'. Start the app without -silent, so the main window shows.
+function Open-SxSettings($Process, [string]$Page = 'General') {
+    $nav = Wait-SxButton $Process 'Settings...' 30
+    if (-not $nav) { throw 'Settings button not found in the main window' }
+    Invoke-SxButton $nav
+    $win = $null
+    for ($t = 0; $t -lt 20 -and -not $win; $t++) {
+        Start-Sleep -Milliseconds 500
+        $win = Get-SxWindows $Process | Where-Object { $_.Title -eq 'ShareX - Settings' } | Select-Object -First 1
+    }
+    if (-not $win) { throw 'Settings window did not open' }
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($win.Handle)
+    $cond = New-Object System.Windows.Automation.AndCondition(
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::TreeItem)),
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $Page)))
+    $item = $root.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    if (-not $item) { throw "Settings page '$Page' not found" }
+    $item.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern).Select()
+    Start-Sleep -Milliseconds 800
+    $win
+}
+
+function Close-SxWindow($Window) {
+    [System.Windows.Automation.AutomationElement]::FromHandle($Window.Handle).GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
 }
 
 function Invoke-SxButton($Element) {

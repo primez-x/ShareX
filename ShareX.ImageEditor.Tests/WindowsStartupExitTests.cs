@@ -40,7 +40,7 @@ public sealed class WindowsStartupExitTests
         string settingsPath = Path.Combine(files.SettingsPath, "ApplicationConfig.json");
         JsonObject settings = Assert.IsType<JsonObject>(JsonNode.Parse(File.ReadAllText(settingsPath)));
         settings["ShowStartScreen"] = true;
-        settings["ActionsToolbarRunAtStartup"] = true;
+        settings["CapturePanelRunAtStartup"] = true;
         File.WriteAllText(settingsPath, settings.ToJsonString());
 
         string log = await files.RunAsync("windows-application-first-start-exit.log",
@@ -51,7 +51,7 @@ public sealed class WindowsStartupExitTests
         Assert.DoesNotContain("Start screen opening.", log);
         using JsonDocument savedSettings = JsonDocument.Parse(File.ReadAllText(settingsPath));
         Assert.True(savedSettings.RootElement.GetProperty("ShowStartScreen").GetBoolean());
-        Assert.True(savedSettings.RootElement.GetProperty("ActionsToolbarRunAtStartup").GetBoolean());
+        Assert.True(savedSettings.RootElement.GetProperty("CapturePanelRunAtStartup").GetBoolean());
         Assert.True(savedSettings.RootElement.GetProperty("DisableUpload").GetBoolean());
         Assert.False(savedSettings.RootElement.GetProperty("AutoCheckUpdate").GetBoolean());
     }

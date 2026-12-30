@@ -49,34 +49,44 @@ internal sealed class MainMenuBuilder
         _trayMenu = trayMenu;
     }
 
-    public IReadOnlyList<MainNavigationSection> BuildNavigation()
+    /// <summary>
+    /// Returns the navigation in groups. The main window draws a separator between groups.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<MainNavigationSection>> BuildNavigation()
     {
         bool uploadsEnabled = !SystemOptions.DisableUpload;
 
-        return new List<MainNavigationSection>
-        {
-            new(Strings.MainMenuBuilder_Capture, AppIcons.Camera, BuildCaptureMenu),
-            new(Strings.MainMenuBuilder_Upload, AppIcons.Upload, BuildUploadMenu, uploadsEnabled),
-            new(Strings.MainMenuBuilder_Workflows, AppIcons.Workflows, BuildWorkflowsMenu),
-            new(Strings.MainMenuBuilder_Tools, AppIcons.Wrench, BuildToolsMenu,
-                createCategories: BuildToolCategories),
-            new(Strings.MainMenuBuilder_AfterCaptureTasks, AppIcons.AfterCaptureTasks, BuildAfterCaptureMenu),
-            new(Strings.MainMenuBuilder_AfterUploadTasks, AppIcons.AfterUploadTasks, BuildAfterUploadMenu, uploadsEnabled),
-            new(Strings.MainMenuBuilder_Destinations, AppIcons.Destinations, BuildDestinationsMenu, uploadsEnabled),
-            new(Strings.MainMenuBuilder_ApplicationSettings, AppIcons.Settings, () => Run(MainFormCommand.ApplicationSettings)),
-            new(Strings.MainMenuBuilder_TaskSettings, AppIcons.Sliders, () => Run(MainFormCommand.TaskSettings)),
-            new(Strings.MainMenuBuilder_HotkeySettings, AppIcons.Keyboard, () => Run(MainFormCommand.HotkeySettings)),
-            new(Strings.MainMenuBuilder_DestinationSettings, AppIcons.DestinationSettings, () => Run(MainFormCommand.DestinationSettings), uploadsEnabled),
-            new(Strings.MainMenuBuilder_ScreenshotsFolder, AppIcons.ScreenshotsFolder, () => Run(MainFormCommand.ScreenshotsFolder)),
-            new(Strings.MainMenuBuilder_History, AppIcons.History, () => Run(MainFormCommand.History)),
-            new(Strings.MainMenuBuilder_ImageHistory, AppIcons.ImageHistory, () => Run(MainFormCommand.ImageHistory)),
-            new(Strings.MainMenuBuilder_Stats, AppIcons.BarChart, () => Run(MainFormCommand.Stats)),
-            new(Strings.MainMenuBuilder_Debug, AppIcons.Bug, BuildDebugMenu),
-            new(Strings.MainMenuBuilder_Donate, AppIcons.Heart, () => Run(MainFormCommand.Donate)),
-            new(Strings.MainMenuBuilder_FollowShareX, AppIcons.Follow, () => Run(MainFormCommand.X)),
-            new(Strings.MainMenuBuilder_Discord, AppIcons.Discord, () => Run(MainFormCommand.Discord)),
-            new(Strings.MainMenuBuilder_About, AppIcons.Info, () => Run(MainFormCommand.About))
-        };
+        return
+        [
+            [
+                new(Strings.MainMenuBuilder_Capture, AppIcons.Camera, BuildCaptureMenu),
+                new(Strings.MainMenuBuilder_Upload, AppIcons.Upload, BuildUploadMenu, uploadsEnabled),
+                new(Strings.MainMenuBuilder_Workflows, AppIcons.Workflows, BuildWorkflowsMenu),
+                new(Strings.MainMenuBuilder_Tools, AppIcons.Wrench, BuildToolsMenu,
+                    createCategories: BuildToolCategories)
+            ],
+            [
+                new(Strings.MainMenuBuilder_AfterCaptureTasks, AppIcons.AfterCaptureTasks, BuildAfterCaptureMenu),
+                new(Strings.MainMenuBuilder_AfterUploadTasks, AppIcons.AfterUploadTasks, BuildAfterUploadMenu, uploadsEnabled),
+                new(Strings.MainMenuBuilder_Destinations, AppIcons.Destinations, BuildDestinationsMenu, uploadsEnabled)
+            ],
+            [
+                new(Strings.MainMenuBuilder_Settings, AppIcons.Settings, () => Run(MainFormCommand.Settings)),
+                new(Strings.MainMenuBuilder_ScreenshotsFolder, AppIcons.ScreenshotsFolder, () => Run(MainFormCommand.ScreenshotsFolder))
+            ],
+            [
+                new(Strings.MainMenuBuilder_History, AppIcons.History, () => Run(MainFormCommand.History)),
+                new(Strings.MainMenuBuilder_ImageHistory, AppIcons.ImageHistory, () => Run(MainFormCommand.ImageHistory)),
+                new(Strings.MainMenuBuilder_Stats, AppIcons.BarChart, () => Run(MainFormCommand.Stats)),
+                new(Strings.MainMenuBuilder_Debug, AppIcons.Bug, BuildDebugMenu)
+            ],
+            [
+                new(Strings.MainMenuBuilder_Donate, AppIcons.Heart, () => Run(MainFormCommand.Donate)),
+                new(Strings.MainMenuBuilder_FollowShareX, AppIcons.Follow, () => Run(MainFormCommand.X)),
+                new(Strings.MainMenuBuilder_Discord, AppIcons.Discord, () => Run(MainFormCommand.Discord)),
+                new(Strings.MainMenuBuilder_About, AppIcons.Info, () => Run(MainFormCommand.About))
+            ]
+        ];
     }
 
     public IReadOnlyList<MainMenuEntry> BuildTrayMenu()
@@ -93,9 +103,7 @@ internal sealed class MainMenuBuilder
             Parent(Strings.MainMenuBuilder_AfterUploadTasks, AppIcons.AfterUploadTasks, BuildAfterUploadMenu, uploadsEnabled),
             Parent(Strings.MainMenuBuilder_Destinations, AppIcons.Destinations, BuildDestinationsMenu, uploadsEnabled),
             MainMenuEntry.Separator(),
-            Item(Strings.MainMenuBuilder_ApplicationSettings, AppIcons.Settings, () => Run(MainFormCommand.ApplicationSettings)),
-            Item(Strings.MainMenuBuilder_TaskSettings, AppIcons.Sliders, () => Run(MainFormCommand.TaskSettings)),
-            Item(Strings.MainMenuBuilder_HotkeySettings, AppIcons.Keyboard, () => Run(MainFormCommand.HotkeySettings)),
+            Item(Strings.MainMenuBuilder_Settings, AppIcons.Settings, () => Run(MainFormCommand.Settings)),
             Item(ApplicationState.Settings.DisableHotkeys ? Strings.MainMenuBuilder_EnableHotkeys : Strings.MainMenuBuilder_DisableHotkeys,
                 ApplicationState.Settings.DisableHotkeys ? AppIcons.Keyboard : AppIcons.KeyboardOff,
                 () =>
@@ -105,7 +113,6 @@ internal sealed class MainMenuBuilder
                         TaskHelpers.ToggleHotkeys();
                     }
                 }, support: TaskFeatureSupport.Get(HotkeyType.DisableHotkeys)),
-            Item(Strings.MainMenuBuilder_DestinationSettings, AppIcons.DestinationSettings, () => Run(MainFormCommand.DestinationSettings), uploadsEnabled),
             MainMenuEntry.Separator(),
             Item(Strings.MainMenuBuilder_ScreenshotsFolder, AppIcons.ScreenshotsFolder, () => Run(MainFormCommand.ScreenshotsFolder)),
             Item(Strings.MainMenuBuilder_History, AppIcons.History, () => Run(MainFormCommand.History)),
@@ -115,7 +122,7 @@ internal sealed class MainMenuBuilder
                 PlatformServices.Current.SystemInfo.CanRestartElevated),
             Parent(Strings.MainMenuBuilder_RecentItems, AppIcons.RecentItems, BuildRecentItemsMenu,
                 ApplicationState.Settings.RecentTasksSave && ApplicationState.Settings.RecentTasksShowInTrayMenu && TaskManager.RecentManager.Tasks.Count > 0),
-            Item(Strings.MainMenuBuilder_ActionsToolbar, AppIcons.Toolbar, () => TaskHelpers.ToggleActionsToolbar()),
+            Item(Strings.MainMenuBuilder_CapturePanel, AppIcons.Toolbar, () => TaskHelpers.ToggleActionsToolbar()),
             Item(Strings.MainMenuBuilder_ShowShareX, AppIcons.Window, MainWindowIntegration.Activate),
             Item(Strings.MainMenuBuilder_Exit, AppIcons.Exit, ApplicationLifecycle.ForceClose)
         };
@@ -338,7 +345,10 @@ internal sealed class MainMenuBuilder
         ])
     ];
 
-    private IReadOnlyList<MainMenuEntry> BuildWorkflowsMenu()
+    private IReadOnlyList<MainMenuEntry> BuildWorkflowsMenu() => BuildWorkflowsMenu(false);
+
+    // onlyEdited lists only workflows with their own settings, which the capture panel shows as presets.
+    internal IReadOnlyList<MainMenuEntry> BuildWorkflowsMenu(bool onlyEdited)
     {
         List<MainMenuEntry> items = new();
 
@@ -347,7 +357,7 @@ internal sealed class MainMenuBuilder
             foreach (HotkeySettings hotkey in ApplicationState.HotkeysConfig.Hotkeys)
             {
                 if (hotkey.TaskSettings.Job == HotkeyType.None ||
-                    (ApplicationState.Settings.WorkflowsOnlyShowEdited && hotkey.TaskSettings.IsUsingDefaultSettings))
+                    ((onlyEdited || ApplicationState.Settings.WorkflowsOnlyShowEdited) && hotkey.TaskSettings.IsUsingDefaultSettings))
                 {
                     continue;
                 }

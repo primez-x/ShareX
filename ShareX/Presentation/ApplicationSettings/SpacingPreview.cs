@@ -60,7 +60,7 @@ internal sealed class SpacingPreview : UserControl
         Focusable = false;
 
         MainMenuBuilder builder = new();
-        IReadOnlyList<MainNavigationSection> sections = builder.BuildNavigation().Where(x => x.IsVisible).ToArray();
+        IReadOnlyList<MainNavigationSection> sections = builder.BuildNavigation().SelectMany(x => x).Where(x => x.IsVisible).ToArray();
 
         // All parts share one cell and only the selected one is visible, so the preview is as tall as that part.
         Panel layout = new()
