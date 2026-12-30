@@ -31,6 +31,7 @@ using ShareX.Platform;
 using ShareX.ScreenCaptureLib.Presentation.RegionCapture;
 using SkiaSharp;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
 using Bitmap = SkiaSharp.SKBitmap;
@@ -111,8 +112,13 @@ public static class RegionCaptureTasks
         return result;
     }
 
+    /// <summary>Whether region capture opens one window per monitor for <paramref name="options"/> on this system.</summary>
+    public static bool UsesWindowPerMonitor(RegionCaptureOptions options) => options.ActiveMonitorOnly &&
+        PlatformServices.IsInitialized && PlatformServices.Current.Windows.PerMonitorSelectionSupport.IsSupported;
+
     private static async Task<AvaloniaRegionCaptureResult?> CaptureAsync(RegionCaptureOptions? options)
     {
+        long startTimestamp = Stopwatch.GetTimestamp();
         options ??= new RegionCaptureOptions();
 
         Screenshot screenshot = new Screenshot
@@ -120,12 +126,13 @@ public static class RegionCaptureTasks
             CaptureCursor = false
         };
 
-        Rectangle screenBounds = options.ActiveMonitorMode
+        bool windowPerMonitor = UsesWindowPerMonitor(options);
+        Rectangle screenBounds = windowPerMonitor
             ? CaptureHelpers.GetActiveScreenBounds()
             : CaptureHelpers.GetScreenBounds();
 
-        SKBitmap? frozenScreenshot = options.ActiveMonitorMode
-            ? await screenshot.CaptureActiveMonitorAsync()
+        SKBitmap? frozenScreenshot = windowPerMonitor
+            ? await screenshot.CaptureRectangleAsync(screenBounds)
             : await screenshot.CaptureFullscreenAsync();
 
         if (frozenScreenshot == null)
@@ -147,7 +154,9 @@ public static class RegionCaptureTasks
             ScreenBounds = screenBounds,
             RegionCaptureOptions = options,
             ImageEditorOptions = new ImageEditorOptions(),
-            EnableAnnotations = false
+            EnableAnnotations = false,
+            CaptureMonitor = windowPerMonitor ? screenshot.CaptureRectangle : null,
+            StartTimestamp = startTimestamp
         };
 
         return await RegionCaptureIntegration.CaptureAsync(request);

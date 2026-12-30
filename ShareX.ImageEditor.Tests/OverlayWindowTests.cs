@@ -609,7 +609,6 @@ public sealed class OverlayWindowTests
 
         RegionCaptureTransparentWindow window = new(
             new DrawingRectangle(0, 0, 640, 480),
-            lockCursorToWindow: false,
             customOverlay: fakeOverlay,
             allowPlatformOverlay: true);
 
@@ -732,7 +731,7 @@ public sealed class OverlayWindowTests
                 DetectWindows = false,
                 ShowInfo = false,
                 ShowMagnifier = false,
-                ActiveMonitorMode = true
+                ActiveMonitorOnly = true
             },
             ImageEditorOptions = new ImageEditorOptions()
         };
@@ -760,7 +759,6 @@ public sealed class OverlayWindowTests
 
         RegionCaptureTransparentWindow transparentWindow = new(
             new DrawingRectangle(x, y, logicalWidth, logicalHeight),
-            lockCursorToWindow: false,
             customOverlay: null,
             allowPlatformOverlay: true);
         Assert.True(WaylandProperties.IsWaylandBackend(transparentWindow));

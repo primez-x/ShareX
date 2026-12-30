@@ -29,6 +29,7 @@ using ShareX.ScreenCaptureLib;
 using ShareX.ScreenCaptureLib.Presentation.RegionCapture;
 using SkiaSharp;
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
 using Bitmap = SkiaSharp.SKBitmap;
@@ -49,11 +50,12 @@ namespace ShareX
 
         protected async Task<TaskMetadata> ExecuteRegionCaptureAvaloniaAsync(TaskSettings taskSettings)
         {
+            long startTimestamp = Stopwatch.GetTimestamp();
             Screenshot screenshot = TaskHelpers.GetScreenshot(taskSettings);
             screenshot.CaptureCursor = false;
 
-            bool activeMonitorMode = taskSettings.CaptureSettings.RegionCaptureOptions.ActiveMonitorMode;
-            Rectangle screenBounds = activeMonitorMode
+            bool windowPerMonitor = RegionCaptureTasks.UsesWindowPerMonitor(taskSettings.CaptureSettings.RegionCaptureOptions);
+            Rectangle screenBounds = windowPerMonitor
                 ? CaptureHelpers.GetActiveScreenBounds()
                 : CaptureHelpers.GetScreenBounds();
 
@@ -61,8 +63,8 @@ namespace ShareX
             // already be dragging, which would put the cursor at the start of the selection instead of where it was.
             CursorCapture cursor = taskSettings.CaptureSettings.ShowCursor ? PlatformServices.Current.ScreenCapture.CaptureCursor() : null;
 
-            SKBitmap frozenScreenshot = activeMonitorMode
-                ? await screenshot.CaptureActiveMonitorAsync()
+            SKBitmap frozenScreenshot = windowPerMonitor
+                ? await screenshot.CaptureRectangleAsync(screenBounds)
                 : await screenshot.CaptureFullscreenAsync();
 
             if (frozenScreenshot == null)
@@ -79,7 +81,7 @@ namespace ShareX
             SKBitmap cursorBitmap = null;
             Point cursorPosition = Point.Empty;
 
-            // The cursor is drawn by the region capture editor so it can be moved or removed. Wayland does not reveal it.
+            // The selection window draws the cursor over the screenshot. Wayland does not reveal the cursor.
             if (cursor != null)
             {
                 cursorBitmap = PlatformImageConverter.ToSKBitmap(cursor.Image);
@@ -98,10 +100,13 @@ namespace ShareX
                 ScreenBounds = screenBounds,
                 RegionCaptureOptions = taskSettings.CaptureSettingsReference.RegionCaptureOptions,
                 ImageEditorOptions = taskSettings.ToolsSettingsReference.ImageEditorOptions,
-                EnableAnnotations = !taskSettings.AdvancedSettings.RegionCaptureDisableAnnotation,
+                // The editor is the only place to annotate; the selection window only selects.
+                EnableAnnotations = false,
                 AllowMultipleRegions = true,
                 CursorBitmap = cursorBitmap,
-                CursorPosition = cursorPosition
+                CursorPosition = cursorPosition,
+                CaptureMonitor = windowPerMonitor ? screenshot.CaptureRectangle : null,
+                StartTimestamp = startTimestamp
             };
 
             AvaloniaRegionCaptureResult result = await RegionCaptureIntegration.CaptureAsync(request);
@@ -110,36 +115,36 @@ namespace ShareX
                 return null;
             }
 
-            using (result.Image)
+            Bitmap output = null;
+
+            if (result.WindowHandle != 0 && taskSettings.CaptureSettings.CaptureTransparent)
             {
-                Bitmap output = null;
-
-                if (result.WindowHandle != 0 && taskSettings.CaptureSettings.CaptureTransparent)
-                {
-                    output = await CaptureWindowTransparentAsync(taskSettings, result);
-                }
-
-                output ??= result.Image.Copy();
-                TaskMetadata metadata = new TaskMetadata(output);
-
-                if (result.ImageModified)
-                {
-                    AllowAnnotation = false;
-                }
-
-                if (result.Window != null)
-                {
-                    metadata.UpdateInfo(result.Window);
-                }
-
-                return metadata;
+                output = await CaptureWindowTransparentAsync(taskSettings, result);
             }
+
+            if (output != null)
+            {
+                result.Image.Dispose();
+            }
+            else
+            {
+                output = result.Image;
+            }
+
+            TaskMetadata metadata = new TaskMetadata(output);
+
+            if (result.Window != null)
+            {
+                metadata.UpdateInfo(result.Window);
+            }
+
+            return metadata;
         }
 
         /// <summary>
         /// When a detected window was captured whole, gives it the rounded corners and, with "Capture window with
         /// shadow", the shadow that window capture has with "Capture window with transparency". The pixels inside the
-        /// window, annotations included, still come from the region capture. Returns null if that isn't possible.
+        /// window still come from the region capture. Returns null if that isn't possible.
         /// </summary>
         private static async Task<Bitmap> CaptureWindowTransparentAsync(TaskSettings taskSettings, AvaloniaRegionCaptureResult result)
         {

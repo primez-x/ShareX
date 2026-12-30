@@ -3096,7 +3096,7 @@ Do you want to abort the active screen recording?</value>
     <value>Replacement:</value>
   </data>
   <data name="TaskSettingsWindow_RestrictCaptureAndCursorToTheActiveMonitor" xml:space="preserve">
-    <value>Restrict capture and cursor to the active monitor</value>
+    <value>Select on one monitor at a time</value>
   </data>
   <data name="TaskSettingsWindow_ResultForceHTTPS" xml:space="preserve">
     <value>Force HTTPS for result URLs</value>

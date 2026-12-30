@@ -38,7 +38,6 @@ namespace ShareX
     public abstract class CaptureBase
     {
         public bool AllowAutoHideForm { get; set; } = true;
-        public bool AllowAnnotation { get; set; } = true;
 
         public void Capture(bool autoHideForm)
         {
@@ -120,7 +119,6 @@ namespace ShareX
 
             try
             {
-                AllowAnnotation = true;
                 metadata = await ExecuteAsync(taskSettings);
             }
             catch (OperationCanceledException ex)
@@ -155,11 +153,6 @@ namespace ShareX
             if (metadata != null && metadata.Image != null)
             {
                 TaskHelpers.PlayNotificationSoundAsync(NotificationSound.Capture, taskSettings);
-
-                if (taskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.AnnotateImage) && !AllowAnnotation)
-                {
-                    taskSettings.AfterCaptureJob = taskSettings.AfterCaptureJob.Remove(AfterCaptureTasks.AnnotateImage);
-                }
 
                 if (taskSettings.ImageSettings.ImageEffectOnlyRegionCapture &&
                     GetType() != typeof(CaptureRegion) && GetType() != typeof(CaptureLastRegion) &&

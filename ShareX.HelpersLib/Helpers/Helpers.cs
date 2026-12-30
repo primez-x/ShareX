@@ -867,28 +867,6 @@ namespace ShareX.HelpersLib
             }
         }
 
-        /// <summary>Keeps the pointer inside the window while it is active, where the platform allows it (Windows).</summary>
-        public static void LockCursorToWindow(Avalonia.Controls.Window window)
-        {
-            if (!PlatformServices.IsInitialized)
-            {
-                return;
-            }
-
-            IWindowService windows = PlatformServices.Current.Windows;
-            window.Activated += (sender, e) =>
-            {
-                IntPtr handle = window.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
-
-                if (handle != IntPtr.Zero)
-                {
-                    windows.ConfineCursor(handle);
-                }
-            };
-            window.Deactivated += (sender, e) => windows.ReleaseCursorConfinement();
-            window.Closed += (sender, e) => windows.ReleaseCursorConfinement();
-        }
-
         public static bool IsDefaultSettings<T>(IEnumerable<T> current, IEnumerable<T> source, Func<T, T, bool> predicate)
         {
             if (current != null && current.Count() > 0)

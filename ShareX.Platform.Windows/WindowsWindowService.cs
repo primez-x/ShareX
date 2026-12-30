@@ -36,6 +36,8 @@ namespace ShareX.Platform.Windows;
 /// <summary>Top level windows from EnumWindows, with v22's visible-window filters (hidden, cloaked, untitled and desktop windows).</summary>
 public sealed unsafe class WindowsWindowService : IWindowService
 {
+    private const int UnassignedVirtualKey = 0xE8;
+
     private static readonly string[] IgnoredClassNames = ["Progman", "Button"];
 
     public FeatureSupport Support => FeatureSupport.Supported;
@@ -111,7 +113,12 @@ public sealed unsafe class WindowsWindowService : IWindowService
     public void ReleaseCursorConfinement() => Win32.ClipCursor(null);
 
     public IReadOnlyList<SnapTarget> GetSnapTargets(bool includeControls, long ignoredHandle, CancellationToken cancellationToken = default) =>
-        new SnapTargetCollector(includeControls, (IntPtr)ignoredHandle, cancellationToken).Collect();
+        GetSnapTargets(includeControls, new HashSet<long> { ignoredHandle }, cancellationToken);
+
+    public IReadOnlyList<SnapTarget> GetSnapTargets(bool includeControls, IReadOnlySet<long> ignoredHandles, CancellationToken cancellationToken = default) =>
+        new SnapTargetCollector(includeControls, ignoredHandles, cancellationToken).Collect();
+
+    public FeatureSupport PerMonitorSelectionSupport => FeatureSupport.Supported;
 
     public bool SetCursorPosition(PlatformPoint position) => Win32.SetCursorPos(position.X, position.Y);
 
@@ -128,6 +135,29 @@ public sealed unsafe class WindowsWindowService : IWindowService
     }
 
     public bool ActivateWindow(long windowHandle) => windowHandle != 0 && Win32.SetForegroundWindow((IntPtr)windowHandle);
+
+    public bool ForceActivateWindow(long windowHandle)
+    {
+        IntPtr hwnd = (IntPtr)windowHandle;
+
+        if (hwnd == IntPtr.Zero)
+        {
+            return false;
+        }
+
+        Win32.SetForegroundWindow(hwnd);
+
+        if (Win32.GetForegroundWindow() == hwnd)
+        {
+            return true;
+        }
+
+        // Windows lets a process take the foreground only when the process sent the last input. After a shortcut that the
+        // keyboard hook takes, the last input came from the user's application. Press a key that no application uses.
+        new WindowsInputService().SendKeyPress(UnassignedVirtualKey);
+        Win32.SetForegroundWindow(hwnd);
+        return Win32.GetForegroundWindow() == hwnd;
+    }
 
     public bool SetOverlayStyle(long windowHandle, bool clickThrough)
     {
@@ -424,15 +454,15 @@ internal sealed unsafe class SnapTargetCollector
     private static readonly string[] IgnoredClassNames = ["CEF-OSC-WIDGET"];
 
     private readonly bool includeControls;
-    private readonly IntPtr ignoredHandle;
+    private readonly IReadOnlySet<long> ignoredHandles;
     private readonly CancellationToken cancellationToken;
     private readonly List<SnapTarget> found = new List<SnapTarget>();
     private readonly HashSet<IntPtr> visitedControls = new HashSet<IntPtr>();
 
-    public SnapTargetCollector(bool includeControls, IntPtr ignoredHandle, CancellationToken cancellationToken)
+    public SnapTargetCollector(bool includeControls, IReadOnlySet<long> ignoredHandles, CancellationToken cancellationToken)
     {
         this.includeControls = includeControls;
-        this.ignoredHandle = ignoredHandle;
+        this.ignoredHandles = ignoredHandles;
         this.cancellationToken = cancellationToken;
     }
 
@@ -469,7 +499,7 @@ internal sealed unsafe class SnapTargetCollector
             return false;
         }
 
-        if (hwnd == ignoredHandle || !Win32.IsWindowVisible(hwnd))
+        if (IsIgnored(hwnd) || !Win32.IsWindowVisible(hwnd))
         {
             return true;
         }
@@ -550,6 +580,15 @@ internal sealed unsafe class SnapTargetCollector
         }
 
         return true;
+    }
+
+    // Region capture windows can open while detection runs, so read the current set for every window.
+    private bool IsIgnored(IntPtr hwnd)
+    {
+        lock (ignoredHandles)
+        {
+            return ignoredHandles.Contains(hwnd.ToInt64());
+        }
     }
 
     /// <summary>Whether the client area covers the window except for a thin border (up to 400% of a 1 px frame).</summary>

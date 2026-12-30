@@ -65,14 +65,13 @@ public sealed class RegionCaptureTransparentWindow : Window
     private bool _closing;
     private DrawingRectangle? _result;
 
-    public RegionCaptureTransparentWindow(DrawingRectangle screenBounds, bool lockCursorToWindow)
-        : this(screenBounds, lockCursorToWindow, customOverlay: null, allowPlatformOverlay: true)
+    public RegionCaptureTransparentWindow(DrawingRectangle screenBounds)
+        : this(screenBounds, customOverlay: null, allowPlatformOverlay: true)
     {
     }
 
     internal RegionCaptureTransparentWindow(
         DrawingRectangle screenBounds,
-        bool lockCursorToWindow,
         IPlatformOverlayWindow? customOverlay = null,
         bool allowPlatformOverlay = true)
     {
@@ -133,11 +132,6 @@ public sealed class RegionCaptureTransparentWindow : Window
 
         _surface = new SelectionSurface { IsHitTestVisible = false };
         Content = _surface;
-
-        if (_overlayHost == null && !_usesNativeWaylandLayerShell && !_isWaylandBackend && lockCursorToWindow)
-        {
-            Helpers.LockCursorToWindow(this);
-        }
 
         if (_overlayHost == null)
         {

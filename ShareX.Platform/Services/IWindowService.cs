@@ -25,6 +25,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 
 namespace ShareX.Platform;
@@ -239,11 +240,49 @@ public interface IWindowService
     /// <param name="ignoredHandle">A window to leave out, normally the region capture window itself.</param>
     IReadOnlyList<SnapTarget> GetSnapTargets(bool includeControls, long ignoredHandle, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Snap targets without any of <paramref name="ignoredHandles"/>, for region capture with one window per monitor. A window
+    /// left out does not hide the controls of the windows below.
+    /// </summary>
+    /// <param name="ignoredHandles">
+    /// Windows to leave out. The caller may add a window that opens while detection runs on another thread; both sides lock the
+    /// set while they use it.
+    /// </param>
+    IReadOnlyList<SnapTarget> GetSnapTargets(bool includeControls, IReadOnlySet<long> ignoredHandles, CancellationToken cancellationToken = default)
+    {
+        long firstHandle;
+
+        lock (ignoredHandles)
+        {
+            firstHandle = ignoredHandles.FirstOrDefault();
+        }
+
+        IReadOnlyList<SnapTarget> targets = GetSnapTargets(includeControls, firstHandle, cancellationToken);
+
+        lock (ignoredHandles)
+        {
+            return targets.Where(target => !ignoredHandles.Contains(target.Handle)).ToList();
+        }
+    }
+
+    /// <summary>
+    /// Whether region capture opens one window per monitor when the user selects on one monitor at a time. Each window then
+    /// needs its own monitor capture, and the pointer must be able to move between the windows.
+    /// </summary>
+    FeatureSupport PerMonitorSelectionSupport =>
+        FeatureSupport.NotSupported("Region capture uses one window across all monitors on this system.");
+
     /// <summary>Moves the mouse pointer. Returns false where applications may not move it (most Wayland compositors).</summary>
     bool SetCursorPosition(PlatformPoint position);
 
     /// <summary>Brings a window to the front and gives it keyboard focus. Returns false when the platform refused.</summary>
     bool ActivateWindow(long windowHandle);
+
+    /// <summary>
+    /// Brings one of ShareX's own windows to the front even when another application received the last input. Windows refuses a
+    /// plain activation then, for example after a hotkey that a keyboard hook takes (Win+Shift+S).
+    /// </summary>
+    bool ForceActivateWindow(long windowHandle) => ActivateWindow(windowHandle);
 
     /// <summary>Restores a minimised window to its normal size. Returns false when the platform refused or cannot.</summary>
     bool RestoreWindow(long windowHandle);

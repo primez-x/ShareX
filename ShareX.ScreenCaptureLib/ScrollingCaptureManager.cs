@@ -306,7 +306,7 @@ namespace ShareX.ScreenCaptureLib
             // Window detection must stay on to select a window to scroll, so only the active monitor setting is taken from the user's region capture options.
             var selection = await host.SelectAsync(new RegionCaptureOptions
             {
-                ActiveMonitorMode = regionCaptureOptions != null && regionCaptureOptions.ActiveMonitorMode
+                ActiveMonitorOnly = regionCaptureOptions != null && regionCaptureOptions.ActiveMonitorOnly
             });
 
             // The selector cannot be cancelled from here; if the capture was closed meanwhile, ignore what it returns.

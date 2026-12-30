@@ -36,8 +36,8 @@ using System.Linq;
 namespace ShareX.ScreenCaptureLib.Presentation.RegionCapture;
 
 /// <summary>
-/// Event-driven region chrome. The frozen screenshot and annotations are rendered by the
-/// shared editor workspace; this control only redraws when hover or selection state changes.
+/// Event-driven region chrome. <see cref="FrozenScreenshotControl"/>, or the editor workspace when annotations are
+/// enabled, renders the screenshot below; this control only redraws when hover or selection state changes.
 /// </summary>
 public sealed class RegionSelectionOverlay : Control
 {
@@ -47,6 +47,7 @@ public sealed class RegionSelectionOverlay : Control
     // The dashes and the crosshair shadow use the halo color of the accent, so a dark accent gets white
     // dashes and stays visible over dark screen content. The defaults match the default DodgerBlue accent.
     private IPen _antDashPen = CreateAntDashPen(Colors.Black);
+    private IPen _accentPen = new Pen(Brushes.DodgerBlue, 1);
     private IBrush _haloBrush = Brushes.Black;
     private CaptureRegion _selection;
     private Rect _hoverRectangle;
@@ -257,6 +258,7 @@ public sealed class RegionSelectionOverlay : Control
         {
             Color halo = AccentPalette.GetHaloColor(AccentBrush);
             _antDashPen = CreateAntDashPen(halo);
+            _accentPen = new Pen(AccentBrush, 1);
             _haloBrush = new SolidColorBrush(halo);
         }
     }
@@ -396,14 +398,14 @@ public sealed class RegionSelectionOverlay : Control
         }
         else if (geometry != null)
         {
-            context.DrawGeometry(null, new Pen(AccentBrush, 1), geometry);
+            context.DrawGeometry(null, _accentPen, geometry);
             context.DrawGeometry(null, _antDashPen, geometry);
         }
     }
 
     private void DrawAntRectangle(DrawingContext context, Rect rectangle)
     {
-        context.DrawRectangle(null, new Pen(AccentBrush, 1), rectangle);
+        context.DrawRectangle(null, _accentPen, rectangle);
         context.DrawLine(_antDashPen, rectangle.TopLeft, rectangle.TopRight);
         context.DrawLine(_antDashPen, rectangle.TopLeft, rectangle.BottomLeft);
         context.DrawLine(_antDashPen, rectangle.TopRight, rectangle.BottomRight);
@@ -429,7 +431,7 @@ public sealed class RegionSelectionOverlay : Control
             return;
         }
 
-        context.DrawLine(new Pen(AccentBrush, 1), start, end);
+        context.DrawLine(_accentPen, start, end);
         context.DrawLine(_antDashPen, start, end);
     }
 
