@@ -32,7 +32,6 @@ using System.Linq;
 using System.Text;
 using Bitmap = SkiaSharp.SKBitmap;
 using Image = SkiaSharp.SKBitmap;
-using ImageFormat = SkiaSharp.SKEncodedImageFormat;
 
 namespace ShareX.HelpersLib
 {
@@ -77,19 +76,29 @@ namespace ShareX.HelpersLib
             catch (Exception e) { DebugHelper.WriteException(e, "Clipboard copy text failed."); return false; }
         }
 
-        public static bool CopyImage(Image img, string fileName = null)
+        // The clipboard needs a fast PNG, not a small one.
+        private static readonly SkiaSharp.SKPngEncoderOptions ClipboardPngOptions = new(SkiaSharp.SKPngEncoderFilterFlags.Sub, 1);
+
+        /// <param name="preEncodedPng">The same image as PNG, when the caller already encoded one.</param>
+        public static bool CopyImage(Image img, string fileName = null, byte[] preEncodedPng = null)
         {
             if (img == null) return false;
             try
             {
-                using MemoryStream png = new();
-                img.Save(png, ImageFormat.Png);
+                byte[] png = preEncodedPng ?? EncodePng(img);
                 IClipboardService platform = PlatformClipboardForWriting;
-                if (platform != null) return Run(x => x.SetImageAsync(png.ToArray()), platform);
-                return AvaloniaClipboard.SetImage(png.ToArray(), PlatformServices.Current.Clipboard.FormatNames.Dib != null ? CreateDib(img) : null,
+                if (platform != null) return Run(x => x.SetImageAsync(png), platform);
+                return AvaloniaClipboard.SetImage(png, PlatformServices.Current.Clipboard.FormatNames.Dib != null ? CreateDib(img) : null,
                     CreateImageHtml(fileName));
             }
             catch (Exception e) { DebugHelper.WriteException(e, "Clipboard copy image failed."); return false; }
+        }
+
+        private static byte[] EncodePng(Image img)
+        {
+            using MemoryStream stream = new();
+            SkiaImageHelpers.SavePNG(img, stream, PNGBitDepth.Default, long.MaxValue, ClipboardPngOptions);
+            return stream.ToArray();
         }
 
         private static string CreateImageHtml(string fileName)
@@ -105,10 +114,10 @@ namespace ShareX.HelpersLib
         {
             if (HelpersOptions.UseAlternativeClipboardCopyImage && !HelpersOptions.DefaultCopyImageFillBackground)
                 return ClipboardHelpersEx.ConvertToDib(img);
+            if (img.AlphaType == SkiaSharp.SKAlphaType.Opaque && img.ColorType == SkiaSharp.SKColorType.Bgra8888)
+                return SkiaImageHelpers.CreateOpaqueDib24(img);
             using Bitmap opaque = SkiaImageHelpers.FillBackground(img, Color.White);
-            using MemoryStream bmp = new();
-            opaque.Save(bmp, ImageFormat.Bmp);
-            return bmp.ToArray()[14..];
+            return SkiaImageHelpers.CreateOpaqueDib24(opaque);
         }
 
         public static bool CopyFile(string path)
