@@ -416,7 +416,7 @@ public sealed unsafe class WindowsWindowService : IWindowService
 
 /// <summary>
 /// Windows, their client areas and optionally their child controls, as region capture's snap targets. Ported from ShareX's
-/// WindowsRectangleList: same filters and the same rule that a control hidden inside an earlier rectangle is dropped.
+/// WindowsRectangleList: same filters and the same rule that a control hidden behind a window above is dropped.
 /// </summary>
 internal sealed unsafe class SnapTargetCollector
 {
@@ -427,7 +427,7 @@ internal sealed unsafe class SnapTargetCollector
     private readonly IntPtr ignoredHandle;
     private readonly CancellationToken cancellationToken;
     private readonly List<SnapTarget> found = new List<SnapTarget>();
-    private readonly HashSet<IntPtr> visitedParents = new HashSet<IntPtr>();
+    private readonly HashSet<IntPtr> visitedControls = new HashSet<IntPtr>();
 
     public SnapTargetCollector(bool includeControls, IntPtr ignoredHandle, CancellationToken cancellationToken)
     {
@@ -450,7 +450,9 @@ internal sealed unsafe class SnapTargetCollector
 
         foreach (SnapTarget target in found)
         {
-            if (target.IsWindow || !result.Any(other => other.Bounds.Contains(target.Bounds)))
+            // Only a window above hides a control. A sibling control does not: the Chromium D3D surface contains the page
+            // area of the browser. The window that owns the control comes later in the list.
+            if (target.IsWindow || !result.Any(other => other.IsWindow && other.Bounds.Contains(target.Bounds)))
             {
                 result.Add(target);
             }
@@ -473,6 +475,14 @@ internal sealed unsafe class SnapTargetCollector
         }
 
         bool isWindow = clip == null;
+
+        // EnumChildWindows lists every descendant, so each ancestor lists the control again. The first visit comes from the
+        // nearest parent and has the visible bounds.
+        if (!isWindow && !visitedControls.Add(hwnd))
+        {
+            return true;
+        }
+
         PlatformRectangle bounds;
 
         if (isWindow)
@@ -510,7 +520,7 @@ internal sealed unsafe class SnapTargetCollector
             return true;
         }
 
-        if (includeControls && visitedParents.Add(hwnd))
+        if (includeControls)
         {
             foreach (IntPtr child in Enumerate(hwnd))
             {

@@ -92,6 +92,8 @@ public partial class RegionCaptureWindow : Window
     // Regions already added in multi region mode. The region being drawn or edited is the overlay selection.
     private readonly List<CaptureRegion> _regions = [];
     private SnapTarget? _hoverCandidate;
+    // True while Ctrl is held: the hover highlights the whole window instead of the control under the pointer.
+    private bool _hoverWholeWindow;
     private SnapTarget? _selectedCandidate;
     private RegionInteraction _interaction;
     private SelectionResizeNodeKind? _resizeNode;
@@ -160,6 +162,7 @@ public partial class RegionCaptureWindow : Window
         AddHandler(PointerMovedEvent, OnCaptureHostPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(PointerReleasedEvent, OnCaptureHostPointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
         AddHandler(KeyDownEvent, OnCaptureHostKeyDown, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(KeyUpEvent, OnCaptureHostKeyUp, RoutingStrategies.Tunnel, handledEventsToo: true);
     }
 
     public RegionCaptureWindow(AvaloniaRegionCaptureRequest request)
@@ -257,6 +260,7 @@ public partial class RegionCaptureWindow : Window
                 return _completionSource.Task;
             }
 
+            _ = LoadWindowRegionsAsync();
             ShowOverlay();
             return _completionSource.Task;
         }
@@ -275,6 +279,7 @@ public partial class RegionCaptureWindow : Window
             return _completionSource.Task;
         }
 
+        _ = LoadWindowRegionsAsync();
         Show();
         return _completionSource.Task;
     }
@@ -757,10 +762,9 @@ public partial class RegionCaptureWindow : Window
             _lastPointerPoint = ClampPoint(ScreenToImage(cursorPosition));
             _lastPhysicalPointerPoint = _lastPointerPoint;
             UpdateToolbarPosition(cursorPosition);
+            UpdateHover(_lastPointerPoint);
             UpdateHud(_lastPointerPoint);
             _overlayHost?.RequestRender();
-
-            _ = LoadWindowRegionsAsync();
 
             int inputDelay = Math.Max(0, RegionCaptureOptions.InputDelay);
             if (inputDelay > 0)
@@ -780,6 +784,10 @@ public partial class RegionCaptureWindow : Window
         }
     }
 
+    /// <summary>
+    /// Detects the windows and controls to snap to. Call before the overlay opens: Chromium browsers remove the page area
+    /// control soon after another window covers them, so a later detection misses the page.
+    /// </summary>
     private async Task LoadWindowRegionsAsync()
     {
         if (_request == null || !_request.RegionCaptureOptions.DetectWindows || !PlatformServices.IsInitialized)
@@ -803,8 +811,13 @@ public partial class RegionCaptureWindow : Window
             if (!_closing)
             {
                 _windows = result;
-                UpdateHover(_lastPointerPoint);
-                _overlayHost?.RequestRender();
+
+                // OnOpened sets the pointer position and updates the hover when the detection finishes first.
+                if (_opened)
+                {
+                    UpdateHover(_lastPointerPoint);
+                    _overlayHost?.RequestRender();
+                }
             }
         }
         catch (Exception ex)
@@ -1691,6 +1704,35 @@ public partial class RegionCaptureWindow : Window
         {
             _captureToolbarFollowsPointer = false;
         }
+
+        if (e.Key is Key.LeftCtrl or Key.RightCtrl)
+        {
+            SetHoverWholeWindow(true);
+        }
+    }
+
+    private void OnCaptureHostKeyUp(object? sender, KeyEventArgs e)
+    {
+        if (e.Key is Key.LeftCtrl or Key.RightCtrl)
+        {
+            SetHoverWholeWindow(false);
+        }
+    }
+
+    /// <summary>Switches the hover between the control and the whole window without a pointer move.</summary>
+    private void SetHoverWholeWindow(bool wholeWindow)
+    {
+        if (_hoverWholeWindow == wholeWindow)
+        {
+            return;
+        }
+
+        _hoverWholeWindow = wholeWindow;
+
+        if (_opened && !_closing && _regionToolActive && _interaction == RegionInteraction.None)
+        {
+            UpdateHover(_lastPointerPoint);
+        }
     }
 
     private void FollowPointerWithCaptureToolbar(PointerEventArgs e)
@@ -1714,6 +1756,7 @@ public partial class RegionCaptureWindow : Window
     private void OnCaptureHostPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         _captureToolbarFollowsPointer = false;
+        SetHoverWholeWindow(e.KeyModifiers.HasFlag(KeyModifiers.Control));
 
         if (_regionToolActive || _closing || _request == null || !IsEditorWorkspaceSource(e.Source))
         {
@@ -1769,6 +1812,8 @@ public partial class RegionCaptureWindow : Window
     private void OnCaptureHostPointerMoved(object? sender, PointerEventArgs e)
     {
         FollowPointerWithCaptureToolbar(e);
+        // The overlay can miss a Ctrl key event, for example when Ctrl was already down before the overlay opened.
+        SetHoverWholeWindow(e.KeyModifiers.HasFlag(KeyModifiers.Control));
 
         if (!_annotationMiddleButtonPressed)
         {
@@ -1887,8 +1932,7 @@ public partial class RegionCaptureWindow : Window
         }
 
         DrawingPoint screenPoint = ImageToScreen(imagePoint.X, imagePoint.Y);
-        SnapTarget? candidate = _windows.FirstOrDefault(window =>
-            ContainsPoint(ToDrawingRectangle(window.Bounds), screenPoint.X, screenPoint.Y));
+        SnapTarget? candidate = FindHoverCandidate(screenPoint);
 
         if (candidate == null)
         {
@@ -1909,6 +1953,35 @@ public partial class RegionCaptureWindow : Window
         _hoverCandidate = RegionSelectionOverlay.IsValid(hover) ? candidate : null;
         _regionOverlay.HoverRectangle = hover;
     }
+
+    /// <summary>
+    /// Returns the window or control to highlight at a screen point. Detection lists the controls and the client area of
+    /// each window before the window itself, so the first window entry after a match is the topmost window under the point.
+    /// The smallest entry of that window wins, because sibling surfaces can cover the content: the Chromium D3D surface
+    /// covers the tabs and the page area. Ctrl selects the whole window.
+    /// </summary>
+    private SnapTarget? FindHoverCandidate(DrawingPoint screenPoint)
+    {
+        SnapTarget? smallest = null;
+
+        foreach (SnapTarget target in _windows)
+        {
+            if (ContainsPoint(ToDrawingRectangle(target.Bounds), screenPoint.X, screenPoint.Y) &&
+                (smallest == null || GetArea(target.Bounds) < GetArea(smallest.Bounds)))
+            {
+                smallest = target;
+            }
+
+            if (target.IsWindow && smallest != null)
+            {
+                return _hoverWholeWindow ? target : smallest;
+            }
+        }
+
+        return smallest;
+    }
+
+    private static long GetArea(PlatformRectangle rectangle) => (long)rectangle.Width * rectangle.Height;
 
     private static DrawingRectangle ToDrawingRectangle(PlatformRectangle rectangle) =>
         new DrawingRectangle(rectangle.X, rectangle.Y, rectangle.Width, rectangle.Height);
