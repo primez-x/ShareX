@@ -25,6 +25,7 @@
 
 using SkiaSharp;
 using System;
+using System.Buffers.Binary;
 using System.Drawing;
 using System.IO;
 
@@ -296,6 +297,46 @@ public static partial class SkiaImageHelpers
         using SKData data = image.Encode(format, Math.Clamp(quality, 0, 100));
         if (data == null) throw new InvalidDataException($"Image encoding failed: {format}.");
         data.SaveTo(stream);
+    }
+
+    /// <summary>Creates a bottom-up 24-bit DIB (BITMAPINFOHEADER and pixels, no file header) from an opaque BGRA bitmap.</summary>
+    public static unsafe byte[] CreateOpaqueDib24(SKBitmap bitmap)
+    {
+        if (bitmap.ColorType != SKColorType.Bgra8888) throw new ArgumentException("The bitmap must be BGRA.", nameof(bitmap));
+
+        const int headerSize = 40;
+        int width = bitmap.Width, height = bitmap.Height, rowBytes = bitmap.RowBytes;
+        int stride = checked((checked(width * 3) + 3) / 4 * 4);
+        int pixelSize = checked(stride * height);
+        byte[] dib = new byte[checked(headerSize + pixelSize)];
+
+        BinaryPrimitives.WriteInt32LittleEndian(dib, headerSize);
+        BinaryPrimitives.WriteInt32LittleEndian(dib.AsSpan(4), width);
+        BinaryPrimitives.WriteInt32LittleEndian(dib.AsSpan(8), height);
+        BinaryPrimitives.WriteUInt16LittleEndian(dib.AsSpan(12), 1); // Planes
+        BinaryPrimitives.WriteUInt16LittleEndian(dib.AsSpan(14), 24); // Bits per pixel
+        BinaryPrimitives.WriteInt32LittleEndian(dib.AsSpan(20), pixelSize);
+        BinaryPrimitives.WriteInt32LittleEndian(dib.AsSpan(24), 3780); // 96 DPI
+        BinaryPrimitives.WriteInt32LittleEndian(dib.AsSpan(28), 3780);
+
+        byte* source = (byte*)bitmap.GetPixels();
+        fixed (byte* target = dib)
+        {
+            for (int y = 0; y < height; y++)
+            {
+                byte* sourcePixel = source + (long)(height - 1 - y) * rowBytes;
+                byte* targetPixel = target + headerSize + (long)y * stride;
+                for (int x = 0; x < width; x++, sourcePixel += 4, targetPixel += 3)
+                {
+                    targetPixel[0] = sourcePixel[0];
+                    targetPixel[1] = sourcePixel[1];
+                    targetPixel[2] = sourcePixel[2];
+                }
+            }
+        }
+
+        GC.KeepAlive(bitmap);
+        return dib;
     }
 
     public static void SaveBMP(SKBitmap bitmap, Stream stream, BMPBitDepth depth = BMPBitDepth.Bit24)

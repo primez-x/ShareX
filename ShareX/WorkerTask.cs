@@ -609,9 +609,29 @@ namespace ShareX
                 }
             }
 
+            bool needsImageData = Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.SaveImageToFileWithDialog,
+                AfterCaptureTasks.DoOCR, AfterCaptureTasks.UploadImageToHost, AfterCaptureTasks.AnalyzeImage);
+            ImageData imageData = null;
+            bool pngExceededJpegLimit = false;
+
             if (Info.TaskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.CopyImageToClipboard))
             {
-                ClipboardHelpers.CopyImage(Image, Info.FileName);
+                byte[] preEncodedPng = null;
+
+                // Encode once and share the PNG between the clipboard and the later steps. Other formats and JPEG fallback
+                // conversion must not delay the clipboard, and 24-bit PNG drops the transparency that the clipboard keeps.
+                if (needsImageData && Info.TaskSettings.ImageSettings.ImageFormat == EImageFormat.PNG &&
+                    Info.TaskSettings.ImageSettings.ImagePNGBitDepth != PNGBitDepth.Bit24)
+                {
+                    imageData = TaskHelpers.TryPreparePNG(Image, Info.TaskSettings, out pngExceededJpegLimit);
+
+                    if (imageData != null && imageData.ImageStream.Length > 0)
+                    {
+                        preEncodedPng = imageData.ImageStream.ToArray();
+                    }
+                }
+
+                ClipboardHelpers.CopyImage(Image, Info.FileName, preEncodedPng);
                 DebugHelper.WriteLine("Image copied to clipboard.");
             }
 
@@ -628,10 +648,11 @@ namespace ShareX
 
             Info.Metadata.Image = Image;
 
-            if (Info.TaskSettings.AfterCaptureJob.HasFlagAny(AfterCaptureTasks.SaveImageToFile, AfterCaptureTasks.SaveImageToFileWithDialog, AfterCaptureTasks.DoOCR,
-                AfterCaptureTasks.UploadImageToHost, AfterCaptureTasks.AnalyzeImage))
+            if (needsImageData)
             {
-                ImageData imageData = TaskHelpers.PrepareImage(Image, Info.TaskSettings);
+                imageData ??= pngExceededJpegLimit
+                    ? TaskHelpers.PrepareJPEG(Image, Info.TaskSettings)
+                    : TaskHelpers.PrepareImage(Image, Info.TaskSettings);
                 Data = imageData.ImageStream;
                 Info.FileName = Path.ChangeExtension(Info.FileName, imageData.ImageFormat.GetFileExtension());
 

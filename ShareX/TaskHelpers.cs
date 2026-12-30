@@ -437,38 +437,66 @@ namespace ShareX
 
         public static ImageData PrepareImage(Image img, TaskSettings taskSettings)
         {
-            ImageData imageData = new ImageData();
             EImageFormat imageFormat = Enum.IsDefined(taskSettings.ImageSettings.ImageFormat) ? taskSettings.ImageSettings.ImageFormat : EImageFormat.PNG;
+            ImageData imageData = TryPrepareImage(img, imageFormat, taskSettings, out bool sizeLimitExceeded);
+
+            if (sizeLimitExceeded)
+            {
+                return PrepareJPEG(img, taskSettings);
+            }
+
+            return imageData;
+        }
+
+        internal static ImageData TryPreparePNG(Image img, TaskSettings taskSettings, out bool sizeLimitExceeded)
+        {
+            return TryPrepareImage(img, EImageFormat.PNG, taskSettings, out sizeLimitExceeded);
+        }
+
+        private static ImageData TryPrepareImage(Image img, EImageFormat imageFormat, TaskSettings taskSettings, out bool sizeLimitExceeded)
+        {
             bool autoUseJPEG = taskSettings.ImageSettings.ImageAutoUseJPEG && imageFormat != EImageFormat.JPEG;
             long jpegSizeLimit = (long)taskSettings.ImageSettings.ImageAutoUseJPEGSize * 1000;
-            imageData.ImageStream = SaveImageAsStream(img, imageFormat, taskSettings.ImageSettings.ImagePNGBitDepth,
+            MemoryStream stream = SaveImageAsStream(img, imageFormat, taskSettings.ImageSettings.ImagePNGBitDepth,
                 taskSettings.ImageSettings.ImageJPEGQuality, taskSettings.ImageSettings.ImageGIFQuality,
                 GetPNGEncoderOptions(taskSettings.ImageSettings), taskSettings.ImageSettings.ImageJPEGSubsampling,
                 taskSettings.ImageSettings.ImageBMPBitDepth, GetWebPEncoderOptions(taskSettings.ImageSettings),
                 autoUseJPEG ? jpegSizeLimit : long.MaxValue, out bool pngSizeLimitExceeded);
-            imageData.ImageFormat = imageFormat;
 
-            if (autoUseJPEG && (pngSizeLimitExceeded || imageData.ImageStream.Length > jpegSizeLimit))
+            if (autoUseJPEG && (pngSizeLimitExceeded || stream.Length > jpegSizeLimit))
             {
-                imageData.ImageStream.Dispose();
-
-                using (Bitmap newImage = SkiaImageHelpers.FillBackground(img, Color.White))
-                {
-                    if (taskSettings.ImageSettings.ImageAutoJPEGQuality)
-                    {
-                        imageData.ImageStream = SkiaImageHelpers.SaveJPEGAutoQuality(newImage,
-                            taskSettings.ImageSettings.ImageAutoUseJPEGSize * 1000, 2, 70, 100, taskSettings.ImageSettings.ImageJPEGSubsampling);
-                    }
-                    else
-                    {
-                        imageData.ImageStream = SkiaImageHelpers.SaveJPEG(newImage, taskSettings.ImageSettings.ImageJPEGQuality,
-                            taskSettings.ImageSettings.ImageJPEGSubsampling);
-                    }
-                }
-
-                imageData.ImageFormat = EImageFormat.JPEG;
+                stream.Dispose();
+                sizeLimitExceeded = true;
+                return null;
             }
 
+            sizeLimitExceeded = false;
+            return new ImageData
+            {
+                ImageStream = stream,
+                ImageFormat = imageFormat
+            };
+        }
+
+        internal static ImageData PrepareJPEG(Image img, TaskSettings taskSettings)
+        {
+            ImageData imageData = new ImageData();
+
+            using (Bitmap newImage = SkiaImageHelpers.FillBackground(img, Color.White))
+            {
+                if (taskSettings.ImageSettings.ImageAutoJPEGQuality)
+                {
+                    imageData.ImageStream = SkiaImageHelpers.SaveJPEGAutoQuality(newImage,
+                        taskSettings.ImageSettings.ImageAutoUseJPEGSize * 1000, 2, 70, 100, taskSettings.ImageSettings.ImageJPEGSubsampling);
+                }
+                else
+                {
+                    imageData.ImageStream = SkiaImageHelpers.SaveJPEG(newImage, taskSettings.ImageSettings.ImageJPEGQuality,
+                        taskSettings.ImageSettings.ImageJPEGSubsampling);
+                }
+            }
+
+            imageData.ImageFormat = EImageFormat.JPEG;
             return imageData;
         }
 
