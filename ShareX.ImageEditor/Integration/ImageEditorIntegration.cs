@@ -68,7 +68,7 @@ namespace ShareX.ImageEditor.Integration
 
             if (!_editorStylesRegistered)
             {
-                lock (application.Styles)
+                void RegisterStyles()
                 {
                     if (!_editorStylesRegistered)
                     {
@@ -79,6 +79,15 @@ namespace ShareX.ImageEditor.Integration
                         });
                         _editorStylesRegistered = true;
                     }
+                }
+
+                if (Dispatcher.UIThread.CheckAccess())
+                {
+                    RegisterStyles();
+                }
+                else
+                {
+                    Dispatcher.UIThread.Invoke(RegisterStyles);
                 }
             }
         }
