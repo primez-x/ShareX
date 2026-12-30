@@ -16,7 +16,23 @@
       Without it, the first region capture and other first-time actions are noticeably slower than later ones.
     -->
     <PublishReadyToRun>true</PublishReadyToRun>
+    <CopyOutputSymbolsToPublishDirectory Condition="'$(Configuration)' == 'Release'">false</CopyOutputSymbolsToPublishDirectory>
   </PropertyGroup>
+  <!-- Strip bloated third-party native debug symbols and debug binaries (~115 MB) from build and publish outputs. -->
+  <Target Name="ExcludeThirdPartyNativeDebugArtifacts"
+          AfterTargets="ResolveAssemblyReferences;_CopyFilesMarkedCopyLocal">
+    <ItemGroup>
+      <ReferenceCopyLocalPaths Remove="@(ReferenceCopyLocalPaths)"
+                               Condition="'%(Filename)%(Extension)' == 'libSkiaSharp.pdb' or '%(Filename)%(Extension)' == 'libHarfBuzzSharp.pdb' or '%(Filename)%(Extension)' == 'DirectML.pdb' or '%(Filename)%(Extension)' == 'DirectML.Debug.pdb' or '%(Filename)%(Extension)' == 'DirectML.Debug.dll'" />
+    </ItemGroup>
+  </Target>
+  <Target Name="ExcludeThirdPartyNativeDebugArtifactsFromPublish"
+          AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(Filename)%(Extension)' == 'libSkiaSharp.pdb' or '%(Filename)%(Extension)' == 'libHarfBuzzSharp.pdb' or '%(Filename)%(Extension)' == 'DirectML.pdb' or '%(Filename)%(Extension)' == 'DirectML.Debug.pdb' or '%(Filename)%(Extension)' == 'DirectML.Debug.dll'" />
+    </ItemGroup>
+  </Target>
   <!--
     Precompile only ShareX assemblies, which CI signs after publishing.
     Recompiling third party assemblies would replace their files and strip the publishers' signatures.
