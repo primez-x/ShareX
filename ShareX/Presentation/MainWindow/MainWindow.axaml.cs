@@ -26,13 +26,11 @@
 #nullable enable
 
 using Avalonia;
-using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Controls.Documents;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Media;
+using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -41,103 +39,81 @@ using ShareX.AvaloniaUI.Theming;
 using ShareX.HelpersLib;
 using ShareX.Icons;
 using ShareX.Localization;
-using ShareX.UploadersLib;
-using ShareX.UploadersLib.FileUploaders;
+using ShareX.Platform;
 using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
+using System.Threading;
 using System.Threading.Tasks;
 using AvaloniaBitmap = Avalonia.Media.Imaging.Bitmap;
 using DrawingBitmap = SkiaSharp.SKBitmap;
 using DrawingPoint = System.Drawing.Point;
 using DrawingSize = System.Drawing.Size;
-using ImageOrientation = ShareX.HelpersLib.ImageOrientation;
-using MessageBox = ShareX.AvaloniaUI.MessageBox;
-using MessageBoxButtons = ShareX.AvaloniaUI.MessageBoxButtons;
-using MessageBoxResult = ShareX.AvaloniaUI.DialogResult;
 
 namespace ShareX;
 
 public partial class MainWindow : Window, INotifyPropertyChanged
 {
+    // Card margin (4 + 4), padding (6 + 6) and border (1 + 1).
+    private const double CardChrome = 22;
+    // Dropped while maximized so the caption buttons reach the screen edge.
+    private const double WindowFrameThickness = 1;
+    private const int PreviewWidth = 600;
+    private const int PreviewHeight = 440;
+
     private readonly ITrayIconService _trayIconService;
-    private readonly MainMenuBuilder _navigationMenuBuilder;
-    private readonly MainMenuBuilder _trayMenuBuilder;
-    private readonly UploadInfoManager _uploadInfoManager = new();
-    private ContextMenu? _activeContextMenu;
-    private Flyout? _activeGridMenu;
-    private Window? _trayMenuAnchor;
-    private PointerPressedEventArgs? _thumbnailDragTrigger;
-    private Task<IStorageFile?>? _thumbnailDragFileTask;
-    private IPointer? _thumbnailDragPointer;
-    private Point _thumbnailDragStart;
-    private bool _thumbnailDragStarted;
-    private int _thumbnailDragVersion;
-    private ThumbnailItemViewModel? _thumbnailDragSource;
-    private ThumbnailItemViewModel? _thumbnailCombineTarget;
-    private ThumbnailItemViewModel? _hoverAnimationItem;
-    private int _thumbnailColumns = 1;
-    private bool _suppressThumbnailClickAction;
+    private readonly MainMenuPresenter _menuPresenter;
+    private readonly MainMenuBuilder _menuBuilder = new();
+    private readonly CaptureLibrary _library = new();
+    private readonly UploadInfoManager _actions = new();
+    private readonly DispatcherTimer _searchTimer;
+    private readonly DispatcherTimer _relativeTimeTimer;
+    private CaptureLibraryFilter _filter = CaptureLibraryFilter.All;
+    private DrawingSize _thumbnailSize;
+    private ScrollViewer? _scrollViewer;
+    // The card that the preview pane shows while one card is selected.
+    private CaptureLibraryItem? _previewItem;
+    // The cards that the selection summary shows while several cards are selected.
+    private IReadOnlyList<CaptureLibraryItem>? _summaryItems;
+    // The card whose selection a pointer press already set. The click that follows the press does not select again.
+    private CaptureLibraryItem? _pointerSelectedItem;
+    private CaptureLibraryItem? _hoverItem;
+    private CaptureLibraryItem? _combineTarget;
+    private int _previewVersion;
+    private CancellationTokenSource? _previewCancellation;
+    private AvaloniaBitmap? _previewBitmap;
+    private PointerPressedEventArgs? _dragTrigger;
+    private CaptureLibraryItem? _dragItem;
+    private Point _dragStart;
+    private bool _dragStarted;
+    private bool _libraryStarted;
     private bool _allowClose;
     private bool _disposed;
-    private readonly List<ThumbnailItemViewModel> _selectionOrder = new();
-    private ThumbnailItemViewModel? _selectionAnchor;
-    private const int MinImagePreviewWidth = 100;
-    private const int MinImagePreviewHeight = 100;
-    // Animated previews are decoded at most this large, which is plenty for the pane and keeps playback cheap.
-    private const int MaxAnimatedImagePreviewSize = 1024;
-    private string? _imagePreviewPath;
-    private int _imagePreviewVersion;
-    private bool _imagePreviewUpdatePending;
 
-    internal ObservableCollection<ThumbnailItemViewModel> ThumbnailItems { get; } = new();
-    // ThumbnailItems split into rows of _thumbnailColumns for the thumbnail view.
-    internal ObservableCollection<ThumbnailRowViewModel> ThumbnailRows { get; } = new();
-    internal ObservableCollection<HotkeyTipViewModel> HotkeyTips { get; } = new();
     public AvaloniaBitmap? TitleBarIcon { get; private set; }
-    public bool IsEmpty => ThumbnailItems.Count == 0;
-    public bool IsListView => ApplicationState.Settings.TaskViewMode == TaskViewMode.ListView;
-    public bool IsThumbnailView => !IsListView;
-    public bool ShowListColumns => ApplicationState.Settings.ShowColumns;
-    public TaskListColumnLayout TaskListColumns { get; } = new();
-    public AvaloniaBitmap? ImagePreview { get; private set; }
-    public bool IsImagePreviewVisible { get; private set; }
-    // Keep room for the list when the window is smaller than when the width was saved.
-    public int ImagePreviewWidth => Math.Clamp(ApplicationState.Settings.ImagePreviewWidth, MinImagePreviewWidth, MaxImagePreviewWidth);
-    private int MaxImagePreviewWidth => Math.Max(MinImagePreviewWidth, (int)ThumbnailPanel.Bounds.Width - 200);
-    public int ImagePreviewHeight => Math.Clamp(ApplicationState.Settings.ImagePreviewHeight, MinImagePreviewHeight, MaxImagePreviewHeight);
-    private int MaxImagePreviewHeight => Math.Max(MinImagePreviewHeight, (int)ThumbnailPanel.Bounds.Height - 100);
-    public bool IsImagePreviewAtBottom => ApplicationState.Settings.ImagePreviewLocation == ImagePreviewLocation.Bottom;
-    // The pane spans the list's width when docked at the bottom and its height when docked at the side.
-    public double ImagePreviewPaneWidth => IsImagePreviewAtBottom ? double.NaN : ImagePreviewWidth;
-    public double ImagePreviewPaneHeight => IsImagePreviewAtBottom ? ImagePreviewHeight : double.NaN;
     public bool IsWindowMaximized => WindowState == Avalonia.Controls.WindowState.Maximized;
-    public bool UsesSystemWindowButtons => ShareX.Platform.PlatformServices.IsInitialized && ShareX.Platform.PlatformServices.Current.Windows.UsesSystemWindowButtons;
+    public bool UsesSystemWindowButtons => PlatformServices.IsInitialized && PlatformServices.Current.Windows.UsesSystemWindowButtons;
     public bool ShowCustomCaptionButtons => !UsesSystemWindowButtons;
     public Thickness TitleBarContentMargin => UsesSystemWindowButtons && WindowState != Avalonia.Controls.WindowState.FullScreen
         ? new Thickness(78, 0, 12, 0)
         : new Thickness(14, 0, 12, 0);
-
-    // Dropped while maximized so the caption buttons reach the screen edge.
-    private const double WindowFrameThickness = 1;
     public bool IsDarkTheme => ThemeManager.IsDarkTheme;
     public string ThemeToggleText => IsDarkTheme
         ? Strings.ApplicationSettingsWindow_Dark
         : Strings.ApplicationSettingsWindow_Light;
+    public string NewCaptureTip => ActionsToolbarWindowIntegration.GetActionTip(HotkeyType.RectangleRegion);
 
-    public MainWindow() : this(MainWindowIntegration.TrayIconService)
+    public MainWindow() : this(MainWindowIntegration.TrayIconService, MainWindowIntegration.MenuPresenter)
     {
     }
 
-    internal MainWindow(ITrayIconService trayIconService)
+    internal MainWindow(ITrayIconService trayIconService, MainMenuPresenter menuPresenter)
     {
         _trayIconService = trayIconService;
-        _navigationMenuBuilder = new MainMenuBuilder();
-        _trayMenuBuilder = new MainMenuBuilder(trayMenu: true);
+        _menuPresenter = menuPresenter;
 
         InitializeComponent();
         if (UsesSystemWindowButtons)
@@ -148,53 +124,54 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         RequestedThemeVariant = ThemeManager.GetCurrentTheme();
         Title = ApplicationInfo.Title;
         UpdateTitleBarIcon();
-        TaskListColumns.Load(ApplicationState.Settings.TaskListViewColumnWidths);
         DataContext = this;
-        ThumbnailPanel.SizeChanged += (_, _) => NotifyImagePreviewLayoutChanged();
-        ScheduleImagePreviewUpdate();
-        ThumbnailItemViewModel.RenderScaling = RenderScaling;
+        RestoreWindowBounds();
+        _library.Gallery.Loader.RenderScaling = RenderScaling;
         ScalingChanged += OnScalingChanged;
 
-        _trayIconService.RightButtonDown += OnTrayIconRightButtonDown;
-        _trayIconService.RightButtonUp += OnTrayIconRightButtonUp;
+        CaptureRows.ItemsSource = _library.Gallery.Rows;
+        CaptureRows.AddHandler(PointerPressedEvent, OnRowsPointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
+        CaptureRows.AddHandler(PointerMovedEvent, OnRowsPointerMoved, RoutingStrategies.Tunnel, handledEventsToo: true);
+        CaptureRows.AddHandler(PointerReleasedEvent, OnRowsPointerReleased, RoutingStrategies.Tunnel, handledEventsToo: true);
+        CaptureRows.AddHandler(KeyDownEvent, OnRowsKeyDown, RoutingStrategies.Tunnel);
+        CaptureRows.AddHandler(GotFocusEvent, OnRowsGotFocus);
+        CaptureRows.AddHandler(ContextRequestedEvent, OnRowsContextRequested);
+        CaptureRows.AddHandler(CaptureCard.SelectionRequestedEvent, OnCardSelectionRequested);
+        _library.ItemsChanged += OnLibraryItemsChanged;
+        _library.SelectionChanged += OnLibrarySelectionChanged;
 
-        BuildNavigation();
-        ConfigureWindowHeightFromNavigation();
-        RestoreWindowBounds();
-        RefreshHotkeyTips();
-
-        ThumbnailItems.CollectionChanged += (_, _) => UpdateThumbnailRows();
-
-        foreach (WorkerTask task in TaskManager.Tasks)
+        _searchTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+        _searchTimer.Tick += (_, _) =>
         {
-            AddTask(task);
-        }
+            _searchTimer.Stop();
+            ReloadLibrary();
+        };
 
-        TaskManager.TaskAdded += OnTaskAdded;
-        TaskManager.TaskRemoved += OnTaskRemoved;
-        TaskManager.TaskChanged += OnTaskChanged;
-        TaskManager.TaskImageReady += OnTaskImageReady;
-        TaskManager.TaskCollectionChanged += OnTaskCollectionChanged;
+        _relativeTimeTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(1) };
+        _relativeTimeTimer.Tick += (_, _) =>
+        {
+            if (!IsVisible) return;
+            DateTime cutoff = DateTime.Today.AddDays(-1);
+            foreach (CaptureLibraryItem item in _library.Items)
+            {
+                if (item.DateTime >= cutoff) item.RefreshTime();
+            }
+        };
+
         ThemeManager.ThemeChanged += OnThemeChanged;
-        ThemeManager.SpacingChanged += OnSpacingChanged;
-
+        Opened += OnOpened;
         Closing += OnClosing;
         PositionChanged += (_, _) => SaveWindowBounds();
         Resized += (_, _) => SaveWindowBounds();
         KeyDown += OnWindowKeyDown;
-        ThumbnailPanel.AddHandler(KeyDownEvent, OnThumbnailPanelKeyDown, RoutingStrategies.Tunnel);
-
-        Dispatcher.UIThread.Post(WarmUpTrayMenu, DispatcherPriority.Background);
-        DispatcherTimer.RunOnce(() => Dispatcher.UIThread.Post(WarmUpRegionCapture, DispatcherPriority.ApplicationIdle),
-            TimeSpan.FromSeconds(2));
+        UpdatePreview();
     }
 
     public void ShowAndActivate()
     {
-        if (_trayMenuAnchor != null)
+        if (_menuPresenter.IsTrayMenuOpen)
         {
-            CloseActiveContextMenu();
-            CloseTrayMenuAnchor();
+            _menuPresenter.CloseAllMenus();
             Dispatcher.UIThread.Post(ShowAndActivate);
             return;
         }
@@ -216,11 +193,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
 
         Activate();
+        if (_libraryStarted) _relativeTimeTimer.Start();
         MainWindowIntegration.ReportVisibility(true);
     }
 
     public void HideToTray()
     {
+        _relativeTimeTimer.Stop();
         SaveWindowBounds();
         Hide();
         MainWindowIntegration.ReportVisibility(false);
@@ -230,6 +209,67 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         Title = title;
     }
+
+    // Thumbnail sizes are layout units, so a scaling change decodes the visible thumbnails again at the new pixel density.
+    private void OnScalingChanged(object? sender, EventArgs e)
+    {
+        _library.Gallery.Loader.RenderScaling = RenderScaling;
+
+        foreach (CaptureLibraryItem item in _library.Items)
+        {
+            item.ReloadThumbnail();
+        }
+
+        UpdatePreview(reload: true);
+    }
+
+    /// <summary>
+    /// Runs after menu commands and setting changes. Updates the toolbar, the empty state and the preview actions.
+    /// The library data updates through history and task events, so the library loads again only when the thumbnail size changed.
+    /// </summary>
+    public void RefreshMenus()
+    {
+        RequestedThemeVariant = ThemeManager.GetCurrentTheme();
+        OnPropertyChanged(nameof(NewCaptureTip));
+        UpdateEmptyState();
+        UpdatePreviewActions();
+
+        if (_libraryStarted && GetThumbnailSize() != _thumbnailSize)
+        {
+            ReloadLibrary();
+        }
+    }
+
+    public void CloseFromHost()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _allowClose = true;
+        Close();
+    }
+
+    private async void OnOpened(object? sender, EventArgs e)
+    {
+        Opened -= OnOpened;
+        await Dispatcher.UIThread.InvokeAsync(() =>
+        {
+            _scrollViewer = CaptureRows.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+            if (_scrollViewer != null)
+            {
+                _scrollViewer.ScrollChanged += OnScrollChanged;
+            }
+            UpdateColumns();
+        }, DispatcherPriority.Loaded);
+
+        _libraryStarted = true;
+        _relativeTimeTimer.Start();
+        ReloadLibrary();
+    }
+
+    #region Title bar
 
     private void OnThemeToggleClick(object? sender, RoutedEventArgs e)
     {
@@ -263,1403 +303,231 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Close();
     }
 
-    public void ShowTrayMenu()
+    #endregion Title bar
+
+    #region Toolbar
+
+    private void OnNewCaptureClick(object? sender, RoutedEventArgs e) => RunCaptureAction(HotkeyType.RectangleRegion);
+
+    private static void RunCaptureAction(HotkeyType action) => _ = TaskHelpers.ExecuteJob(action, autoHideMainWindow: true);
+
+    private void OnNewCaptureMenuClick(object? sender, RoutedEventArgs e)
     {
-        if (_trayMenuAnchor != null)
+        List<MainMenuEntry> entries = [];
+
+        foreach (HotkeyType action in ApplicationState.Settings.CapturePanelActions ?? [])
         {
-            CloseActiveContextMenu();
-            CloseTrayMenuAnchor();
-            return;
-        }
-
-        CloseActiveContextMenu();
-
-        System.Drawing.Point cursorPosition = CaptureHelpers.GetCursorPosition();
-        PixelPoint anchorPosition = new(cursorPosition.X, cursorPosition.Y);
-        Window anchor = CreateTrayMenuAnchor(anchorPosition);
-        _trayMenuAnchor = anchor;
-        anchor.Deactivated += OnTrayMenuAnchorDeactivated;
-        anchor.Show();
-        anchor.Position = anchorPosition;
-        anchor.Activate();
-
-        ContextMenu menu = BuildContextMenu(_trayMenuBuilder.BuildTrayMenu());
-        menu.Closed += OnTrayMenuClosed;
-
-        try
-        {
-            if (!TryOpenContextMenu(menu, anchor, PlacementMode.BottomEdgeAlignedLeft))
+            if (action == HotkeyType.None)
             {
-                menu.Closed -= OnTrayMenuClosed;
-                CloseTrayMenuAnchor();
+                if (entries.Count > 0 && !entries[^1].IsSeparator) entries.Add(MainMenuEntry.Separator());
+                continue;
             }
-            else if (ApplicationState.Settings.TrayAutoExpandCaptureMenu && menu.Items.OfType<MenuItem>().FirstOrDefault() is MenuItem captureItem)
-            {
-                Dispatcher.UIThread.Post(captureItem.Open);
-            }
+
+            HotkeyType selectedAction = action;
+            FeatureSupport support = TaskFeatureSupport.Get(selectedAction);
+            entries.Add(new MainMenuEntry(ActionsToolbarWindowIntegration.GetActionLabel(selectedAction),
+                TaskHelpers.FindMenuIcon(selectedAction), () => RunCaptureAction(selectedAction),
+                isEnabled: support.IsSupported, toolTip: support.Reason));
         }
-        catch
-        {
-            menu.Closed -= OnTrayMenuClosed;
-            CloseTrayMenuAnchor();
-            throw;
-        }
+
+        if (entries.Count > 0 && !entries[^1].IsSeparator) entries.Add(MainMenuEntry.Separator());
+        entries.Add(new MainMenuEntry(Strings.MainWindow_ShowCapturePanel, AppIcons.Toolbar, ActionsToolbarWindowIntegration.Show));
+
+        _menuPresenter.TryOpenContextMenu(_menuPresenter.BuildContextMenu(entries), NewCaptureMenuButton,
+            PlacementMode.BottomEdgeAlignedLeft);
     }
 
-    // The first region capture after startup used to open several hundred ms slower than later ones because of
-    // JIT, XAML loading, templates, icons and font enumeration. Pay that once while the app is idle instead.
-    private void WarmUpRegionCapture()
+    private void OnSearchTextChanged(object? sender, TextChangedEventArgs e)
     {
-        if (_disposed)
+        if (!_libraryStarted) return;
+        _searchTimer.Stop();
+        _searchTimer.Start();
+    }
+
+    private void OnFilterClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not ToggleButton { Tag: CaptureLibraryFilter filter })
         {
             return;
         }
 
-        long start = System.Diagnostics.Stopwatch.GetTimestamp();
-
-        try
+        foreach (ToggleButton chip in FilterPanel.Children.OfType<ToggleButton>())
         {
-            // Only the screen list: a warm-up screenshot is silent on Windows, but goes through the screenshot portal on GNOME
-            // and KDE and runs screencapture on macOS.
-            CaptureHelpers.GetScreenBounds();
-        }
-        catch (Exception e)
-        {
-            DebugHelper.WriteException(e, "Screen capture warm-up failed.");
+            chip.IsChecked = Equals(chip.Tag, filter);
         }
 
-        ScreenCaptureLib.Presentation.RegionCapture.RegionCaptureIntegration.WarmUp();
-
-        DebugHelper.WriteLine($"Region capture warm-up: {System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms");
-    }
-
-    private void WarmUpTrayMenu()
-    {
-        if (_disposed)
+        if (_filter != filter)
         {
-            return;
-        }
-
-        Window anchor = CreateTrayMenuAnchor(new PixelPoint(-32000, -32000));
-        anchor.ShowActivated = false;
-        anchor.Topmost = false;
-        ContextMenu menu = BuildContextMenu(_trayMenuBuilder.BuildTrayMenu());
-        menu.Opacity = 0;
-        menu.IsHitTestVisible = false;
-
-        try
-        {
-            anchor.Show();
-            menu.Open(anchor);
-
-            // Leave the invisible popup attached for one layout pass so Avalonia
-            // creates its popup host, templates and styles before the first click.
-            Dispatcher.UIThread.Post(() =>
-            {
-                menu.Close();
-
-                if (anchor.IsVisible)
-                {
-                    anchor.Close();
-                }
-            }, DispatcherPriority.Loaded);
-        }
-        catch (Exception e)
-        {
-            DebugHelper.WriteException(e);
-
-            if (anchor.IsVisible)
-            {
-                anchor.Close();
-            }
+            _filter = filter;
+            ReloadLibrary();
         }
     }
 
-    private static Window CreateTrayMenuAnchor(PixelPoint position) => new()
+    private void OnMoreClick(object? sender, RoutedEventArgs e)
     {
-        Width = 1,
-        Height = 1,
-        MinWidth = 1,
-        MinHeight = 1,
-        Position = position,
-        WindowStartupLocation = WindowStartupLocation.Manual,
-        WindowDecorations = Avalonia.Controls.WindowDecorations.None,
-        ShowInTaskbar = false,
-        CanResize = false,
-        Topmost = true,
-        Opacity = 0,
-        Background = Brushes.Transparent,
-        RequestedThemeVariant = ThemeManager.GetCurrentTheme()
-    };
-
-    public void RefreshMenus()
-    {
-        RequestedThemeVariant = ThemeManager.GetCurrentTheme();
-        BuildNavigation();
-        RefreshHotkeyTips();
-
-        foreach (ThumbnailItemViewModel item in ThumbnailItems)
-        {
-            item.RefreshSettings();
-        }
-
-        UpdateThumbnailColumns();
-        NotifyTaskViewModeChanged();
-        NotifyTaskCollectionChanged();
+        _menuPresenter.TryOpenContextMenu(_menuPresenter.BuildContextMenu(_menuBuilder.BuildMoreMenu()), MoreButton,
+            PlacementMode.BottomEdgeAlignedRight);
     }
 
-    private void OnScalingChanged(object? sender, EventArgs e)
-    {
-        ThumbnailItemViewModel.RenderScaling = RenderScaling;
-        UpdateThumbnailColumns();
+    private void OnSettingsClick(object? sender, RoutedEventArgs e) => SettingsIntegration.Show();
 
-        foreach (ThumbnailItemViewModel item in ThumbnailItems)
-        {
-            item.Refresh();
-        }
+    #endregion Toolbar
+
+    #region Library
+
+    private static DrawingSize GetThumbnailSize()
+    {
+        DrawingSize size = ApplicationState.Settings.ThumbnailSize;
+        return new DrawingSize(Math.Max(96, size.Width), Math.Max(72, size.Height));
     }
 
-    private void OnThumbnailListSizeChanged(object? sender, SizeChangedEventArgs e) => UpdateThumbnailColumns();
-
-    private void UpdateThumbnailColumns()
+    internal void ReloadLibrary()
     {
-        double availableWidth = ThumbnailList.Bounds.Width;
+        if (_disposed || !_libraryStarted) return;
 
-        if (availableWidth <= 0)
-        {
-            return;
-        }
-
-        // The card's width plus the Border.thumbnail-card style's 4 px margin, 1 px border and 4 px padding on both sides,
-        // each rounded to device pixels as layout rounding does, so the last card of a row is never cut off.
-        double scaling = RenderScaling > 0 ? RenderScaling : 1;
-        double Round(double value) => Math.Round(value * scaling) / scaling;
-        double cardWidth = Round(ThumbnailItemViewModel.ThumbnailWidth) + 2 * (Round(4) + Round(1) + Round(4));
-        int columns = Math.Max(1, (int)Math.Floor((availableWidth + 0.001) / cardWidth));
-
-        if (columns != _thumbnailColumns)
-        {
-            _thumbnailColumns = columns;
-            UpdateThumbnailRows();
-        }
+        _thumbnailSize = GetThumbnailSize();
+        UpdateColumns();
+        if (_scrollViewer != null) _scrollViewer.Offset = default;
+        _ = _library.ReloadAsync(SearchTextBox.Text ?? string.Empty, _filter, _thumbnailSize.Width, _thumbnailSize.Height);
     }
 
-    private void UpdateThumbnailRows()
-    {
-        int columns = _thumbnailColumns;
-        int rowCount = (ThumbnailItems.Count + columns - 1) / columns;
-
-        while (ThumbnailRows.Count > rowCount)
-        {
-            ThumbnailRows.RemoveAt(ThumbnailRows.Count - 1);
-        }
-
-        while (ThumbnailRows.Count < rowCount)
-        {
-            ThumbnailRows.Add(new ThumbnailRowViewModel());
-        }
-
-        List<ThumbnailItemViewModel> rowItems = new(columns);
-
-        for (int row = 0; row < rowCount; row++)
-        {
-            rowItems.Clear();
-
-            for (int i = row * columns; i < Math.Min((row + 1) * columns, ThumbnailItems.Count); i++)
-            {
-                rowItems.Add(ThumbnailItems[i]);
-            }
-
-            ThumbnailRows[row].SetItems(rowItems);
-        }
-    }
-
-    private void NotifyTaskViewModeChanged()
-    {
-        OnPropertyChanged(nameof(IsListView));
-        OnPropertyChanged(nameof(IsThumbnailView));
-        OnPropertyChanged(nameof(ShowListColumns));
-        NotifyImagePreviewLayoutChanged();
-        ScheduleImagePreviewUpdate();
-    }
-
-    private void NotifyImagePreviewLayoutChanged()
-    {
-        OnPropertyChanged(nameof(IsImagePreviewAtBottom));
-        OnPropertyChanged(nameof(ImagePreviewPaneWidth));
-        OnPropertyChanged(nameof(ImagePreviewPaneHeight));
-    }
-
-    // An edit wrote the file again, so the tasks and the preview that show the file load the image again.
     internal void RefreshCaptureFile(string filePath)
     {
-        foreach (ThumbnailItemViewModel item in ThumbnailItems)
+        foreach (CaptureLibraryItem item in _library.Items)
         {
-            if (string.Equals(item.Task.Info?.FilePath, filePath, StringComparison.OrdinalIgnoreCase)) item.Refresh();
+            if (string.Equals(item.FilePath, filePath, StringComparison.OrdinalIgnoreCase)) item.ReloadThumbnail();
         }
 
-        if (string.Equals(_imagePreviewPath, filePath, StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(_previewItem?.FilePath, filePath, StringComparison.OrdinalIgnoreCase)) UpdatePreview(reload: true);
+    }
+
+    private void OnLibraryItemsChanged()
+    {
+        UpdatePreview();
+        UpdateEmptyState();
+        Dispatcher.UIThread.Post(LoadMoreIfViewportNotFilled, DispatcherPriority.Background);
+    }
+
+    private void UpdateEmptyState()
+    {
+        bool empty = _library.IsLoaded && _library.Items.Count == 0;
+        EmptyState.IsVisible = empty;
+        if (!empty) return;
+
+        bool filtered = _library.HasSearchOrFilter;
+        EmptyStateTitle.Text = filtered ? Strings.MainWindow_NoMatchingCaptures : Strings.MainWindow_NoCapturesYet;
+        EmptyStateHint.IsVisible = !filtered;
+        EmptyStateCaptureButton.IsVisible = !filtered;
+
+        string? hotkey = ActionsToolbarWindowIntegration.GetHotkeyText(HotkeyType.RectangleRegion);
+        EmptyStateHint.Text = hotkey == null
+            ? Strings.MainWindow_CaptureHint
+            : string.Format(Strings.MainWindow_CaptureHintHotkey, hotkey);
+    }
+
+    private void OnCaptureRowsSizeChanged(object? sender, SizeChangedEventArgs e) => UpdateColumns();
+
+    private void UpdateColumns()
+    {
+        // The list padding (6 + 6) and the vertical scroll bar take part of the width.
+        double availableWidth = CaptureRows.Bounds.Width - 12 - 14;
+        double cardWidth = GetThumbnailSize().Width + CardChrome;
+        _library.Gallery.UpdateColumns(availableWidth, cardWidth);
+
+        // Center the columns, so the space left over after the last column does not collect on the right side.
+        double leftover = Math.Max(0, availableWidth - _library.Gallery.Columns * cardWidth);
+        CaptureRows.Padding = new Thickness(6 + Math.Floor(leftover / 2), 6, 6, 6);
+    }
+
+    private void OnScrollChanged(object? sender, ScrollChangedEventArgs e)
+    {
+        if (_scrollViewer == null) return;
+        double remaining = _scrollViewer.Extent.Height - _scrollViewer.Viewport.Height - _scrollViewer.Offset.Y;
+        if (remaining <= Math.Max(300, _thumbnailSize.Height * 2)) _ = _library.LoadMoreAsync();
+    }
+
+    private void LoadMoreIfViewportNotFilled()
+    {
+        if (_scrollViewer == null || !_library.HasMore) return;
+        if (_scrollViewer.Extent.Height <= _scrollViewer.Viewport.Height + 1) _ = _library.LoadMoreAsync();
+    }
+
+    private async void OnCardAttached(object? sender, VisualTreeAttachmentEventArgs e) =>
+        await _library.Gallery.AttachAsync(sender as Control);
+
+    private void OnCardDetached(object? sender, VisualTreeAttachmentEventArgs e) => _library.Gallery.Detach(sender as Control);
+
+    private async void OnCardDataContextChanged(object? sender, EventArgs e)
+    {
+        if (sender is Control control && control.IsAttachedToVisualTree())
         {
-            _imagePreviewPath = null;
-            ScheduleImagePreviewUpdate();
+            _library.Gallery.Detach(control);
+            await _library.Gallery.AttachAsync(control);
         }
     }
 
-    private void ScheduleImagePreviewUpdate()
+    private void OnCardPointerEntered(object? sender, PointerEventArgs e)
     {
-        if (_imagePreviewUpdatePending)
+        if (sender is Control { DataContext: CaptureLibraryItem item })
         {
-            return;
-        }
-
-        _imagePreviewUpdatePending = true;
-        Dispatcher.UIThread.Post(() =>
-        {
-            _imagePreviewUpdatePending = false;
-            UpdateImagePreview();
-        });
-    }
-
-    // Like the ShareX 21 task list, preview the first selected image next to the list.
-    private void UpdateImagePreview()
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        ImagePreviewVisibility visibility = ApplicationState.Settings.ImagePreview;
-        string? filePath = null;
-
-        if (IsListView && visibility != ImagePreviewVisibility.Hide)
-        {
-            string? path = GetSelectedItems().FirstOrDefault()?.Task.Info?.FilePath;
-
-            if (!string.IsNullOrEmpty(path) && FileHelpers.IsImageFile(path) && File.Exists(path))
-            {
-                filePath = path;
-            }
-        }
-
-        // An empty list shows the hotkey tips across the whole area instead.
-        IsImagePreviewVisible = IsListView && !IsEmpty &&
-            (visibility == ImagePreviewVisibility.Show || (visibility == ImagePreviewVisibility.Automatic && filePath != null));
-        OnPropertyChanged(nameof(IsImagePreviewVisible));
-
-        if (filePath == _imagePreviewPath)
-        {
-            return;
-        }
-
-        _imagePreviewPath = filePath;
-        int version = ++_imagePreviewVersion;
-        SetImagePreview(null);
-
-        if (filePath != null)
-        {
-            _ = LoadImagePreviewAsync(version, filePath);
-        }
-    }
-
-    private async Task LoadImagePreviewAsync(int version, string filePath)
-    {
-        // ShareX 21 played animated GIFs in the preview, so show each frame in turn until another file is selected.
-        // Frames nobody can see aren't decoded while ShareX is in the tray or minimized.
-        if (AnimatedImagePreview.CanBeAnimated(filePath) && await AnimatedImagePreview.PlayAsync(filePath, MaxAnimatedImagePreviewSize,
-            () => version == _imagePreviewVersion && !_disposed,
-            SetImagePreview,
-            () => !IsVisible || WindowState == Avalonia.Controls.WindowState.Minimized))
-        {
-            return;
-        }
-
-        AvaloniaBitmap? bitmap = await Task.Run(() =>
-        {
-            try
-            {
-                using FileStream stream = File.Open(filePath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                return new AvaloniaBitmap(stream);
-            }
-            catch (Exception e)
-            {
-                DebugHelper.WriteException(e);
-                return null;
-            }
-        });
-
-        await Dispatcher.UIThread.InvokeAsync(() =>
-        {
-            if (version == _imagePreviewVersion && !_disposed)
-            {
-                SetImagePreview(bitmap);
-            }
-            else
-            {
-                bitmap?.Dispose();
-            }
-        });
-    }
-
-    private void SetImagePreview(AvaloniaBitmap? bitmap)
-    {
-        AvaloniaBitmap? previous = ImagePreview;
-        ImagePreview = bitmap;
-        OnPropertyChanged(nameof(ImagePreview));
-        previous?.Dispose();
-    }
-
-    // Keep the selection (and so the preview) when the preview itself is clicked, and open the image like the history window does.
-    private void OnImagePreviewPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        e.Handled = true;
-
-        if (ImagePreview != null && _imagePreviewPath != null && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
-        {
-            ShowImagesInViewer(_imagePreviewPath);
-        }
-    }
-
-    private void ShowImagesInViewer(string filePath)
-    {
-        string[] images = ThumbnailItems.Select(x => x.Task.Info?.FilePath)
-            .Where(x => !string.IsNullOrEmpty(x) && File.Exists(x) && FileHelpers.IsImageFile(x))
-            .Cast<string>().ToArray();
-        ImageViewerWindowIntegration.ShowImage(images, Math.Max(0, Array.IndexOf(images, filePath)), this);
-    }
-
-    private void OnImagePreviewResizerDragDelta(object? sender, VectorEventArgs e)
-    {
-        // The handle is on the pane's left or top edge, so dragging left or up grows it.
-        if (IsImagePreviewAtBottom)
-        {
-            ApplicationState.Settings.ImagePreviewHeight = Math.Clamp(ImagePreviewHeight - (int)Math.Round(e.Vector.Y), MinImagePreviewHeight, MaxImagePreviewHeight);
-        }
-        else
-        {
-            ApplicationState.Settings.ImagePreviewWidth = Math.Clamp(ImagePreviewWidth - (int)Math.Round(e.Vector.X), MinImagePreviewWidth, MaxImagePreviewWidth);
-        }
-
-        NotifyImagePreviewLayoutChanged();
-        e.Handled = true;
-    }
-
-    private void SwitchTaskViewMode()
-    {
-        ApplicationState.Settings.TaskViewMode = IsListView ? TaskViewMode.ThumbnailView : TaskViewMode.ListView;
-
-        foreach (ThumbnailItemViewModel item in ThumbnailItems)
-        {
-            item.RefreshSettings();
-        }
-
-        NotifyTaskViewModeChanged();
-        SettingManager.SaveApplicationConfigAsync();
-    }
-
-    private MainMenuEntry CreateSwitchTaskViewModeItem() => IsListView
-        ? Item(Strings.MainWindow_SwitchToThumbnailView, AppIcons.Grid, SwitchTaskViewMode)
-        : Item(Strings.MainWindow_SwitchToListView, AppIcons.ListView, SwitchTaskViewMode);
-
-    private string ClearTasksText => IsListView ? Strings.MainWindow_ClearTaskList : Strings.MainWindow_ClearThumbnailView;
-
-    private void OnTaskListColumnDragDelta(object? sender, VectorEventArgs e)
-    {
-        if (sender is Control { Tag: string tag } && int.TryParse(tag, out int column))
-        {
-            TaskListColumns.Resize(column, e.Vector.X);
-            e.Handled = true;
-        }
-    }
-
-    private void OnTaskListColumnDragCompleted(object? sender, VectorEventArgs e)
-    {
-        ApplicationState.Settings.TaskListViewColumnWidths = TaskListColumns.ToSettings();
-        e.Handled = true;
-    }
-
-    public void CloseFromHost()
-    {
-        if (_disposed)
-        {
-            return;
-        }
-
-        _allowClose = true;
-        Close();
-    }
-
-    private void BuildNavigation()
-    {
-        NavigationPanel.Children.Clear();
-
-        foreach (IReadOnlyList<MainNavigationSection> group in _navigationMenuBuilder.BuildNavigation())
-        {
-            MainNavigationSection[] sections = group.Where(x => x.IsVisible).ToArray();
-            if (sections.Length == 0)
-            {
-                continue;
-            }
-
-            if (NavigationPanel.Children.Count > 0)
-            {
-                NavigationPanel.Children.Add(new Separator { Margin = new Thickness(5, 2) });
-            }
-
-            foreach (MainNavigationSection section in sections)
-            {
-                Button button = new()
-                {
-                    Classes = { "nav-button" },
-                    Content = CreateNavigationContent(section),
-                    Tag = section
-                };
-                AutomationProperties.SetName(button, section.Header);
-                button.Click += OnNavigationClick;
-                NavigationPanel.Children.Add(button);
-            }
-        }
-    }
-
-    private void ConfigureWindowHeightFromNavigation()
-    {
-        Avalonia.Size availableSize = new(double.PositiveInfinity, double.PositiveInfinity);
-        NavigationPanel.Measure(availableSize);
-        TitleBar.Measure(availableSize);
-
-        double navigationHeight = Math.Ceiling(NavigationPanel.DesiredSize.Height);
-        double titleBarHeight = Math.Ceiling(TitleBar.DesiredSize.Height);
-        double frameHeight = WindowFrameThickness * 2;
-        double windowHeight = navigationHeight + titleBarHeight + frameHeight;
-
-        if (windowHeight <= 0 || double.IsNaN(windowHeight) || double.IsInfinity(windowHeight))
-        {
-            return;
-        }
-
-        MinHeight = windowHeight;
-
-        DrawingSize savedSize = ApplicationState.Settings.MainFormSize;
-        if (!ApplicationState.Settings.RememberMainFormSize || savedSize.IsEmpty)
-        {
-            Height = windowHeight;
-        }
-    }
-
-    internal static Control CreateNavigationContent(MainNavigationSection section)
-    {
-        Grid grid = new() { ColumnDefinitions = new ColumnDefinitions("20,*,Auto") };
-        grid.Children.Add(CreateAccentMenuIcon(section.Icon, 16));
-
-        TextBlock label = new()
-        {
-            Text = section.Header,
-            FontWeight = FontWeight.Normal,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            Classes = { "nav-label" }
-        };
-        Grid.SetColumn(label, 1);
-        grid.Children.Add(label);
-
-        if (section.CreateChildren != null || section.CreateCategories != null)
-        {
-            IconPresenter chevron = CreateAccentMenuIcon(AppIcons.ChevronRight, 14);
-            chevron.Margin = new Thickness(5, 0, 0, 0);
-            chevron.Opacity = 0.7;
-            Grid.SetColumn(chevron, 2);
-            grid.Children.Add(chevron);
-        }
-
-        return grid;
-    }
-
-    private void OnNavigationClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is not Button button || button.Tag is not MainNavigationSection section)
-        {
-            return;
-        }
-
-        if (section.Execute != null)
-        {
-            section.Execute();
-            return;
-        }
-
-        if (section.CreateCategories != null)
-        {
-            Flyout flyout = BuildGridMenu(section.CreateCategories());
-            TryOpenGridMenu(flyout, button);
-        }
-        else if (section.CreateChildren != null)
-        {
-            ContextMenu menu = BuildContextMenu(section.CreateChildren());
-            TryOpenContextMenu(menu, button, PlacementMode.RightEdgeAlignedTop);
-        }
-    }
-
-    private Flyout BuildGridMenu(IEnumerable<MainMenuCategory> categories)
-    {
-        Flyout flyout = new()
-        {
-            Placement = PlacementMode.RightEdgeAlignedTop
-        };
-        flyout.FlyoutPresenterClasses.Add("tool-grid-flyout");
-        flyout.Content = BuildGridMenuContent(categories, entry => ExecuteGridMenuEntry(flyout, entry));
-        return flyout;
-    }
-
-    private static Control BuildGridMenuContent(IEnumerable<MainMenuCategory> categories, Action<MainMenuEntry> execute)
-    {
-        IReadOnlyList<MainMenuCategory> categoryList = categories.ToArray();
-        Grid root = new()
-        {
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left
-        };
-
-        Button editButton = new()
-        {
-            Classes = { "tool-grid-edit-button" },
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Top
-        };
-        editButton.ZIndex = 1;
-        root.Children.Add(editButton);
-
-        StackPanel content = new()
-        {
-            Orientation = Avalonia.Layout.Orientation.Vertical,
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch
-        };
-        root.Children.Add(content);
-
-        bool isEditing = false;
-
-        void RebuildContent()
-        {
-            editButton.Content = CreateGridMenuEditButtonContent(isEditing);
-            PopulateGridMenuCategories(content, categoryList, isEditing, execute);
-        }
-
-        editButton.Click += (_, _) =>
-        {
-            isEditing = !isEditing;
-            RebuildContent();
-        };
-
-        RebuildContent();
-        return root;
-    }
-
-    internal static void PopulateGridMenuCategories(StackPanel content, IReadOnlyList<MainMenuCategory> categories,
-        bool isEditing, Action<MainMenuEntry> execute)
-    {
-        content.Children.Clear();
-
-        bool hasCategory = false;
-        foreach (MainMenuCategory category in categories)
-        {
-            IReadOnlyList<MainMenuEntry> entries = category.Entries
-                .Where(x => x.IsVisible && !x.IsSeparator && (isEditing || IsToolVisible(x)))
-                .ToArray();
-            if (entries.Count == 0)
-            {
-                continue;
-            }
-
-            if (hasCategory)
-            {
-                Border separator = new()
-                {
-                    Classes = { "tool-grid-category-separator" }
-                };
-                content.Children.Add(separator);
-            }
-
-            TextBlock categoryHeader = new()
-            {
-                Text = category.Header,
-                Classes = { "tool-grid-category-header" }
-            };
-            categoryHeader.Classes.Set("first", !hasCategory);
-            content.Children.Add(categoryHeader);
-
-            UniformGrid itemGrid = new()
-            {
-                Columns = 3,
-                HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch
-            };
-
-            foreach (MainMenuEntry entry in entries)
-            {
-                if (isEditing)
-                {
-                    bool isVisible = IsToolVisible(entry);
-                    ToggleSwitch visibilitySwitch = new()
-                    {
-                        IsChecked = isVisible,
-                        IsHitTestVisible = false,
-                        Focusable = false,
-                        VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-                    };
-                    visibilitySwitch.Classes.Add("tool-grid-visibility-switch");
-                    visibilitySwitch.Resources["ToggleSwitchPreContentMargin"] = new GridLength(0);
-                    visibilitySwitch.Resources["ToggleSwitchPostContentMargin"] = new GridLength(0);
-
-                    ToggleButton visibilityButton = new()
-                    {
-                        Classes = { "tool-grid-button", "tool-grid-visibility-button" },
-                        Content = CreateGridMenuVisibilityContent(entry, visibilitySwitch),
-                        IsChecked = isVisible
-                    };
-                    visibilityButton.Click += (_, _) =>
-                    {
-                        bool showTool = visibilityButton.IsChecked == true;
-                        visibilitySwitch.IsChecked = showTool;
-                        SetToolVisibility(entry, showTool);
-                    };
-                    itemGrid.Children.Add(visibilityButton);
-                }
-                else
-                {
-                    Button button = new()
-                    {
-                        Classes = { "tool-grid-button" },
-                        Content = CreateGridMenuItemContent(entry),
-                        IsEnabled = entry.IsEnabled
-                    };
-                    button.Click += (_, _) => execute(entry);
-                    ToolTip.SetTip(button, entry.ToolTip);
-                    ToolTip.SetShowOnDisabled(button, true);
-                    itemGrid.Children.Add(button);
-                }
-            }
-
-            content.Children.Add(itemGrid);
-            hasCategory = true;
-        }
-    }
-
-    private static Control CreateGridMenuEditButtonContent(bool isEditing)
-    {
-        StackPanel content = new()
-        {
-            Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Spacing = 6
-        };
-        content.Children.Add(CreateAccentMenuIcon(isEditing ? AppIcons.Check : AppIcons.Edit, 14));
-        content.Children.Add(new TextBlock
-        {
-            Text = isEditing ? Strings.MainMenuBuilder_FinishEditingTools : Strings.MainMenuBuilder_EditTools,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-        });
-        return content;
-    }
-
-    private static Control CreateGridMenuVisibilityContent(MainMenuEntry entry, ToggleSwitch visibilitySwitch)
-    {
-        StackPanel content = new()
-        {
-            Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Spacing = 2,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-        };
-        content.Children.Add(visibilitySwitch);
-        content.Children.Add(CreateGridMenuItemContent(entry));
-        return content;
-    }
-
-    private static bool IsToolVisible(MainMenuEntry entry)
-    {
-        if (string.IsNullOrEmpty(entry.Id))
-        {
-            return true;
-        }
-
-        List<string> hiddenTools = ApplicationState.Settings.HiddenTools ??= new List<string>();
-        return !hiddenTools.Any(x => string.Equals(x, entry.Id, StringComparison.Ordinal));
-    }
-
-    private static void SetToolVisibility(MainMenuEntry entry, bool isVisible)
-    {
-        if (string.IsNullOrEmpty(entry.Id))
-        {
-            return;
-        }
-
-        List<string> hiddenTools = ApplicationState.Settings.HiddenTools ??= new List<string>();
-        bool changed;
-
-        if (isVisible)
-        {
-            changed = hiddenTools.RemoveAll(x => string.Equals(x, entry.Id, StringComparison.Ordinal)) > 0;
-        }
-        else if (!hiddenTools.Any(x => string.Equals(x, entry.Id, StringComparison.Ordinal)))
-        {
-            hiddenTools.Add(entry.Id);
-            changed = true;
-        }
-        else
-        {
-            changed = false;
-        }
-
-        if (changed)
-        {
-            SettingManager.SaveApplicationConfigAsync();
-        }
-    }
-
-    private static Control CreateGridMenuItemContent(MainMenuEntry entry)
-    {
-        StackPanel content = new()
-        {
-            Orientation = Avalonia.Layout.Orientation.Horizontal,
-            Classes = { "tool-grid-item-content" }
-        };
-        IconPresenter icon = CreateAccentMenuIcon(entry.Icon, 16);
-        icon.VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center;
-        content.Children.Add(icon);
-
-        TextBlock label = new()
-        {
-            Text = entry.Header,
-            TextTrimming = TextTrimming.CharacterEllipsis,
-            MaxLines = 1,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-        };
-        content.Children.Add(label);
-
-        if (!string.IsNullOrEmpty(entry.BadgeText))
-        {
-            Border badge = new()
-            {
-                Classes = { "tool-grid-badge" },
-                Child = new TextBlock { Text = entry.BadgeText }
-            };
-            content.Children.Add(badge);
-        }
-
-        return content;
-    }
-
-    private void ExecuteGridMenuEntry(Flyout flyout, MainMenuEntry entry)
-    {
-        flyout.Hide();
-        QueueGridMenuEntry(entry);
-    }
-
-    private void ExecuteGridMenuEntry(ContextMenu menu, MainMenuEntry entry)
-    {
-        menu.Close();
-        QueueGridMenuEntry(entry);
-    }
-
-    private void QueueGridMenuEntry(MainMenuEntry entry)
-    {
-        if (entry.ExecuteAsync == null)
-        {
-            return;
-        }
-
-        Dispatcher.UIThread.Post(async () =>
-        {
-            try
-            {
-                await entry.ExecuteAsync();
-                RefreshMenus();
-            }
-            catch (Exception ex)
-            {
-                DebugHelper.WriteException(ex);
-            }
-        }, DispatcherPriority.Background);
-    }
-
-    private ContextMenu BuildContextMenu(IEnumerable<MainMenuEntry> entries)
-    {
-        ContextMenu menu = new();
-
-        foreach (Control item in BuildMenuControls(entries, menu))
-        {
-            menu.Items.Add(item);
-        }
-
-        return menu;
-    }
-
-    private bool TryOpenContextMenu(ContextMenu menu, Control placementTarget, PlacementMode placement)
-    {
-        if (_activeContextMenu != null || _activeGridMenu != null)
-        {
-            return false;
-        }
-
-        _activeContextMenu = menu;
-        menu.Placement = placement;
-        menu.Closed += OnActiveContextMenuClosed;
-
-        try
-        {
-            menu.Open(placementTarget);
-            return true;
-        }
-        catch
-        {
-            menu.Closed -= OnActiveContextMenuClosed;
-            _activeContextMenu = null;
-            throw;
-        }
-    }
-
-    private bool TryOpenGridMenu(Flyout flyout, Control placementTarget)
-    {
-        if (_activeContextMenu != null || _activeGridMenu != null)
-        {
-            return false;
-        }
-
-        _activeGridMenu = flyout;
-        flyout.Closed += (_, _) =>
-        {
-            if (ReferenceEquals(_activeGridMenu, flyout))
-            {
-                _activeGridMenu = null;
-            }
-        };
-
-        try
-        {
-            flyout.ShowAt(placementTarget);
-            return true;
-        }
-        catch
-        {
-            _activeGridMenu = null;
-            throw;
-        }
-    }
-
-    private void OnActiveContextMenuClosed(object? sender, RoutedEventArgs e)
-    {
-        if (sender is ContextMenu menu)
-        {
-            menu.Closed -= OnActiveContextMenuClosed;
-
-            if (ReferenceEquals(_activeContextMenu, menu))
-            {
-                _activeContextMenu = null;
-            }
-        }
-    }
-
-    private void CloseActiveContextMenu()
-    {
-        if (_activeGridMenu != null)
-        {
-            Flyout flyout = _activeGridMenu;
-            _activeGridMenu = null;
-            flyout.Hide();
-        }
-
-        if (_activeContextMenu == null)
-        {
-            return;
-        }
-
-        ContextMenu menu = _activeContextMenu;
-        _activeContextMenu = null;
-        menu.Closed -= OnActiveContextMenuClosed;
-        menu.Close();
-    }
-
-    private IEnumerable<Control> BuildMenuControls(IEnumerable<MainMenuEntry> entries, ContextMenu menu)
-    {
-        foreach (MainMenuEntry entry in entries.Where(x => x.IsVisible))
-        {
-            if (entry.IsSeparator)
-            {
-                Separator separator = new();
-                separator.Classes.Add("compact-menu-separator");
-                yield return separator;
-                continue;
-            }
-
-            MenuItem item = new()
-            {
-                Header = CreateMenuHeader(entry),
-                Tag = entry,
-                InputGesture = entry.InputGesture,
-                IsEnabled = entry.IsEnabled,
-                IsChecked = entry.IsChecked,
-                StaysOpenOnClick = entry.StaysOpenOnClick,
-                ToggleType = entry.ToggleType switch
-                {
-                    MainMenuToggleType.CheckBox => MenuItemToggleType.CheckBox,
-                    MainMenuToggleType.Radio => MenuItemToggleType.Radio,
-                    _ => MenuItemToggleType.None
-                }
-            };
-            item.Classes.Add("compact-menu-item");
-            ToolTip.SetTip(item, entry.ToolTip);
-            ToolTip.SetShowOnDisabled(item, true);
-            if (entry.BoldWhenChecked)
-            {
-                item.Classes.Add("bold-when-checked");
-            }
-
-            if (entry.BitmapIcon is { Length: > 0 })
-            {
-                item.Icon = CreateBitmapMenuIcon(entry.BitmapIcon, menu);
-            }
-            else if (!string.IsNullOrEmpty(entry.Icon))
-            {
-                item.Icon = CreateAccentMenuIcon(entry.Icon, 16);
-            }
-
-            if (entry.CreateCategories != null)
-            {
-                AddLazyGridSubmenu(item, entry.CreateCategories, menu);
-            }
-            else if (entry.CreateChildren != null)
-            {
-                AddLazySubmenu(item, entry.CreateChildren, menu);
-
-                if (entry.ExecuteAsync != null)
-                {
-                    item.AddHandler(PointerPressedEvent, (_, e) =>
-                    {
-                        PointerPoint point = e.GetCurrentPoint(item);
-                        if (point.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed &&
-                            new Rect(item.Bounds.Size).Contains(point.Position))
-                        {
-                            item.IsChecked = item.ToggleType switch
-                            {
-                                MenuItemToggleType.CheckBox => !item.IsChecked,
-                                MenuItemToggleType.Radio => true,
-                                _ => item.IsChecked
-                            };
-                            item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent, item));
-                        }
-                    }, RoutingStrategies.Tunnel, handledEventsToo: true);
-                }
-            }
-
-            if (entry.ExecuteAsync != null)
-            {
-                item.Click += (_, e) =>
-                {
-                    if (!ReferenceEquals(e.Source, item))
-                    {
-                        return;
-                    }
-
-                    if (!entry.StaysOpenOnClick)
-                    {
-                        // Modal WinForms dialogs and capture overlays cannot be opened while
-                        // the Avalonia popup is still processing its click event. Dismiss the
-                        // entire menu first, then run the command on the next dispatcher turn.
-                        menu.Close();
-                    }
-
-                    Dispatcher.UIThread.Post(async () =>
-                    {
-                        try
-                        {
-                            await entry.ExecuteAsync();
-                            if (entry.StaysOpenOnClick)
-                            {
-                                RefreshMenuHeaders(menu.Items);
-                            }
-                            else
-                            {
-                                RefreshMenus();
-                            }
-                        }
-                        catch (Exception ex)
-                        {
-                            DebugHelper.WriteException(ex);
-                        }
-                    }, DispatcherPriority.Background);
-                };
-            }
-
-            yield return item;
-        }
-    }
-
-    private void RefreshMenuHeaders(IEnumerable<object?> items)
-    {
-        foreach (MenuItem item in items.OfType<MenuItem>())
-        {
-            if (item.Tag is MainMenuEntry entry)
-            {
-                item.Header = CreateMenuHeader(entry);
-            }
-
-            RefreshMenuHeaders(item.Items);
-        }
-    }
-
-    private object CreateMenuHeader(MainMenuEntry entry)
-    {
-        string header = entry.Header;
-        string? accentText = entry.AccentText;
-        if (string.IsNullOrEmpty(accentText))
-        {
-            return header;
-        }
-
-        int accentIndex = header.IndexOf(accentText, StringComparison.CurrentCulture);
-        if (accentIndex < 0)
-        {
-            return header;
-        }
-
-        Run accentRun = new() { Text = accentText };
-        // The menu background is a theme surface, so this uses the surface accent color and follows theme and
-        // accent changes while the menu is open.
-        accentRun.Bind(Run.ForegroundProperty, this.GetResourceObservable("ShareX.Brush.Accent.Text"));
-        InlineCollection inlines = new();
-        inlines.Add(header[..accentIndex]);
-        inlines.Add(accentRun);
-        inlines.Add(header[(accentIndex + accentText.Length)..]);
-
-        return new TextBlock
-        {
-            Inlines = inlines,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-        };
-    }
-
-    private void AddLazyGridSubmenu(MenuItem item, Func<IReadOnlyList<MainMenuCategory>> createCategories, ContextMenu menu)
-    {
-        item.Resources["FlyoutThemeMaxWidth"] = double.PositiveInfinity;
-        // Menus are rebuilt every time they open, so reading the current value keeps this in step with compact mode.
-        item.Resources["MenuFlyoutPresenterThemePadding"] =
-            this.TryFindResource("ShareX.Density.ToolGrid.Padding", out object? padding) && padding is Thickness thickness
-                ? thickness
-                : new Thickness(10);
-        item.Resources["MenuFlyoutScrollerMargin"] = new Thickness(0);
-
-        // Keep the submenu indicator while deferring the grid construction until it is opened.
-        item.Items.Add(new MenuItem { IsVisible = false });
-
-        bool isPopulated = false;
-        item.SubmenuOpened += (_, e) =>
-        {
-            if (isPopulated || !ReferenceEquals(e.Source, item))
-            {
-                return;
-            }
-
-            item.Items.Clear();
-
-            MenuItem gridHost = new()
-            {
-                Header = BuildGridMenuContent(createCategories(), entry => ExecuteGridMenuEntry(menu, entry)),
-                Focusable = false,
-                StaysOpenOnClick = true
-            };
-            gridHost.Classes.Add("tool-grid-submenu-host");
-            item.Items.Add(gridHost);
-
-            isPopulated = true;
-        };
-    }
-
-    private void AddLazySubmenu(MenuItem item, Func<IReadOnlyList<MainMenuEntry>> createChildren, ContextMenu menu)
-    {
-        // Keep the submenu indicator without constructing every nested menu before
-        // the root context menu can be displayed.
-        item.Items.Add(new MenuItem { IsVisible = false });
-
-        bool isPopulated = false;
-        item.SubmenuOpened += (_, e) =>
-        {
-            if (isPopulated || !ReferenceEquals(e.Source, item))
-            {
-                return;
-            }
-
-            item.Items.Clear();
-
-            foreach (Control child in BuildMenuControls(createChildren(), menu))
-            {
-                item.Items.Add(child);
-            }
-
-            isPopulated = true;
-        };
-    }
-
-    internal static IconPresenter CreateAccentMenuIcon(string icon, double size)
-    {
-        IconPresenter presenter = new()
-        {
-            Icon = icon,
-            FontSize = size,
-            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Center,
-            VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center
-        };
-        presenter.Classes.Add("accent-menu-icon");
-        return presenter;
-    }
-
-    private static Image CreateBitmapMenuIcon(byte[] data, ContextMenu menu)
-    {
-        using MemoryStream stream = new(data, writable: false);
-        AvaloniaBitmap bitmap = new(stream);
-        menu.Closed += (_, _) => bitmap.Dispose();
-
-        return new Image
-        {
-            Source = bitmap,
-            Width = 16,
-            Height = 16,
-            Stretch = Stretch.Uniform
-        };
-    }
-
-    private void OnTaskAdded(WorkerTask task) => Dispatcher.UIThread.Post(() => AddTask(task));
-
-    private void AddTask(WorkerTask task)
-    {
-        if (ThumbnailItems.Any(x => ReferenceEquals(x.Task, task)))
-        {
-            return;
-        }
-
-        ThumbnailItemViewModel item = new(task);
-        ThumbnailItems.Insert(0, item);
-
-        NotifyTaskCollectionChanged();
-    }
-
-    private void OnTaskRemoved(WorkerTask task) => Dispatcher.UIThread.Post(() =>
-    {
-        ThumbnailItemViewModel? item = ThumbnailItems.FirstOrDefault(x => ReferenceEquals(x.Task, task));
-        if (item != null)
-        {
-            _selectionOrder.Remove(item);
-            if (ReferenceEquals(_selectionAnchor, item))
-            {
-                _selectionAnchor = null;
-            }
-
-            ThumbnailItems.Remove(item);
-            item.Dispose();
-            ScheduleImagePreviewUpdate();
-        }
-
-        NotifyTaskCollectionChanged();
-    });
-
-    private void OnTaskChanged(WorkerTask task) => Dispatcher.UIThread.Post(() =>
-    {
-        ThumbnailItemViewModel? item = ThumbnailItems.FirstOrDefault(x => ReferenceEquals(x.Task, task));
-        item?.Refresh();
-
-        // The selected task's image may only now exist on disk.
-        if (item?.IsSelected == true)
-        {
-            ScheduleImagePreviewUpdate();
-        }
-    });
-
-    private void OnTaskImageReady(WorkerTask task, DrawingBitmap image)
-    {
-        if (image == null)
-        {
-            return;
-        }
-
-        DrawingBitmap imageCopy;
-
-        try
-        {
-            // WorkerTask owns and disposes the ImageReady bitmap as soon as the event returns.
-            // Give the asynchronous Avalonia decoder its own image to avoid sharing mutable bitmap pixels.
-            imageCopy = (DrawingBitmap)image.Copy();
-        }
-        catch (Exception e)
-        {
-            DebugHelper.WriteException(e);
-            return;
-        }
-
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (_disposed)
-            {
-                imageCopy.Dispose();
-                return;
-            }
-
-            ThumbnailItemViewModel? item = ThumbnailItems.FirstOrDefault(x => ReferenceEquals(x.Task, task));
-
-            if (item != null)
-            {
-                item.RefreshFromOwnedImage(imageCopy);
-            }
-            else
-            {
-                imageCopy.Dispose();
-            }
-        });
-    }
-
-    private void OnTaskCollectionChanged() => Dispatcher.UIThread.Post(NotifyTaskCollectionChanged);
-
-    private void OnThemeChanged(object? sender, Avalonia.Styling.ThemeVariant theme) =>
-        Dispatcher.UIThread.Post(() =>
-        {
-            RequestedThemeVariant = theme;
-            OnPropertyChanged(nameof(IsDarkTheme));
-            OnPropertyChanged(nameof(ThemeToggleText));
-        });
-
-    private void OnSpacingChanged(object? sender, EventArgs e) =>
-        Dispatcher.UIThread.Post(() =>
-        {
-            // The sidebar spacing changed, so the window's minimum height (and its height, when it
-            // was sized to fit the sidebar) has to follow it.
-            bool fitsNavigation = Math.Abs(Height - MinHeight) < 1;
-            ConfigureWindowHeightFromNavigation();
-
-            if (fitsNavigation)
-            {
-                Height = MinHeight;
-            }
-        }, DispatcherPriority.Background);
-
-    private void NotifyTaskCollectionChanged()
-    {
-        OnPropertyChanged(nameof(IsEmpty));
-        ScheduleImagePreviewUpdate();
-    }
-
-    private void RefreshHotkeyTips()
-    {
-        HotkeyTips.Clear();
-
-        if (ApplicationState.HotkeysConfigOrNull?.Hotkeys == null)
-        {
-            return;
-        }
-
-        foreach (HotkeySettings hotkey in ApplicationState.HotkeysConfig.Hotkeys.Where(x => x.HotkeyInfo.IsValidHotkey))
-        {
-            HotkeyTips.Add(new HotkeyTipViewModel(hotkey));
-        }
-    }
-
-    private IReadOnlyList<ThumbnailItemViewModel> GetSelectedItems()
-    {
-        _selectionOrder.RemoveAll(item => !item.IsSelected || !ThumbnailItems.Contains(item));
-
-        // Keep the list resilient if selection state is ever changed outside the
-        // pointer handlers. Such items have no interaction order, so append them.
-        foreach (ThumbnailItemViewModel item in ThumbnailItems.Where(item => item.IsSelected && !_selectionOrder.Contains(item)))
-        {
-            _selectionOrder.Add(item);
-        }
-
-        return _selectionOrder.ToArray();
-    }
-
-    private void SetSelected(ThumbnailItemViewModel item, bool selected)
-    {
-        item.IsSelected = selected;
-
-        if (selected)
-        {
-            if (!_selectionOrder.Contains(item))
-            {
-                _selectionOrder.Add(item);
-            }
-        }
-        else
-        {
-            _selectionOrder.Remove(item);
-        }
-
-        ScheduleImagePreviewUpdate();
-    }
-
-    private void ClearSelection()
-    {
-        foreach (ThumbnailItemViewModel item in ThumbnailItems)
-        {
-            item.IsSelected = false;
-        }
-
-        _selectionOrder.Clear();
-        ScheduleImagePreviewUpdate();
-    }
-
-    private void SelectOnly(ThumbnailItemViewModel selected)
-    {
-        ClearSelection();
-        SetSelected(selected, true);
-        _selectionAnchor = selected;
-    }
-
-    private void OnThumbnailPreviewPointerEntered(object? sender, PointerEventArgs e)
-    {
-        if (sender is Control { DataContext: ThumbnailItemViewModel item })
-        {
-            _hoverAnimationItem?.StopHoverAnimation();
-            _hoverAnimationItem = item;
+            _hoverItem?.StopHoverAnimation();
+            _hoverItem = item;
             item.StartHoverAnimation();
         }
     }
 
-    private void OnThumbnailPreviewPointerExited(object? sender, PointerEventArgs e)
+    private void OnCardPointerExited(object? sender, PointerEventArgs e)
     {
-        if (sender is Control { DataContext: ThumbnailItemViewModel item })
+        if (sender is Control { DataContext: CaptureLibraryItem item })
         {
             item.StopHoverAnimation();
-
-            if (ReferenceEquals(_hoverAnimationItem, item))
-            {
-                _hoverAnimationItem = null;
-            }
+            if (ReferenceEquals(_hoverItem, item)) _hoverItem = null;
         }
     }
 
-    // A card scrolled out of view or moved to another row is removed without a pointer exit, so stop its animation here.
-    private void OnThumbnailPreviewDetached(object? sender, VisualTreeAttachmentEventArgs e)
+    // Invoke from UI Automation, Enter or Space selects only the card. A pointer press already set the selection.
+    private void OnCardClick(object? sender, RoutedEventArgs e)
     {
-        object? dataContext = (sender as Control)?.DataContext;
-
-        if (_hoverAnimationItem != null && (dataContext == null || ReferenceEquals(dataContext, _hoverAnimationItem)))
+        if (sender is Control { DataContext: CaptureLibraryItem item } && !ReferenceEquals(_pointerSelectedItem, item))
         {
-            _hoverAnimationItem.StopHoverAnimation();
-            _hoverAnimationItem = null;
+            Select(item);
         }
     }
 
-    private void OnThumbnailPointerPressed(object? sender, PointerPressedEventArgs e)
+    private void OnCardSelectionRequested(object? sender, CaptureCardSelectionEventArgs e)
     {
-        if (sender is not Control control || control.DataContext is not ThumbnailItemViewModel item)
+        if (e.Source is not Control { DataContext: CaptureLibraryItem item }) return;
+
+        switch (e.Kind)
+        {
+            case CaptureCardSelectionKind.Select: Select(item); break;
+            case CaptureCardSelectionKind.Add: _library.AddToSelection(item); break;
+            case CaptureCardSelectionKind.Remove: _library.RemoveFromSelection(item); break;
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnLibrarySelectionChanged() => UpdatePreview();
+
+    private static CaptureLibraryItem? GetItem(object? source) =>
+        (source as Visual)?.FindAncestorOfType<Button>(includeSelf: true)?.DataContext as CaptureLibraryItem;
+
+    private void OnRowsPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if ((e.Source as Visual)?.FindAncestorOfType<ScrollBar>(includeSelf: true) != null)
         {
             return;
         }
 
-        PointerPoint point = e.GetCurrentPoint(control);
-        int index = ThumbnailItems.IndexOf(item);
+        CaptureLibraryItem? item = GetItem(e.Source);
+        PointerPoint point = e.GetCurrentPoint(CaptureRows);
 
         if (point.Properties.PointerUpdateKind == PointerUpdateKind.RightButtonPressed)
         {
-            CloseActiveContextMenu();
-            ThumbnailPanel.Focus(NavigationMethod.Pointer, e.KeyModifiers);
-
-            if (!item.IsSelected)
-            {
-                SelectOnly(item);
-            }
-
-            e.Handled = true;
+            _menuPresenter.CloseActiveContextMenu();
+            // A right click on a selected card keeps the selection, so the menu acts on every selected card.
+            if (item != null && !item.IsSelected) Select(item);
             return;
         }
 
@@ -1668,97 +536,78 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             return;
         }
 
-        ThumbnailPanel.Focus(NavigationMethod.Pointer, e.KeyModifiers);
+        ResetDrag();
+        _pointerSelectedItem = item;
 
-        bool isControlPressed = e.KeyModifiers.HasFlag(KeyModifiers.Control);
-        bool isShiftPressed = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-        _suppressThumbnailClickAction = isControlPressed || isShiftPressed;
+        bool control = GetShortcutModifiers(e.KeyModifiers).HasFlag(KeyModifiers.Control);
+        bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
 
-        int anchorIndex = _selectionAnchor == null ? -1 : ThumbnailItems.IndexOf(_selectionAnchor);
-
-        if (isShiftPressed && anchorIndex >= 0)
+        if (item == null)
         {
-            if (!isControlPressed)
-            {
-                ClearSelection();
-            }
-
-            int direction = index >= anchorIndex ? 1 : -1;
-            for (int i = anchorIndex; ; i += direction)
-            {
-                SetSelected(ThumbnailItems[i], true);
-                if (i == index) break;
-            }
-        }
-        else if (isControlPressed)
-        {
-            SetSelected(item, !item.IsSelected);
-            _selectionAnchor = item;
-        }
-        else
-        {
-            SelectOnly(item);
+            Select(null);
+            return;
         }
 
-        PrepareThumbnailDrag(control, item, e);
-        e.Handled = true;
+        if (shift)
+        {
+            _library.SelectRange(item, additive: control);
+            return;
+        }
+
+        if (control)
+        {
+            _library.Toggle(item);
+            return;
+        }
+
+        Select(item);
+
+        if (e.ClickCount == 2)
+        {
+            Dispatcher.UIThread.Post(() => RunDefaultAction(item));
+            return;
+        }
+
+        _dragTrigger = e;
+        _dragItem = item;
+        _dragStart = point.Position;
     }
 
-    private void PrepareThumbnailDrag(Control control, ThumbnailItemViewModel item, PointerPressedEventArgs e)
+    private async void OnRowsPointerMoved(object? sender, PointerEventArgs e)
     {
-        ResetThumbnailDrag();
-
-        string? filePath = item.Task.Info?.FilePath;
-        if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
+        if (_dragTrigger == null || _dragItem == null || _dragStarted ||
+            !e.GetCurrentPoint(CaptureRows).Properties.IsLeftButtonPressed)
         {
             return;
         }
 
-        _thumbnailDragTrigger = e;
-        _thumbnailDragFileTask = StorageProvider.TryGetFileFromPathAsync(filePath);
-        _thumbnailDragSource = item;
-        _thumbnailDragPointer = e.Pointer;
-        _thumbnailDragStart = e.GetPosition(control);
-        e.Pointer.Capture(control);
-    }
-
-    private async void OnThumbnailPointerMoved(object? sender, PointerEventArgs e)
-    {
-        if (sender is not Control control ||
-            _thumbnailDragTrigger == null ||
-            _thumbnailDragFileTask == null ||
-            _thumbnailDragStarted ||
-            !e.GetCurrentPoint(control).Properties.IsLeftButtonPressed)
-        {
-            return;
-        }
-
-        Point position = e.GetPosition(control);
+        Point position = e.GetPosition(CaptureRows);
         Size dragSize = Application.Current?.PlatformSettings?.GetTapSize(PointerType.Mouse) ?? new Size(4, 4);
-        if (Math.Abs(position.X - _thumbnailDragStart.X) < dragSize.Width / 2d &&
-            Math.Abs(position.Y - _thumbnailDragStart.Y) < dragSize.Height / 2d)
+        if (Math.Abs(position.X - _dragStart.X) < dragSize.Width / 2d &&
+            Math.Abs(position.Y - _dragStart.Y) < dragSize.Height / 2d)
         {
             return;
         }
 
-        _thumbnailDragStarted = true;
-        int version = _thumbnailDragVersion;
-        PointerPressedEventArgs trigger = _thumbnailDragTrigger;
-        Task<IStorageFile?> fileTask = _thumbnailDragFileTask;
-        _thumbnailDragPointer = null;
+        if (!TryGetExistingFile(_dragItem, out string filePath))
+        {
+            ResetDrag();
+            return;
+        }
+
+        _dragStarted = true;
+        PointerPressedEventArgs trigger = _dragTrigger;
         e.Pointer.Capture(null);
 
         try
         {
-            IStorageFile? file = await fileTask;
-            if (file == null || version != _thumbnailDragVersion)
+            IStorageFile? file = await StorageProvider.TryGetFileFromPathAsync(filePath);
+            if (file != null)
             {
-                return;
+                DataTransfer data = new();
+                data.Add(DataTransferItem.CreateFile(file));
+                await DragDrop.DoDragDropAsync(trigger, data, DragDropEffects.Copy);
             }
-
-            DataTransfer data = new();
-            data.Add(DataTransferItem.CreateFile(file));
-            await DragDrop.DoDragDropAsync(trigger, data, DragDropEffects.Copy);
         }
         catch (Exception ex)
         {
@@ -1766,308 +615,513 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
         finally
         {
-            ResetThumbnailDrag();
+            ResetDrag();
         }
     }
 
-    private void OnThumbnailPointerReleased(object? sender, PointerReleasedEventArgs e) =>
-        HandleTaskPointerReleased(sender, e, allowClickAction: true);
-
-    // List rows select on click and open on double-click, like the ShareX 21 task list.
-    private void OnTaskRowPointerReleased(object? sender, PointerReleasedEventArgs e) =>
-        HandleTaskPointerReleased(sender, e, allowClickAction: false);
-
-    private void OnTaskRowDoubleTapped(object? sender, TappedEventArgs e)
+    private void OnRowsPointerReleased(object? sender, PointerReleasedEventArgs e)
     {
-        if (sender is Control { DataContext: ThumbnailItemViewModel item } && !_suppressThumbnailClickAction)
+        PointerUpdateKind kind = e.GetCurrentPoint(CaptureRows).Properties.PointerUpdateKind;
+
+        // The card raises the click after this handler, so the pointer selection is forgotten after the click.
+        Dispatcher.UIThread.Post(() => _pointerSelectedItem = null);
+
+        if (kind == PointerUpdateKind.LeftButtonReleased && !_dragStarted)
         {
-            _uploadInfoManager.UpdateSelectedItems([item.Task]);
-            _uploadInfoManager.TryOpen();
+            ResetDrag();
+        }
+        else if (kind == PointerUpdateKind.RightButtonReleased && GetItem(e.Source) is { } item &&
+            (e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is Button card)
+        {
+            _menuPresenter.TryOpenContextMenu(_menuPresenter.BuildContextMenu(BuildItemMenu(GetMenuItems(item))), card, PlacementMode.Pointer);
             e.Handled = true;
         }
     }
 
-    private void HandleTaskPointerReleased(object? sender, PointerReleasedEventArgs e, bool allowClickAction)
+    // The menu of a selected card acts on every selected card. The menu of another card acts on that card.
+    private IReadOnlyList<CaptureLibraryItem> GetMenuItems(CaptureLibraryItem item) =>
+        item.IsSelected ? _library.SelectedItems : [item];
+
+    private void ResetDrag()
     {
-        if (sender is not Control control || control.DataContext is not ThumbnailItemViewModel item)
+        _dragTrigger = null;
+        _dragItem = null;
+        _dragStarted = false;
+        SetCombineTarget(null);
+    }
+
+    // Shortcuts are written with Ctrl. The platform's command key (Command on macOS) takes the place of Ctrl, as in the menus.
+    private static KeyModifiers GetShortcutModifiers(KeyModifiers modifiers)
+    {
+        KeyModifiers command = Application.Current?.PlatformSettings?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control;
+        if (command == KeyModifiers.Control) return modifiers;
+
+        KeyModifiers result = modifiers & ~(command | KeyModifiers.Control);
+        if (modifiers.HasFlag(command)) result |= KeyModifiers.Control;
+        if (modifiers.HasFlag(KeyModifiers.Control)) result |= command;
+        return result;
+    }
+
+    private void OnRowsKeyDown(object? sender, KeyEventArgs e)
+    {
+        IReadOnlyList<CaptureLibraryItem> selected = _library.SelectedItems;
+        int count = _library.Items.Count;
+        KeyModifiers modifiers = GetShortcutModifiers(e.KeyModifiers);
+        bool shift = modifiers == KeyModifiers.Shift;
+
+        if (count > 0 && e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End &&
+            modifiers is KeyModifiers.None or KeyModifiers.Shift)
+        {
+            // Arrow keys move from the card that has the keyboard focus.
+            CaptureLibraryItem? current = GetItem(FocusManager?.GetFocusedElement()) ?? _library.CurrentItem;
+            int index = current == null ? -1 : _library.Gallery.IndexOf(current);
+            int columns = _library.Gallery.Columns;
+            int next = e.Key switch
+            {
+                Key.Left => index - 1,
+                Key.Right => index + 1,
+                Key.Up => index - columns,
+                Key.Down => index + columns,
+                Key.Home => 0,
+                _ => count - 1
+            };
+            CaptureLibraryItem target = _library.Items[Math.Clamp(index < 0 ? 0 : next, 0, count - 1)];
+
+            if (shift) _library.SelectRange(target, additive: false);
+            else Select(target);
+
+            FocusCard(target);
+        }
+        else if (count > 0 && e.Key == Key.A && modifiers == KeyModifiers.Control)
+        {
+            _library.SelectAll();
+        }
+        else if (selected.Count == 0 || !RunShortcut(selected, e.Key, modifiers)) return;
+
+        e.Handled = true;
+    }
+
+    // Shortcuts for one card act on that card. Delete, copy and show in folder also act on several cards.
+    private bool RunShortcut(IReadOnlyList<CaptureLibraryItem> items, Key key, KeyModifiers modifiers)
+    {
+        CaptureLibraryItem item = items[0];
+        bool single = items.Count == 1;
+
+        switch (key, modifiers)
+        {
+            case (Key.Enter, KeyModifiers.None) when single: RunDefaultAction(item); break;
+            case (Key.Enter, KeyModifiers.Control) when single: Actions(items).OpenFile(); break;
+            case (Key.Enter, KeyModifiers.Shift): Actions(items).OpenFolder(); break;
+            case (Key.C, KeyModifiers.Control): Actions(items).CopyImageOrFile(); break;
+            case (Key.C, KeyModifiers.Control | KeyModifiers.Shift): Actions(items).CopyFilePath(); break;
+            case (Key.C, KeyModifiers.Shift): Actions(items).CopyFile(); break;
+            case (Key.C, KeyModifiers.Alt) when single: Actions(items).CopyImage(); break;
+            case (Key.E, KeyModifiers.Control) when single: Actions(items).EditImage(); break;
+            case (Key.U, KeyModifiers.Control) when single: ShareItem(item); break;
+            case (Key.D, KeyModifiers.Control) when single: Actions(items).Download(); break;
+            case (Key.P, KeyModifiers.Control) when single: Actions(items).PinToScreen(); break;
+            case (Key.Delete, KeyModifiers.None or KeyModifiers.Shift): DeleteItems(items); break;
+            default: return false;
+        }
+
+        return true;
+    }
+
+    // Tab moves focus onto a card, so the focused card becomes the selected capture and screen readers announce the file name.
+    // Focus on a card that is already selected keeps the selection, and a pointer press sets the selection itself. UI Automation
+    // moves the focus to a card before the card's selection pattern runs, so focus from code must not change the selection.
+    private void OnRowsGotFocus(object? sender, FocusChangedEventArgs e)
+    {
+        if (e.NavigationMethod == NavigationMethod.Tab && GetItem(e.Source) is { IsSelected: false } item)
+        {
+            Select(item);
+        }
+    }
+
+    // The menu key and Shift+F10 open the menu of the focused card.
+    private void OnRowsContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if (GetItem(e.Source) is { } item && (e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is Button card &&
+            !e.TryGetPosition(card, out _))
+        {
+            if (!item.IsSelected) Select(item);
+            _menuPresenter.TryOpenContextMenu(_menuPresenter.BuildContextMenu(BuildItemMenu(GetMenuItems(item))), card,
+                PlacementMode.BottomEdgeAlignedLeft);
+            e.Handled = true;
+        }
+    }
+
+    private void FocusCard(CaptureLibraryItem item)
+    {
+        int index = _library.Gallery.IndexOf(item);
+        CaptureRows.ScrollIntoView(index / _library.Gallery.Columns);
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            CaptureRows.GetVisualDescendants().OfType<Button>()
+                .FirstOrDefault(x => ReferenceEquals(x.DataContext, item))?
+                .Focus(NavigationMethod.Directional);
+        }, DispatcherPriority.Loaded);
+    }
+
+    private void Select(CaptureLibraryItem? item) => _library.SelectOnly(item);
+
+    #endregion Library
+
+    #region Preview and actions
+
+    /// <summary>
+    /// Shows the preview of one selected card, or the summary of several selected cards. The preview of the same card loads
+    /// the image again only when <paramref name="reload"/> is true, for example after the file changed.
+    /// </summary>
+    private void UpdatePreview(bool reload = false)
+    {
+        IReadOnlyList<CaptureLibraryItem> selected = _library.SelectedItems;
+        CaptureLibraryItem? item = selected.Count == 1 ? selected[0] : null;
+
+        PreviewHint.IsVisible = selected.Count == 0;
+        PreviewPanel.IsVisible = selected.Count > 0;
+
+        if (item != null && ReferenceEquals(item, _previewItem) && !reload)
+        {
+            UpdatePreviewText(item);
+            UpdatePreviewActions();
+            return;
+        }
+
+        // Task progress updates the library often. The summary of the same idle cards does not read the files again.
+        if (selected.Count > 1 && _summaryItems != null && !reload && selected.SequenceEqual(_summaryItems) && !selected.Any(x => x.IsTask))
         {
             return;
         }
 
-        PointerUpdateKind pointerUpdateKind = e.GetCurrentPoint(control).Properties.PointerUpdateKind;
+        _previewItem = item;
+        _summaryItems = selected.Count > 1 ? selected : null;
+        // A new version stops the animated image of the previous preview.
+        int version = ++_previewVersion;
+        _previewCancellation?.Cancel();
+        _previewCancellation = null;
+        SetPreviewBitmap(null);
+        PreviewDimensionsLabel.IsVisible = false;
+        PreviewDimensions.IsVisible = false;
+        UpdatePreviewActions();
 
-        if (pointerUpdateKind == PointerUpdateKind.LeftButtonReleased)
+        if (selected.Count > 1)
         {
-            bool wasDragging = _thumbnailDragStarted;
-            ResetThumbnailDrag();
+            UpdateSelectionSummary(selected, version);
+            return;
+        }
 
-            if (allowClickAction &&
-                !wasDragging &&
-                !_suppressThumbnailClickAction &&
-                ApplicationState.Settings.ThumbnailClickAction != ThumbnailViewClickAction.Select)
+        if (item == null) return;
+
+        PreviewPlaceholder.Icon = item.PlaceholderIcon;
+        UpdatePreviewText(item);
+
+        if (TryGetExistingFile(item, out string filePath))
+        {
+            CancellationTokenSource cancellation = new();
+            _previewCancellation = cancellation;
+            _ = LoadPreviewAsync(item, filePath, version, cancellation.Token);
+        }
+    }
+
+    private void UpdateSelectionSummary(IReadOnlyList<CaptureLibraryItem> selected, int version)
+    {
+        PreviewPlaceholder.Icon = AppIcons.Images;
+        PreviewName.Text = string.Format(Strings.MainWindow_CapturesSelected, selected.Count);
+        PreviewStatus.IsVisible = false;
+        PreviewDateLabel.IsVisible = PreviewDate.IsVisible = false;
+        PreviewFolderLabel.IsVisible = PreviewFolder.IsVisible = false;
+        PreviewSize.Text = string.Empty;
+        PreviewSizeLabel.IsVisible = PreviewSize.IsVisible = false;
+
+        string[] paths = selected.Select(x => x.FilePath).Where(x => !string.IsNullOrEmpty(x)).Cast<string>().ToArray();
+        bool binaryUnits = ApplicationState.Settings.BinaryUnits;
+        CancellationTokenSource cancellation = new();
+        _previewCancellation = cancellation;
+        CancellationToken token = cancellation.Token;
+
+        _ = Task.Run(() =>
+        {
+            long totalSize = 0;
+            foreach (string path in paths)
             {
-                ExecuteThumbnailClick(item, ApplicationState.Settings.ThumbnailClickAction);
+                if (token.IsCancellationRequested) return;
+                if (File.Exists(path))
+                {
+                    totalSize += Math.Max(0, FileHelpers.GetFileSize(path));
+                }
             }
 
-            e.Handled = true;
-            return;
-        }
+            if (token.IsCancellationRequested) return;
+            string sizeText = totalSize.ToSizeString(binaryUnits);
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (_disposed || version != _previewVersion || token.IsCancellationRequested) return;
+                PreviewSize.Text = sizeText;
+                PreviewSizeLabel.IsVisible = PreviewSize.IsVisible = true;
+            });
+        }, token);
+    }
 
-        if (pointerUpdateKind != PointerUpdateKind.RightButtonReleased)
+    private void UpdatePreviewText(CaptureLibraryItem item)
+    {
+        string? filePath = item.FilePath;
+        bool fileExists = TryGetExistingFile(item, out _);
+
+        PreviewName.Text = item.FileName;
+        PreviewStatus.Text = item.Subtitle;
+        PreviewStatus.IsVisible = item.IsTask;
+        PreviewDate.Text = item.DateTime == DateTime.MinValue ? string.Empty : item.DateTime.ToString("G");
+        PreviewDateLabel.IsVisible = PreviewDate.IsVisible = true;
+        PreviewFolder.Text = string.IsNullOrEmpty(filePath) ? string.Empty : Path.GetDirectoryName(filePath);
+        PreviewFolderLabel.IsVisible = PreviewFolder.IsVisible = true;
+        PreviewSize.Text = fileExists ? FileHelpers.GetFileSizeReadable(filePath!, ApplicationState.Settings.BinaryUnits) : string.Empty;
+        PreviewSizeLabel.IsVisible = PreviewSize.IsVisible = !string.IsNullOrEmpty(PreviewSize.Text);
+    }
+
+    private static bool HasErrors(CaptureLibraryItem? item) =>
+        item?.Task?.Status == TaskStatus.Failed && item.Task.Info?.Result?.IsError == true;
+
+    private void OnShowErrorsClick(object? sender, RoutedEventArgs e) => _previewItem?.Task?.ShowErrorWindow();
+
+    private void UpdatePreviewActions()
+    {
+        IReadOnlyList<CaptureLibraryItem> selected = _library.SelectedItems;
+        CaptureLibraryItem? item = selected.Count == 1 ? selected[0] : null;
+        bool single = item != null;
+        bool anyFile = selected.Any(x => TryGetExistingFile(x, out _));
+        bool anyWorking = selected.Any(x => x.Task?.IsWorking == true);
+        bool fileExists = item != null && TryGetExistingFile(item, out _);
+
+        // A failed upload shows the way to the error details first, so the abnormal state is obvious.
+        ShowErrorsButton.IsVisible = single && HasErrors(item);
+        EditButton.IsVisible = fileExists && item!.IsImage && !anyWorking;
+        OpenButton.IsVisible = single;
+        OpenButton.IsEnabled = fileExists;
+        CopyButton.IsEnabled = anyFile;
+        CopyFilePathButton.IsEnabled = selected.Any(x => !string.IsNullOrEmpty(x.FilePath));
+        ShowInFolderButton.IsEnabled = selected.Count > 0 && TryGetExistingFile(selected[0], out _);
+        ShareButton.IsVisible = fileExists && !anyWorking && CanShare(item!.FilePath!);
+        CombineButton.IsVisible = !anyWorking && selected.Where(x => x.IsImage && TryGetExistingFile(x, out _)).Skip(1).Any();
+        DeleteButton.IsEnabled = anyFile && !anyWorking;
+    }
+
+    private async Task LoadPreviewAsync(CaptureLibraryItem item, string filePath, int version, CancellationToken token)
+    {
+        try
+        {
+            // Animated images play frame by frame until another capture is selected.
+            if (AnimatedImagePreview.CanBeAnimated(filePath) && await AnimatedImagePreview.PlayAsync(filePath, Math.Max(PreviewWidth, PreviewHeight),
+                () => version == _previewVersion && !_disposed,
+                SetPreviewBitmap,
+                () => !IsVisible || WindowState == Avalonia.Controls.WindowState.Minimized))
+            {
+                return;
+            }
+
+            AvaloniaBitmap? bitmap = await _library.Gallery.Loader.LoadAsync(filePath, PreviewWidth, PreviewHeight, token);
+            if (token.IsCancellationRequested || !ReferenceEquals(_previewItem, item))
+            {
+                bitmap?.Dispose();
+                return;
+            }
+
+            SetPreviewBitmap(bitmap);
+
+            if (item.IsImage)
+            {
+                DrawingSize size = await Task.Run(() => SkiaImageHelpers.GetImageFileDimensions(filePath), token);
+                if (!token.IsCancellationRequested && !size.IsEmpty)
+                {
+                    PreviewDimensions.Text = $"{size.Width} × {size.Height}";
+                    PreviewDimensionsLabel.IsVisible = PreviewDimensions.IsVisible = true;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // A new selection cancels the preview of the previous selection.
+        }
+        catch (Exception e)
+        {
+            DebugHelper.WriteException(e);
+        }
+    }
+
+    private void SetPreviewBitmap(AvaloniaBitmap? bitmap)
+    {
+        AvaloniaBitmap? previous = _previewBitmap;
+        _previewBitmap = bitmap;
+        PreviewImage.Source = bitmap;
+        PreviewPlaceholder.IsVisible = bitmap == null;
+        previous?.Dispose();
+    }
+
+    // A click on the preview opens the image viewer, which steps through the images of the library.
+    private void OnPreviewImagePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (_previewItem is not { IsImage: true } item || PreviewImage.Source == null || !TryGetExistingFile(item, out string filePath) ||
+            !e.GetCurrentPoint(PreviewImage).Properties.IsLeftButtonPressed)
         {
             return;
         }
 
-        ContextMenu contextMenu = BuildTaskContextMenu();
-        TryOpenContextMenu(contextMenu, control, PlacementMode.Pointer);
+        string[] images = _library.Items.Select(x => x.FilePath)
+            .Where(x => !string.IsNullOrEmpty(x) && FileHelpers.IsImageFile(x) && File.Exists(x))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Cast<string>().ToArray();
+        ImageViewerWindowIntegration.ShowImage(images, Math.Max(0, Array.IndexOf(images, filePath)), this);
         e.Handled = true;
     }
 
-    private void OnThumbnailPointerCaptureLost(object? sender, PointerCaptureLostEventArgs e)
+    private static bool TryGetExistingFile(CaptureLibraryItem item, out string filePath)
     {
-        if (!_thumbnailDragStarted)
-        {
-            ResetThumbnailDrag();
-        }
+        filePath = item.FilePath ?? string.Empty;
+        return filePath.Length > 0 && File.Exists(filePath);
     }
 
-    private void ResetThumbnailDrag()
+    private static bool CanShare(string filePath)
     {
-        _thumbnailDragVersion++;
-        _thumbnailDragTrigger = null;
-        _thumbnailDragFileTask = null;
-        _thumbnailDragStarted = false;
-        _thumbnailDragSource = null;
-        ClearThumbnailCombineTarget();
-
-        IPointer? pointer = _thumbnailDragPointer;
-        _thumbnailDragPointer = null;
-        pointer?.Capture(null);
+        TaskSettings taskSettings = ApplicationState.DefaultTaskSettings;
+        return TaskHelpers.IsShareAvailable(taskSettings.GetFileDestinationByDataType(TaskHelpers.FindDataType(filePath, taskSettings)));
     }
 
-    private void OnThumbnailTitlePointerPressed(object? sender, PointerPressedEventArgs e)
+    /// <summary>
+    /// The menu of one card, or of several selected cards. Several cards show only the actions that act on every card.
+    /// </summary>
+    private IReadOnlyList<MainMenuEntry> BuildItemMenu(IReadOnlyList<CaptureLibraryItem> items)
     {
-        if (sender is Control control &&
-            e.GetCurrentPoint(control).Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed)
-        {
-            e.Handled = true;
-        }
-    }
+        CaptureLibraryItem item = items[0];
+        UploadInfoStatus[] statuses = items.Select(x => new UploadInfoStatus(x.GetInfo())).ToArray();
+        UploadInfoStatus status = statuses[0];
+        string filePath = status.Info.FilePath ?? string.Empty;
+        bool single = items.Count == 1;
+        WorkerTask? task = single ? item.Task : null;
+        bool isWorking = items.Any(x => x.Task?.IsWorking == true);
+        bool isImage = single && status.IsImageFile && !isWorking;
+        bool anyImage = !isWorking && statuses.Any(x => x.IsImageFile);
+        bool anyFile = statuses.Any(x => x.IsFileExist);
+        bool hasUrl = single && (status.IsURLExist || status.IsShortenedURLExist || status.IsThumbnailURLExist || status.IsDeletionURLExist);
+        FeatureSupport ocrSupport = TaskFeatureSupport.Get(HotkeyType.OCR);
+        FeatureSupport trimSupport = TaskFeatureSupport.Get(HotkeyType.VideoTrimmer);
+        WorkerTask[] idleTasks = items.Select(x => x.Task).Where(x => x != null && !x.IsWorking).Cast<WorkerTask>().ToArray();
 
-    private void OnThumbnailTitlePointerReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        if (sender is not Control { DataContext: ThumbnailItemViewModel item } control ||
-            e.GetCurrentPoint(control).Properties.PointerUpdateKind != PointerUpdateKind.LeftButtonReleased)
-        {
-            return;
-        }
-
-        TaskInfo? info = item.Task.Info;
-        string? url = info?.Result?.ToString();
-
-        if (!string.IsNullOrEmpty(url))
-        {
-            URLHelpers.OpenURL(url);
-        }
-        else if (!string.IsNullOrEmpty(info?.FilePath))
-        {
-            FileHelpers.OpenFile(info.FilePath);
-        }
-
-        e.Handled = true;
-    }
-
-    private void OnThumbnailDoubleTapped(object? sender, TappedEventArgs e)
-    {
-        if (sender is Control { DataContext: ThumbnailItemViewModel item } &&
-            !_suppressThumbnailClickAction &&
-            ApplicationState.Settings.ThumbnailClickAction == ThumbnailViewClickAction.Select)
-        {
-            ExecuteThumbnailClick(item, ThumbnailViewClickAction.OpenFile);
-            e.Handled = true;
-        }
-    }
-
-    private void ExecuteThumbnailClick(ThumbnailItemViewModel item, ThumbnailViewClickAction action)
-    {
-        TaskInfo? info = item.Task.Info;
-        if (info == null)
-        {
-            return;
-        }
-
-        string filePath = info.FilePath;
-        switch (action)
-        {
-            case ThumbnailViewClickAction.Default:
-                if (!string.IsNullOrEmpty(filePath) && File.Exists(filePath))
-                {
-                    if (FileHelpers.IsImageFile(filePath))
-                    {
-                        ShowImagesInViewer(filePath);
-                    }
-                    else
-                    {
-                        FileHelpers.OpenFile(filePath);
-                    }
-                }
-                break;
-            case ThumbnailViewClickAction.OpenImageViewer:
-                if (File.Exists(filePath) && FileHelpers.IsImageFile(filePath))
-                {
-                    ImageViewerWindowIntegration.ShowImage(filePath, this);
-                }
-                break;
-            case ThumbnailViewClickAction.OpenFile:
-                if (!string.IsNullOrEmpty(filePath)) FileHelpers.OpenFile(filePath);
-                break;
-            case ThumbnailViewClickAction.OpenFolder:
-                if (!string.IsNullOrEmpty(filePath)) FileHelpers.OpenFolderWithFile(filePath);
-                break;
-            case ThumbnailViewClickAction.OpenURL:
-                URLHelpers.OpenURL(info.Result?.ToString());
-                break;
-            case ThumbnailViewClickAction.EditImage:
-                if (File.Exists(filePath) && FileHelpers.IsImageFile(filePath)) TaskHelpers.EditCaptureFile(filePath);
-                break;
-        }
-    }
-
-    private ContextMenu BuildTaskContextMenu()
-    {
-        ThumbnailItemViewModel[] selectedModels = GetSelectedItems().ToArray();
-        WorkerTask[] selectedTasks = selectedModels.Select(x => x.Task).ToArray();
-        _uploadInfoManager.UpdateSelectedItems(selectedTasks);
-
-        UploadInfoStatus? selected = _uploadInfoManager.SelectedItem;
-        UploadInfoStatus[] statuses = _uploadInfoManager.SelectedItems ?? Array.Empty<UploadInfoStatus>();
-        bool hasSelection = selected != null;
-        bool isWorking = selectedTasks.Any(x => x.IsWorking);
-        bool canDeleteRemotely = selectedModels.Length == 1 && !isWorking && CanDeleteAmazonS3Object(selected);
-
-        List<MainMenuEntry> entries = new()
-        {
-            Item(Strings.MainWindow_ShowErrors, AppIcons.Warning, _uploadInfoManager.ShowErrors,
-                hasSelection && !isWorking && selected!.Info.Result.IsError),
-            Item(Strings.MainWindow_StopUpload, AppIcons.CircleStop, _uploadInfoManager.StopUpload, isWorking),
-            Submenu(Strings.MainWindow_Open, AppIcons.ExternalLink, () => BuildOpenTaskMenu(selected, statuses), hasSelection),
-            Submenu(Strings.MainWindow_Copy, AppIcons.Copy, () => BuildCopyTaskMenu(selected, statuses), hasSelection && !isWorking),
-            Item(Strings.MainWindow_UploadSelectedFile, AppIcons.FileUpload, _uploadInfoManager.Upload,
-                !SystemOptions.DisableUpload && hasSelection && !isWorking && selected!.IsFileExist,
-                new KeyGesture(Key.U, KeyModifiers.Control)),
-            Item(Strings.MainWindow_DownloadSelectedUrl, AppIcons.Download, _uploadInfoManager.Download,
-                hasSelection && !isWorking && selected!.IsFileURL,
-                new KeyGesture(Key.D, KeyModifiers.Control)),
-            Item(Strings.MainWindow_EditImage, AppIcons.ImageEditor, _uploadInfoManager.EditImage,
-                hasSelection && !isWorking && selected!.IsImageFile,
-                new KeyGesture(Key.E, KeyModifiers.Control)),
-            Item(Strings.MainWindow_EditImageInPhotoEditor, AppIcons.Layers, _uploadInfoManager.EditImageInPhotoEditor,
-                hasSelection && !isWorking && statuses.Any(x => x.IsImageFile)),
-            Item(Strings.MainWindow_EditImageInPixelEditor, AppIcons.PixelEditor, _uploadInfoManager.EditImageInPixelEditor,
-                hasSelection && !isWorking && statuses.Any(x => x.IsImageFile)),
-            Item(Strings.MainWindow_ResizeImage, AppIcons.Resize, _uploadInfoManager.ResizeImages,
-                hasSelection && !isWorking && statuses.Any(x => x.IsImageFile)),
-            Item(Strings.MainWindow_TrimVideo, AppIcons.Scissors, _uploadInfoManager.TrimVideo,
-                hasSelection && !isWorking && selected!.IsVideoFile),
-            Item(Strings.MainWindow_TrimAnimatedGif, AppIcons.Scissors, _uploadInfoManager.TrimAnimatedGif,
-                hasSelection && !isWorking && selected!.IsFileExist &&
-                string.Equals(Path.GetExtension(selected.Info.FilePath), ".gif", StringComparison.OrdinalIgnoreCase)),
-            Item(Strings.MainWindow_BeautifyImage, AppIcons.ImageBeautifier, _uploadInfoManager.BeautifyImage,
-                hasSelection && !isWorking && selected!.IsImageFile),
-            Item(Strings.MainWindow_AddImageEffects, AppIcons.MagicWand, _uploadInfoManager.AddImageEffects,
-                hasSelection && !isWorking && selected!.IsImageFile),
-            Item(Strings.MainWindow_PinToScreen, AppIcons.Pin, _uploadInfoManager.PinToScreen,
-                hasSelection && !isWorking && selected!.IsImageFile,
-                new KeyGesture(Key.P, KeyModifiers.Control)),
-            Submenu(Strings.MainWindow_RunAction, AppIcons.Play, () => BuildExternalActionsMenu(selected),
-                hasSelection && !isWorking && HasExternalActions(selected!.Info.FilePath)),
-            Item(Strings.MainWindow_DeleteSelectedItem, AppIcons.Trash, RemoveSelectedTasks, hasSelection && !isWorking,
-                new KeyGesture(Key.Delete)),
-            Item(Strings.MainWindow_DeleteSelectedFile, AppIcons.FileDelete, DeleteSelectedFiles,
-                hasSelection && !isWorking && selected!.IsFileExist,
-                new KeyGesture(Key.Delete, KeyModifiers.Shift)),
-            Item(Strings.MainWindow_DeleteItemRemotely, AppIcons.CloudOff, DeleteSelectedItemRemotelyAsync,
-                canDeleteRemotely),
-            Item(Strings.MainWindow_AnalyzeImage, AppIcons.Robot, _uploadInfoManager.AnalyzeImage,
-                hasSelection && !isWorking && selected!.IsImageFile),
-            Item(Strings.MainWindow_ShowQRCode, AppIcons.QrCode, _uploadInfoManager.ShowQRCode,
-                hasSelection && !isWorking && selected!.IsURLExist),
-            Item(Strings.MainWindow_OCRImage, AppIcons.TextRecognition, async () => await _uploadInfoManager.OCRImage(),
-                hasSelection && !isWorking && selected!.IsImageFile),
-            Submenu(Strings.MainWindow_CombineImagesDialog, AppIcons.Combine, BuildCombineImagesMenu,
-                hasSelection && !isWorking && statuses.Count(x => x.IsImageFile) > 1),
-            Item(Strings.MainWindow_ShowResponse, AppIcons.FileText, _uploadInfoManager.ShowResponse,
-                hasSelection && !isWorking && !string.IsNullOrEmpty(selected!.Info.Result.Response)),
+        return
+        [
+            new(Strings.MainWindow_Edit, AppIcons.Edit, () => Actions(items).EditImage(), isVisible: isImage,
+                inputGesture: new KeyGesture(Key.E, KeyModifiers.Control)),
+            new(Strings.MainWindow_EditImageInPhotoEditor, AppIcons.Layers, () => Actions(items).EditImageInPhotoEditor(), isVisible: anyImage),
+            new(Strings.MainWindow_EditImageInPixelEditor, AppIcons.PixelEditor, () => Actions(items).EditImageInPixelEditor(), isVisible: anyImage),
             MainMenuEntry.Separator(),
-            Item(ClearTasksText, AppIcons.ClearList, ClearTasks, ThumbnailItems.Count > 0),
-            CreateSwitchTaskViewModeItem()
-        };
-
-        return BuildContextMenu(entries);
+            new(Strings.MainWindow_Open, AppIcons.ExternalLink, () => Actions(items).OpenFile(), isVisible: single && status.IsFileExist,
+                inputGesture: new KeyGesture(Key.Enter, KeyModifiers.Control)),
+            new(Strings.MainWindow_ShowInFolder, AppIcons.FolderOpen, () => Actions(items).OpenFolder(), isVisible: status.IsFileExist,
+                inputGesture: new KeyGesture(Key.Enter, KeyModifiers.Shift)),
+            new(Strings.MainWindow_OpenLink, AppIcons.Link, createChildren: () => BuildOpenLinkMenu(item, status), isVisible: hasUrl),
+            new(Strings.MainWindow_Copy, AppIcons.Copy, () => Actions(items).CopyImageOrFile(), isVisible: anyFile,
+                inputGesture: new KeyGesture(Key.C, KeyModifiers.Control)),
+            new(Strings.MainWindow_CopyFilePath, AppIcons.FilePath, () => Actions(items).CopyFilePath(), isVisible: statuses.Any(x => x.IsFilePathValid),
+                inputGesture: new KeyGesture(Key.C, KeyModifiers.Control | KeyModifiers.Shift)),
+            new(Strings.MainWindow_CopyAs, AppIcons.Copy, createChildren: () => BuildCopyAsMenu(items, statuses),
+                isVisible: statuses.Any(x => x.IsFilePathValid || x.IsURLExist || x.IsShortenedURLExist || x.IsThumbnailURLExist || x.IsDeletionURLExist)),
+            new(Strings.MainWindow_Share, AppIcons.Share, () => ShareItem(item),
+                isVisible: single && status.IsFileExist && !isWorking && CanShare(filePath),
+                inputGesture: new KeyGesture(Key.U, KeyModifiers.Control)),
+            new(Strings.MainWindow_DownloadSelectedUrl, AppIcons.Download, () => Actions(items).Download(), isVisible: single && status.IsFileURL,
+                inputGesture: new KeyGesture(Key.D, KeyModifiers.Control)),
+            new(Strings.MainWindow_ShowQRCode, AppIcons.QrCode, () => Actions(items).ShowQRCode(), isVisible: single && status.IsURLExist),
+            MainMenuEntry.Separator(),
+            new(Strings.MainWindow_ResizeImage, AppIcons.Resize, () => Actions(items).ResizeImages(), isVisible: anyImage),
+            new(Strings.MainWindow_CombineImagesDialog, AppIcons.Combine, createChildren: () => BuildCombineImagesMenu(items),
+                isVisible: !isWorking && statuses.Count(x => x.IsImageFile) > 1),
+            new(Strings.MainWindow_TrimVideo, AppIcons.Scissors, () => Actions(items).TrimVideo(), isVisible: single && status.IsVideoFile && !isWorking,
+                isEnabled: trimSupport.IsSupported, toolTip: trimSupport.Reason),
+            new(Strings.MainWindow_TrimAnimatedGif, AppIcons.Scissors, () => Actions(items).TrimAnimatedGif(),
+                isVisible: single && status.IsFileExist && !isWorking && string.Equals(Path.GetExtension(filePath), ".gif", StringComparison.OrdinalIgnoreCase)),
+            new(Strings.MainWindow_BeautifyImage, AppIcons.ImageBeautifier, () => Actions(items).BeautifyImage(), isVisible: isImage),
+            new(Strings.MainWindow_AddImageEffects, AppIcons.MagicWand, () => Actions(items).AddImageEffects(), isVisible: isImage),
+            new(Strings.MainWindow_PinToScreen, AppIcons.Pin, () => Actions(items).PinToScreen(), isVisible: isImage,
+                inputGesture: new KeyGesture(Key.P, KeyModifiers.Control)),
+            new(Strings.MainWindow_OCRImage, AppIcons.TextRecognition, () => Actions(items).OCRImage(), isVisible: isImage,
+                isEnabled: ocrSupport.IsSupported, toolTip: ocrSupport.Reason),
+            new(Strings.MainWindow_AnalyzeImage, AppIcons.Robot, () => Actions(items).AnalyzeImage(), isVisible: isImage),
+            new(Strings.MainWindow_RunAction, AppIcons.Play, createChildren: () => BuildExternalActionsMenu(filePath),
+                isVisible: single && status.IsFileExist && !isWorking && HasExternalActions(filePath)),
+            MainMenuEntry.Separator(),
+            new(Strings.MainWindow_StopUpload, AppIcons.CircleStop, () => StopTasks(items), isVisible: isWorking),
+            new(Strings.MainWindow_ShowErrors, AppIcons.Warning, () => task?.ShowErrorWindow(), isVisible: single && HasErrors(item)),
+            new(Strings.MainWindow_ShowResponse, AppIcons.FileText, () => Actions(items).ShowResponse(),
+                isVisible: task != null && !isWorking && !string.IsNullOrEmpty(task.Info?.Result?.Response)),
+            new(Strings.MainWindow_RemoveFromList, AppIcons.ClearList, () => RemoveTasks(idleTasks), isVisible: idleTasks.Length > 0),
+            MainMenuEntry.Separator(),
+            new(Strings.MainWindow_Delete, AppIcons.Trash, () => DeleteItems(items), isVisible: anyFile && !isWorking,
+                inputGesture: new KeyGesture(Key.Delete))
+        ];
     }
 
-    private IReadOnlyList<MainMenuEntry> BuildOpenTaskMenu(UploadInfoStatus? selected, UploadInfoStatus[] statuses)
-    {
-        return new List<MainMenuEntry>
-        {
-            Item(Strings.MainWindow_Url, AppIcons.Link, _uploadInfoManager.OpenURL, selected?.IsURLExist == true,
-                new KeyGesture(Key.Enter)),
-            Item(Strings.MainWindow_ShortenedUrl, AppIcons.ShortLink, _uploadInfoManager.OpenShortenedURL, selected?.IsShortenedURLExist == true),
-            Item(Strings.MainWindow_ThumbnailUrl, AppIcons.Image, _uploadInfoManager.OpenThumbnailURL, selected?.IsThumbnailURLExist == true),
-            Item(Strings.MainWindow_DeletionUrl, AppIcons.Trash, _uploadInfoManager.OpenDeletionURL, selected?.IsDeletionURLExist == true),
-            MainMenuEntry.Separator(),
-            Item(Strings.MainWindow_File, AppIcons.File, _uploadInfoManager.OpenFile, selected?.IsFileExist == true,
-                new KeyGesture(Key.Enter, KeyModifiers.Control)),
-            Item(Strings.MainWindow_Folder, AppIcons.FolderOpen, _uploadInfoManager.OpenFolder, selected?.IsFileExist == true,
-                new KeyGesture(Key.Enter, KeyModifiers.Shift)),
-            Item(Strings.MainWindow_ThumbnailFile, AppIcons.FileImage, _uploadInfoManager.OpenThumbnailFile, selected?.IsThumbnailFileExist == true)
-        };
-    }
+    private IReadOnlyList<MainMenuEntry> BuildCombineImagesMenu(IReadOnlyList<CaptureLibraryItem> items) =>
+    [
+        new(Strings.MainWindow_Horizontally, AppIcons.Columns, () => Actions(items).CombineImages(ImageOrientation.Horizontal)),
+        new(Strings.MainWindow_Vertically, AppIcons.Rows, () => Actions(items).CombineImages(ImageOrientation.Vertical))
+    ];
 
-    private IReadOnlyList<MainMenuEntry> BuildCopyTaskMenu(UploadInfoStatus? selected, UploadInfoStatus[] statuses)
-    {
-        List<MainMenuEntry> entries = new()
-        {
-            Item(Strings.MainWindow_Url, AppIcons.Link, _uploadInfoManager.CopyURL, statuses.Any(x => x.IsURLExist),
-                new KeyGesture(Key.C, KeyModifiers.Control)),
-            Item(Strings.MainWindow_ShortenedUrl, AppIcons.ShortLink, _uploadInfoManager.CopyShortenedURL, statuses.Any(x => x.IsShortenedURLExist)),
-            Item(Strings.MainWindow_ThumbnailUrl, AppIcons.Image, _uploadInfoManager.CopyThumbnailURL, statuses.Any(x => x.IsThumbnailURLExist)),
-            Item(Strings.MainWindow_DeletionUrl, AppIcons.Trash, _uploadInfoManager.CopyDeletionURL, statuses.Any(x => x.IsDeletionURLExist)),
-            MainMenuEntry.Separator(),
-            Item(Strings.MainWindow_File, AppIcons.File, _uploadInfoManager.CopyFile, selected?.IsFileExist == true,
-                new KeyGesture(Key.C, KeyModifiers.Shift)),
-            Item(Strings.MainWindow_Image, AppIcons.Image, _uploadInfoManager.CopyImage, selected?.IsImageFile == true,
-                new KeyGesture(Key.C, KeyModifiers.Alt)),
-            Item(Strings.MainWindow_ImageDimensions, AppIcons.Ruler, _uploadInfoManager.CopyImageDimensions, selected?.IsImageFile == true),
-            Item(Strings.MainWindow_Text, AppIcons.FileText, _uploadInfoManager.CopyText, selected?.IsTextFile == true),
-            Item(Strings.MainWindow_ThumbnailFile, AppIcons.FileImage, _uploadInfoManager.CopyThumbnailFile, selected?.IsThumbnailFileExist == true),
-            Item(Strings.MainWindow_ThumbnailImage, AppIcons.Images, _uploadInfoManager.CopyThumbnailImage, selected?.IsThumbnailFileExist == true),
-            MainMenuEntry.Separator(),
-            Item(Strings.MainWindow_HtmlLink, AppIcons.Code, _uploadInfoManager.CopyHTMLLink, statuses.Any(x => x.IsURLExist)),
-            Item(Strings.MainWindow_HtmlImage, AppIcons.FileCode, _uploadInfoManager.CopyHTMLImage, statuses.Any(x => x.IsImageURL)),
-            Item(Strings.MainWindow_HtmlLinkedImage, AppIcons.Braces, _uploadInfoManager.CopyHTMLLinkedImage, statuses.Any(x => x.IsImageURL && x.IsThumbnailURLExist)),
-            Item(Strings.MainWindow_ForumLink, AppIcons.Message, _uploadInfoManager.CopyForumLink, statuses.Any(x => x.IsURLExist)),
-            Item(Strings.MainWindow_ForumImage, AppIcons.Messages, _uploadInfoManager.CopyForumImage, statuses.Any(x => x.IsImageURL && x.IsURLExist)),
-            Item(Strings.MainWindow_ForumLinkedImage, AppIcons.MessageShare, _uploadInfoManager.CopyForumLinkedImage, statuses.Any(x => x.IsImageURL && x.IsThumbnailURLExist)),
-            Item(Strings.MainWindow_MarkdownLink, AppIcons.Link, _uploadInfoManager.CopyMarkdownLink, statuses.Any(x => x.IsURLExist)),
-            Item(Strings.MainWindow_MarkdownImage, AppIcons.Image, _uploadInfoManager.CopyMarkdownImage, statuses.Any(x => x.IsImageURL)),
-            Item(Strings.MainWindow_MarkdownLinkedImage, AppIcons.Images, _uploadInfoManager.CopyMarkdownLinkedImage, statuses.Any(x => x.IsImageURL && x.IsThumbnailURLExist)),
-            MainMenuEntry.Separator(),
-            Item(Strings.MainWindow_FilePath, AppIcons.FilePath, _uploadInfoManager.CopyFilePath, statuses.Any(x => x.IsFilePathValid),
-                new KeyGesture(Key.C, KeyModifiers.Control | KeyModifiers.Shift)),
-            Item(Strings.MainWindow_FileName, AppIcons.File, _uploadInfoManager.CopyFileName, statuses.Any(x => x.IsFilePathValid)),
-            Item(Strings.MainWindow_FileNameWithExtension, AppIcons.Files, _uploadInfoManager.CopyFileNameWithExtension, statuses.Any(x => x.IsFilePathValid)),
-            Item(Strings.MainWindow_Folder, AppIcons.Folder, _uploadInfoManager.CopyFolder, statuses.Any(x => x.IsFilePathValid))
-        };
+    private IReadOnlyList<MainMenuEntry> BuildOpenLinkMenu(CaptureLibraryItem item, UploadInfoStatus status) =>
+    [
+        new(Strings.MainWindow_Url, AppIcons.Link, () => Actions([item]).OpenURL(), isVisible: status.IsURLExist),
+        new(Strings.MainWindow_ShortenedUrl, AppIcons.ShortLink, () => Actions([item]).OpenShortenedURL(), isVisible: status.IsShortenedURLExist),
+        new(Strings.MainWindow_ThumbnailUrl, AppIcons.Image, () => Actions([item]).OpenThumbnailURL(), isVisible: status.IsThumbnailURLExist),
+        new(Strings.MainWindow_DeletionUrl, AppIcons.Trash, () => Actions([item]).OpenDeletionURL(), isVisible: status.IsDeletionURLExist)
+    ];
 
-        if (ApplicationState.Settings.ClipboardContentFormats?.Count > 0)
+    // Entries for the content of one file show for one card only. Paths, names and links copy for every selected card.
+    private IReadOnlyList<MainMenuEntry> BuildCopyAsMenu(IReadOnlyList<CaptureLibraryItem> items, UploadInfoStatus[] statuses)
+    {
+        bool single = items.Count == 1;
+        UploadInfoStatus status = statuses[0];
+        bool anyUrl = statuses.Any(x => x.IsURLExist);
+        bool anyImageUrl = statuses.Any(x => x.IsImageURL);
+        bool anyLinkedImage = statuses.Any(x => x.IsImageURL && x.IsThumbnailURLExist);
+        bool anyPath = statuses.Any(x => x.IsFilePathValid);
+
+        List<MainMenuEntry> entries =
+        [
+            new(Strings.MainWindow_File, AppIcons.File, () => Actions(items).CopyFile(), isVisible: statuses.Any(x => x.IsFileExist),
+                inputGesture: new KeyGesture(Key.C, KeyModifiers.Shift)),
+            new(Strings.MainWindow_Image, AppIcons.Image, () => Actions(items).CopyImage(), isVisible: single && status.IsImageFile,
+                inputGesture: new KeyGesture(Key.C, KeyModifiers.Alt)),
+            new(Strings.MainWindow_ImageDimensions, AppIcons.Ruler, () => Actions(items).CopyImageDimensions(), isVisible: single && status.IsImageFile),
+            new(Strings.MainWindow_Text, AppIcons.FileText, () => Actions(items).CopyText(), isVisible: single && status.IsTextFile),
+            new(Strings.MainWindow_ThumbnailFile, AppIcons.FileImage, () => Actions(items).CopyThumbnailFile(), isVisible: single && status.IsThumbnailFileExist),
+            new(Strings.MainWindow_ThumbnailImage, AppIcons.Images, () => Actions(items).CopyThumbnailImage(), isVisible: single && status.IsThumbnailFileExist),
+            MainMenuEntry.Separator(),
+            new(Strings.MainWindow_Url, AppIcons.Link, () => Actions(items).CopyURL(), isVisible: anyUrl),
+            new(Strings.MainWindow_ShortenedUrl, AppIcons.ShortLink, () => Actions(items).CopyShortenedURL(), isVisible: statuses.Any(x => x.IsShortenedURLExist)),
+            new(Strings.MainWindow_ThumbnailUrl, AppIcons.Image, () => Actions(items).CopyThumbnailURL(), isVisible: statuses.Any(x => x.IsThumbnailURLExist)),
+            new(Strings.MainWindow_DeletionUrl, AppIcons.Trash, () => Actions(items).CopyDeletionURL(), isVisible: statuses.Any(x => x.IsDeletionURLExist)),
+            MainMenuEntry.Separator(),
+            new(Strings.MainWindow_HtmlLink, AppIcons.Code, () => Actions(items).CopyHTMLLink(), isVisible: anyUrl),
+            new(Strings.MainWindow_HtmlImage, AppIcons.FileCode, () => Actions(items).CopyHTMLImage(), isVisible: anyImageUrl),
+            new(Strings.MainWindow_HtmlLinkedImage, AppIcons.Braces, () => Actions(items).CopyHTMLLinkedImage(), isVisible: anyLinkedImage),
+            new(Strings.MainWindow_ForumLink, AppIcons.Message, () => Actions(items).CopyForumLink(), isVisible: anyUrl),
+            new(Strings.MainWindow_ForumImage, AppIcons.Messages, () => Actions(items).CopyForumImage(), isVisible: anyImageUrl),
+            new(Strings.MainWindow_ForumLinkedImage, AppIcons.MessageShare, () => Actions(items).CopyForumLinkedImage(), isVisible: anyLinkedImage),
+            new(Strings.MainWindow_MarkdownLink, AppIcons.Link, () => Actions(items).CopyMarkdownLink(), isVisible: anyUrl),
+            new(Strings.MainWindow_MarkdownImage, AppIcons.Image, () => Actions(items).CopyMarkdownImage(), isVisible: anyImageUrl),
+            new(Strings.MainWindow_MarkdownLinkedImage, AppIcons.Images, () => Actions(items).CopyMarkdownLinkedImage(), isVisible: anyLinkedImage),
+            MainMenuEntry.Separator(),
+            new(Strings.MainWindow_FileName, AppIcons.File, () => Actions(items).CopyFileName(), isVisible: anyPath),
+            new(Strings.MainWindow_FileNameWithExtension, AppIcons.Files, () => Actions(items).CopyFileNameWithExtension(), isVisible: anyPath),
+            new(Strings.MainWindow_Folder, AppIcons.Folder, () => Actions(items).CopyFolder(), isVisible: anyPath)
+        ];
+
+        if (anyUrl && ApplicationState.Settings.ClipboardContentFormats?.Count > 0)
         {
             entries.Add(MainMenuEntry.Separator());
             foreach (ClipboardFormat format in ApplicationState.Settings.ClipboardContentFormats)
             {
-                ClipboardFormat selectedFormat = format;
-                entries.Add(Item(selectedFormat.Description, AppIcons.ClipboardCopy,
-                    () => _uploadInfoManager.CopyCustomFormat(selectedFormat.Format)));
+                string pattern = format.Format;
+                entries.Add(new(format.Description, AppIcons.ClipboardCopy, () => Actions(items).CopyCustomFormat(pattern)));
             }
         }
 
@@ -2075,303 +1129,138 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     private static bool HasExternalActions(string filePath) =>
-        !string.IsNullOrEmpty(filePath) && File.Exists(filePath) &&
         ApplicationState.DefaultTaskSettings.ExternalPrograms.Any(x => !string.IsNullOrEmpty(x.Name) && x.CheckExtension(filePath));
 
-    private static IReadOnlyList<MainMenuEntry> BuildExternalActionsMenu(UploadInfoStatus? selected)
-    {
-        string filePath = selected?.Info.FilePath ?? string.Empty;
-        return ApplicationState.DefaultTaskSettings.ExternalPrograms
+    private static IReadOnlyList<MainMenuEntry> BuildExternalActionsMenu(string filePath) =>
+        ApplicationState.DefaultTaskSettings.ExternalPrograms
             .Where(x => !string.IsNullOrEmpty(x.Name) && x.CheckExtension(filePath))
-            .Select(action => Item(action.Name.Truncate(50, "..."), AppIcons.Play,
-                async () => await action.RunAsync(filePath))).ToArray();
+            .Select(action => new MainMenuEntry(action.Name.Truncate(50, "..."), AppIcons.Play, async () => await action.RunAsync(filePath)))
+            .ToArray();
+
+    /// <summary>Points the item actions at the captures. The actions read the files and the links of the captures again on each call.</summary>
+    private UploadInfoManager Actions(IReadOnlyList<CaptureLibraryItem> items)
+    {
+        _actions.UpdateSelectedItems(items.Select(x => x.GetInfo()));
+        return _actions;
     }
 
-    private IReadOnlyList<MainMenuEntry> BuildCombineImagesMenu() => new List<MainMenuEntry>
+    private void RunDefaultAction(CaptureLibraryItem item)
     {
-            Item(Strings.MainWindow_Horizontally, AppIcons.Columns, () => _uploadInfoManager.CombineImages(ImageOrientation.Horizontal)),
-            Item(Strings.MainWindow_Vertically, AppIcons.Rows, () => _uploadInfoManager.CombineImages(ImageOrientation.Vertical))
-    };
+        if (item.IsImage && item.Task?.IsWorking != true) Actions([item]).EditImage();
+        else Actions([item]).OpenFile();
+    }
 
-    private void RemoveSelectedTasks()
+    private void OnEditClick(object? sender, RoutedEventArgs e) => WithSelected(x => x.EditImage());
+    private void OnOpenClick(object? sender, RoutedEventArgs e) => WithSelected(x => x.OpenFile());
+    private void OnCopyClick(object? sender, RoutedEventArgs e) => WithSelected(x => x.CopyImageOrFile());
+    private void OnCopyFilePathClick(object? sender, RoutedEventArgs e) => WithSelected(x => x.CopyFilePath());
+    private void OnShowInFolderClick(object? sender, RoutedEventArgs e) => WithSelected(x => x.OpenFolder());
+    private void OnShareClick(object? sender, RoutedEventArgs e)
     {
-        foreach (WorkerTask task in GetSelectedItems().Select(x => x.Task).ToArray())
+        if (_previewItem != null) ShareItem(_previewItem);
+    }
+
+    private void OnDeleteClick(object? sender, RoutedEventArgs e) => DeleteItems(_library.SelectedItems);
+
+    private void OnCombineClick(object? sender, RoutedEventArgs e)
+    {
+        IReadOnlyList<CaptureLibraryItem> selected = _library.SelectedItems;
+        if (selected.Count < 2) return;
+
+        _menuPresenter.TryOpenContextMenu(_menuPresenter.BuildContextMenu(BuildCombineImagesMenu(selected)), CombineButton,
+            PlacementMode.BottomEdgeAlignedLeft);
+    }
+
+    private void WithSelected(Action<UploadInfoManager> action)
+    {
+        IReadOnlyList<CaptureLibraryItem> selected = _library.SelectedItems;
+        if (selected.Count > 0) action(Actions(selected));
+    }
+
+    private void ShareItem(CaptureLibraryItem item)
+    {
+        if (CanShare(item.FilePath ?? string.Empty)) Actions([item]).Upload();
+    }
+
+    private static void StopTasks(IReadOnlyList<CaptureLibraryItem> items)
+    {
+        foreach (WorkerTask task in items.Select(x => x.Task).Where(x => x?.IsWorking == true).Cast<WorkerTask>())
         {
+            task.Stop();
+        }
+    }
+
+    private static void RemoveTasks(IReadOnlyList<WorkerTask> tasks)
+    {
+        foreach (WorkerTask task in tasks)
+        {
+            // A removed task stays removed after a restart, so the tray recent items list forgets the task too.
             TaskManager.RecentManager.Remove(task);
             TaskManager.Remove(task);
         }
     }
 
-    private void DeleteSelectedFiles()
+    /// <summary>Deletes the files of the cards after one confirmation. Cards of running tasks keep the files.</summary>
+    private void DeleteItems(IReadOnlyList<CaptureLibraryItem> items)
     {
-        if (TaskHelpers.ConfirmFileDelete())
+        if (items.Any(x => x.Task?.IsWorking == true)) return;
+
+        CaptureLibraryItem[] deletable = items.Where(x => TryGetExistingFile(x, out _)).ToArray();
+        if (deletable.Length == 0 || !TaskHelpers.ConfirmFileDelete(deletable.Length)) return;
+
+        foreach (CaptureLibraryItem item in deletable)
         {
-            _uploadInfoManager.DeleteFiles();
-            RemoveSelectedTasks();
+            string filePath = item.FilePath!;
+            // The card stays when the system could not delete the file.
+            if (!FileHelpers.DeleteFile(filePath, true)) continue;
+            TaskManager.RecentManager.RemoveFile(filePath);
+
+            // Only the file is deleted. The history item stays, so upload links and deletion links are kept.
+            // The library forgets the file first, so a failed task card does not bring back the history card of the deleted file.
+            _library.RemoveFile(filePath);
+            if (item.Task != null) TaskManager.Remove(item.Task);
         }
     }
 
-    private static bool CanDeleteAmazonS3Object(UploadInfoStatus? selected)
-    {
-        if (selected?.Info is not TaskInfo info ||
-            string.IsNullOrEmpty(info.Result?.URL) ||
-            !info.IsUploadJob ||
-            info.UploadDestination != EDataType.File ||
-            info.TaskSettings.GetFileDestinationByDataType(info.DataType) != FileDestination.AmazonS3)
-        {
-            return false;
-        }
+    #endregion Preview and actions
 
-        return ApplicationState.UploadersConfigOrNull != null &&
-            UploadersConfigValidator.Validate(FileDestination.AmazonS3, ApplicationState.UploadersConfig);
-    }
-
-    private async Task DeleteSelectedItemRemotelyAsync()
-    {
-        UploadInfoStatus? selected = _uploadInfoManager.SelectedItem;
-
-        if (!CanDeleteAmazonS3Object(selected))
-        {
-            return;
-        }
-
-        if (MessageBox.Show(Strings.MainWindow_DeleteItemRemotelyConfirmation,
-            "ShareX - " + Strings.MainWindow_RemoteDeletion,
-            MessageBoxButtons.YesNo) != MessageBoxResult.Yes)
-        {
-            return;
-        }
-
-        bool isSuccess = false;
-
-        try
-        {
-            AmazonS3 uploader = new AmazonS3(ApplicationState.UploadersConfig.AmazonS3Settings);
-
-            if (uploader.TryGetObjectKey(selected!.Info.Result.URL, out string objectKey))
-            {
-                isSuccess = await uploader.DeleteObjectAsync(objectKey);
-            }
-        }
-        catch (Exception ex)
-        {
-            DebugHelper.WriteException(ex);
-        }
-
-        TaskHelpers.ShowNotificationTip(
-            isSuccess ? Strings.MainWindow_RemoteDeleteSucceeded : Strings.MainWindow_RemoteDeleteFailed,
-            "ShareX - " + Strings.MainWindow_RemoteDeletion);
-    }
-
-    private void ClearTasks()
-    {
-        foreach (WorkerTask task in TaskManager.Tasks.ToArray())
-        {
-            TaskManager.Remove(task);
-        }
-
-        TaskManager.RecentManager.Clear();
-    }
-
-    // Handles arrow keys before the scroll viewer around the tasks uses them for scrolling.
-    private void OnThumbnailPanelKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (!e.KeyModifiers.HasFlag(KeyModifiers.Control) && !e.KeyModifiers.HasFlag(KeyModifiers.Alt) &&
-            TryMoveListSelection(e.Key, e.KeyModifiers.HasFlag(KeyModifiers.Shift)))
-        {
-            e.Handled = true;
-        }
-    }
-
-    private void OnThumbnailPanelGotFocus(object? sender, FocusChangedEventArgs e)
-    {
-        ItemsControl list = IsListView ? TaskList : ThumbnailList;
-        if (e.Source != ThumbnailPanel || e.NavigationMethod != NavigationMethod.Tab || ThumbnailItems.Count == 0)
-        {
-            return;
-        }
-
-        ThumbnailItemViewModel item = _selectionOrder.LastOrDefault(x => x.IsSelected) ?? ThumbnailItems[0];
-        if (!item.IsSelected)
-        {
-            SelectOnly(item);
-        }
-
-        // The item's card only exists while it is in view.
-        ScrollTaskIntoView(list, ThumbnailItems.IndexOf(item));
-        FocusTaskItem(list, item);
-    }
-
-    private void OnMainContentPointerPressed(object? sender, PointerPressedEventArgs e)
-    {
-        PointerUpdateKind pointerUpdateKind = e.GetCurrentPoint(this).Properties.PointerUpdateKind;
-
-        if (pointerUpdateKind == PointerUpdateKind.LeftButtonPressed)
-        {
-            ThumbnailPanel.Focus(NavigationMethod.Pointer, e.KeyModifiers);
-            ClearSelection();
-            _selectionAnchor = null;
-            e.Handled = true;
-            return;
-        }
-
-        if (pointerUpdateKind != PointerUpdateKind.RightButtonPressed)
-        {
-            return;
-        }
-
-        CloseActiveContextMenu();
-        ThumbnailPanel.Focus(NavigationMethod.Pointer, e.KeyModifiers);
-        e.Handled = true;
-    }
-
-    private void OnMainContentPointerReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        if (e.GetCurrentPoint(this).Properties.PointerUpdateKind != PointerUpdateKind.RightButtonReleased)
-        {
-            return;
-        }
-
-        if (sender is Control control)
-        {
-            ContextMenu menu = BuildContextMenu([
-            Item(ClearTasksText, AppIcons.ClearList, ClearTasks, ThumbnailItems.Count > 0),
-            CreateSwitchTaskViewModeItem()
-            ]);
-            TryOpenContextMenu(menu, control, PlacementMode.Pointer);
-            e.Handled = true;
-        }
-    }
+    #region Window
 
     private void OnWindowKeyDown(object? sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape)
+        if (e.Key == Key.Escape && SearchTextBox.IsFocused && !string.IsNullOrEmpty(SearchTextBox.Text))
+        {
+            SearchTextBox.Text = string.Empty;
+        }
+        else if (e.Key == Key.Escape && _library.SelectedItems.Count > 1)
+        {
+            _library.SelectOnly(_library.CurrentItem);
+        }
+        else if (e.Key == Key.Escape)
         {
             Close();
-            e.Handled = true;
-            return;
         }
-
-        bool control = e.KeyModifiers.HasFlag(KeyModifiers.Control);
-        bool shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-        bool alt = e.KeyModifiers.HasFlag(KeyModifiers.Alt);
-
-        if (IsListView && !control && !alt && TryMoveListSelection(e.Key, shift))
+        else if (e.Key == Key.F && GetShortcutModifiers(e.KeyModifiers) == KeyModifiers.Control)
         {
-            e.Handled = true;
-            return;
+            SearchTextBox.Focus();
+            SearchTextBox.SelectAll();
         }
-
-        _uploadInfoManager.UpdateSelectedItems(GetSelectedItems().Select(x => x.Task));
-
-        if (e.Key == Key.Enter && control) _uploadInfoManager.OpenFile();
-        else if (e.Key == Key.Enter && shift) _uploadInfoManager.OpenFolder();
-        else if (e.Key == Key.Enter) _uploadInfoManager.TryOpen();
-        else if (e.Key == Key.C && control && shift) _uploadInfoManager.CopyFilePath();
-        else if (e.Key == Key.C && shift) _uploadInfoManager.CopyFile();
-        else if (e.Key == Key.C && alt) _uploadInfoManager.CopyImage();
-        else if (e.Key == Key.C && control) _uploadInfoManager.TryCopy();
-        else if (e.Key == Key.V && control) UploadManager.ClipboardUploadMainWindow();
-        else if (e.Key == Key.U && control) _uploadInfoManager.Upload();
-        else if (e.Key == Key.D && control) _uploadInfoManager.Download();
-        else if (e.Key == Key.E && control) _uploadInfoManager.EditImage();
-        else if (e.Key == Key.P && control) _uploadInfoManager.PinToScreen();
-        else if (e.Key == Key.Delete && shift) DeleteSelectedFiles();
-        else if (e.Key == Key.Delete) RemoveSelectedTasks();
-        else return;
-
-        e.Handled = true;
-    }
-
-    private bool TryMoveListSelection(Key key, bool extend)
-    {
-        int count = ThumbnailItems.Count;
-
-        ItemsControl list = IsListView ? TaskList : ThumbnailList;
-
-        if (count == 0 || !ThumbnailPanel.IsKeyboardFocusWithin)
+        else if (e.Key == Key.V && GetShortcutModifiers(e.KeyModifiers) == KeyModifiers.Control)
         {
-            return false;
-        }
-
-        bool isThumbnailView = list == ThumbnailList;
-
-        ThumbnailItemViewModel? focused = _selectionOrder.LastOrDefault(x => x.IsSelected);
-        int current = focused == null ? -1 : ThumbnailItems.IndexOf(focused);
-
-        int target = key switch
-        {
-            Key.Up => current < 0 ? count - 1 : current - 1,
-            Key.Down => current + 1,
-            Key.Left when isThumbnailView => current < 0 ? count - 1 : current - 1,
-            Key.Right when isThumbnailView => current + 1,
-            Key.Home => 0,
-            Key.End => count - 1,
-            _ => int.MinValue
-        };
-
-        if (target == int.MinValue)
-        {
-            return false;
-        }
-
-        target = Math.Clamp(target, 0, count - 1);
-        ThumbnailItemViewModel item = ThumbnailItems[target];
-        int anchor = _selectionAnchor == null ? -1 : ThumbnailItems.IndexOf(_selectionAnchor);
-
-        if (extend && anchor >= 0)
-        {
-            ClearSelection();
-
-            int direction = target >= anchor ? 1 : -1;
-            for (int i = anchor; ; i += direction)
-            {
-                SetSelected(ThumbnailItems[i], true);
-                if (i == target) break;
-            }
-
-            // Keep the moving end last so the next key press continues from it.
-            SetSelected(item, false);
-            SetSelected(item, true);
+            UploadManager.ClipboardUploadMainWindow();
         }
         else
         {
-            SelectOnly(item);
+            return;
         }
 
-        ScrollTaskIntoView(list, target);
-        FocusTaskItem(list, item);
-        return true;
-    }
-
-    // The thumbnail view lists rows of thumbnails, so it scrolls to the row that holds the task.
-    private void ScrollTaskIntoView(ItemsControl list, int index)
-    {
-        list.ScrollIntoView(list == ThumbnailList ? index / _thumbnailColumns : index);
-    }
-
-    // Moves keyboard focus onto the selected row or thumbnail, so screen readers announce its file name.
-    private static void FocusTaskItem(ItemsControl list, ThumbnailItemViewModel item)
-    {
-        Dispatcher.UIThread.Post(() =>
-        {
-            TaskTile? tile = list.GetVisualDescendants().OfType<TaskTile>()
-                .FirstOrDefault(x => x.IsEffectivelyVisible && ReferenceEquals(x.DataContext, item));
-            tile?.Focus(NavigationMethod.Directional);
-        }, DispatcherPriority.Loaded);
+        e.Handled = true;
     }
 
     private void OnDragEnter(object? sender, DragEventArgs e) => UpdateDropOverlay(e);
 
     private void OnDragLeave(object? sender, DragEventArgs e)
     {
-        Point position = e.GetPosition(this);
-        if (_thumbnailDragSource != null &&
-            (position.X < 0 || position.Y < 0 || position.X > ClientSize.Width || position.Y > ClientSize.Height))
-        {
-            ClearThumbnailCombineTarget();
-        }
-
         DropOverlay.IsVisible = false;
         e.Handled = true;
     }
@@ -2380,14 +1269,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private void UpdateDropOverlay(DragEventArgs e)
     {
-        if (_thumbnailDragSource != null)
+        // A card dragged out of the library must not upload when the card drops back on the window.
+        // Over another image card, the card shows the drop zones that combine the two images.
+        if (_dragStarted)
         {
-            // Only thumbnail cards have combine drop zones.
-            ThumbnailItemViewModel? target = IsListView ? null : GetThumbnailItem(e.Source);
-            bool canCombine = CanCombineThumbnails(_thumbnailDragSource, target);
-            SetThumbnailCombineTarget(canCombine ? target : null);
+            CaptureLibraryItem? target = GetItem(e.Source);
+            SetCombineTarget(CanCombine(_dragItem, target) ? target : null);
             DropOverlay.IsVisible = false;
-            e.DragEffects = canCombine ? DragDropEffects.Copy : DragDropEffects.None;
+            e.DragEffects = DragDropEffects.None;
             e.Handled = true;
             return;
         }
@@ -2416,62 +1305,45 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void OnDrop(object? sender, DragEventArgs e)
     {
         DropOverlay.IsVisible = false;
+        e.Handled = true;
 
-        if (_thumbnailDragSource != null)
+        if (_dragStarted)
         {
-            ClearThumbnailCombineTarget();
+            SetCombineTarget(null);
             e.DragEffects = DragDropEffects.None;
-            e.Handled = true;
             return;
         }
 
         UploadManager.DragDropUpload(e.DataTransfer);
-        e.Handled = true;
     }
 
-    private void OnCombineImagesDragEnter(object? sender, DragEventArgs e) =>
-        UpdateCombineImagesDragZone(sender, e, true);
+    private void OnCombineImagesDragEnter(object? sender, DragEventArgs e) => UpdateCombineImagesDragZone(sender, e, true);
 
-    private void OnCombineImagesDragOver(object? sender, DragEventArgs e) =>
-        UpdateCombineImagesDragZone(sender, e, true);
+    private void OnCombineImagesDragOver(object? sender, DragEventArgs e) => UpdateCombineImagesDragZone(sender, e, true);
 
-    private void OnCombineImagesDragLeave(object? sender, DragEventArgs e) =>
-        UpdateCombineImagesDragZone(sender, e, false);
+    private void OnCombineImagesDragLeave(object? sender, DragEventArgs e) => UpdateCombineImagesDragZone(sender, e, false);
 
     private void UpdateCombineImagesDragZone(object? sender, DragEventArgs e, bool isDragOver)
     {
-        ThumbnailItemViewModel? target = GetThumbnailItem(sender);
-        bool canCombine = CanCombineThumbnails(_thumbnailDragSource, target);
-
-        if (sender is Border border)
-        {
-            border.Classes.Set("drag-over", isDragOver && canCombine);
-        }
-
+        bool canCombine = CanCombine(_dragItem, GetItem(sender));
+        if (sender is Border border) border.Classes.Set("drag-over", isDragOver && canCombine);
         e.DragEffects = canCombine ? DragDropEffects.Copy : DragDropEffects.None;
         e.Handled = true;
     }
 
     private void OnCombineImagesDrop(object? sender, DragEventArgs e)
     {
-        ThumbnailItemViewModel? source = _thumbnailDragSource;
-        ThumbnailItemViewModel? target = GetThumbnailItem(sender);
+        CaptureLibraryItem? source = _dragItem;
+        CaptureLibraryItem? target = GetItem(sender);
+        if (sender is Border dropZone) dropZone.Classes.Set("drag-over", false);
 
-        if (sender is Border dropZone)
-        {
-            dropZone.Classes.Set("drag-over", false);
-        }
-
-        if (sender is Border { Tag: string orientationName } &&
-            CanCombineThumbnails(source, target) &&
+        if (sender is Border { Tag: string orientationName } && CanCombine(source, target) &&
             Enum.TryParse(orientationName, out ImageOrientation orientation))
         {
-            string sourcePath = source!.Task.Info.FilePath;
-            string targetPath = target!.Task.Info.FilePath;
-
+            // The dragged image comes first, like the task list of ShareX.
             try
             {
-                TaskHelpers.CombineImages(new[] { sourcePath, targetPath }, orientation);
+                Actions([source!, target!]).CombineImages(orientation);
                 e.DragEffects = DragDropEffects.Copy;
             }
             catch (Exception ex)
@@ -2485,103 +1357,29 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             e.DragEffects = DragDropEffects.None;
         }
 
-        ClearThumbnailCombineTarget();
+        SetCombineTarget(null);
         e.Handled = true;
     }
 
-    private static ThumbnailItemViewModel? GetThumbnailItem(object? source) =>
-        source is StyledElement { DataContext: ThumbnailItemViewModel item } ? item : null;
-
-    private static bool CanCombineThumbnails(ThumbnailItemViewModel? source, ThumbnailItemViewModel? target) =>
+    private static bool CanCombine(CaptureLibraryItem? source, CaptureLibraryItem? target) =>
         source != null && target != null && !ReferenceEquals(source, target) &&
-        IsExistingImage(source.Task.Info?.FilePath) && IsExistingImage(target.Task.Info?.FilePath);
+        source.IsImage && target.IsImage && TryGetExistingFile(source, out _) && TryGetExistingFile(target, out _);
 
-    private static bool IsExistingImage(string? filePath) =>
-        !string.IsNullOrEmpty(filePath) && File.Exists(filePath) && FileHelpers.IsImageFile(filePath);
-
-    private void SetThumbnailCombineTarget(ThumbnailItemViewModel? target)
+    private void SetCombineTarget(CaptureLibraryItem? target)
     {
-        if (ReferenceEquals(_thumbnailCombineTarget, target))
-        {
-            return;
-        }
-
-        ClearThumbnailCombineTarget();
-        _thumbnailCombineTarget = target;
-
-        if (_thumbnailCombineTarget != null)
-        {
-            _thumbnailCombineTarget.IsCombineTarget = true;
-        }
+        if (ReferenceEquals(_combineTarget, target)) return;
+        if (_combineTarget != null) _combineTarget.IsCombineTarget = false;
+        _combineTarget = target;
+        if (target != null) target.IsCombineTarget = true;
     }
 
-    private void ClearThumbnailCombineTarget()
-    {
-        if (_thumbnailCombineTarget != null)
-        {
-            _thumbnailCombineTarget.IsCombineTarget = false;
-            _thumbnailCombineTarget = null;
-        }
-    }
-
-    private void OnTrayIconRightButtonDown()
-    {
+    private void OnThemeChanged(object? sender, Avalonia.Styling.ThemeVariant theme) =>
         Dispatcher.UIThread.Post(() =>
         {
-            if (!_disposed)
-            {
-                CloseActiveContextMenu();
-                CloseTrayMenuAnchor();
-            }
+            RequestedThemeVariant = theme;
+            OnPropertyChanged(nameof(IsDarkTheme));
+            OnPropertyChanged(nameof(ThemeToggleText));
         });
-    }
-
-    private void OnTrayIconRightButtonUp()
-    {
-        Dispatcher.UIThread.Post(() =>
-        {
-            if (!_disposed)
-            {
-                ShowTrayMenu();
-            }
-        });
-    }
-
-    private void OnTrayMenuClosed(object? sender, RoutedEventArgs e)
-    {
-        if (sender is ContextMenu menu)
-        {
-            menu.Closed -= OnTrayMenuClosed;
-        }
-
-        CloseTrayMenuAnchor();
-        SettingManager.SaveAllSettingsAsync();
-    }
-
-    private void OnTrayMenuAnchorDeactivated(object? sender, EventArgs e)
-    {
-        if (ReferenceEquals(sender, _trayMenuAnchor))
-        {
-            CloseActiveContextMenu();
-            CloseTrayMenuAnchor();
-        }
-    }
-
-    private void CloseTrayMenuAnchor()
-    {
-        Window? anchor = _trayMenuAnchor;
-        _trayMenuAnchor = null;
-
-        if (anchor != null)
-        {
-            anchor.Deactivated -= OnTrayMenuAnchorDeactivated;
-
-            if (anchor.IsVisible)
-            {
-                anchor.Close();
-            }
-        }
-    }
 
     private void OnClosing(object? sender, WindowClosingEventArgs e)
     {
@@ -2626,30 +1424,21 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         SaveWindowBounds();
         _disposed = true;
-        TaskManager.TaskAdded -= OnTaskAdded;
-        TaskManager.TaskRemoved -= OnTaskRemoved;
-        TaskManager.TaskChanged -= OnTaskChanged;
-        TaskManager.TaskImageReady -= OnTaskImageReady;
-        TaskManager.TaskCollectionChanged -= OnTaskCollectionChanged;
+        _searchTimer.Stop();
+        _relativeTimeTimer.Stop();
         ThemeManager.ThemeChanged -= OnThemeChanged;
-        ThemeManager.SpacingChanged -= OnSpacingChanged;
-        ResetThumbnailDrag();
-        CloseActiveContextMenu();
-        CloseTrayMenuAnchor();
-        _trayIconService.RightButtonDown -= OnTrayIconRightButtonDown;
-        _trayIconService.RightButtonUp -= OnTrayIconRightButtonUp;
+        ScalingChanged -= OnScalingChanged;
+        if (_scrollViewer != null) _scrollViewer.ScrollChanged -= OnScrollChanged;
+        _library.ItemsChanged -= OnLibraryItemsChanged;
+        _previewCancellation?.Cancel();
+        _previewVersion++;
+        SetPreviewBitmap(null);
+        _hoverItem = null;
+        _library.Dispose();
+        ResetDrag();
+        _menuPresenter.CloseAllMenus();
         _trayIconService.Visible = false;
         TitleBarIcon?.Dispose();
-
-        foreach (ThumbnailItemViewModel item in ThumbnailItems)
-        {
-            item.Dispose();
-        }
-
-        _selectionOrder.Clear();
-        _selectionAnchor = null;
-        ImagePreview?.Dispose();
-        ImagePreview = null;
     }
 
     private void RestoreWindowBounds()
@@ -2735,14 +1524,5 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
 
-    private static MainMenuEntry Item(string header, string icon, Action execute, bool visible = true,
-        KeyGesture? inputGesture = null) =>
-        new(header, icon, execute, isVisible: visible, inputGesture: inputGesture);
-
-    private static MainMenuEntry Item(string header, string icon, Func<Task> execute, bool visible = true,
-        KeyGesture? inputGesture = null) =>
-        new(header, icon, execute, isVisible: visible, inputGesture: inputGesture);
-
-    private static MainMenuEntry Submenu(string header, string icon, Func<IReadOnlyList<MainMenuEntry>> children, bool visible = true) =>
-        new(header, icon, createChildren: children, isVisible: visible);
+    #endregion Window
 }

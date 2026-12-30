@@ -35,12 +35,11 @@ using System.Linq;
 namespace ShareX;
 
 /// <summary>
-/// A non-interactive copy of part of the main window sidebar, one of its menus or the tools menu (picked by
-/// <see cref="Area"/>), drawn with the same style classes as the real ones so spacing changes show up as they are made.
+/// A non-interactive copy of a main window menu or the tools menu (picked by <see cref="Area"/>), drawn with the
+/// same style classes as the real ones so spacing changes show up as they are made.
 /// </summary>
 internal sealed class SpacingPreview : UserControl
 {
-    private const int SidebarSectionCount = 6;
     private const int MenuEntryCount = 7;
 
     public static readonly StyledProperty<SpacingArea> AreaProperty =
@@ -59,8 +58,7 @@ internal sealed class SpacingPreview : UserControl
         IsHitTestVisible = false;
         Focusable = false;
 
-        MainMenuBuilder builder = new();
-        IReadOnlyList<MainNavigationSection> sections = builder.BuildNavigation().SelectMany(x => x).Where(x => x.IsVisible).ToArray();
+        IReadOnlyList<MainMenuEntry> entries = new MainMenuBuilder().BuildMoreMenu().Where(x => x.IsVisible).ToArray();
 
         // All parts share one cell and only the selected one is visible, so the preview is as tall as that part.
         Panel layout = new()
@@ -68,18 +66,14 @@ internal sealed class SpacingPreview : UserControl
             HorizontalAlignment = HorizontalAlignment.Left
         };
 
-        _parts[SpacingArea.Sidebar] = CreateSidebar(sections);
-
-        MainNavigationSection? menuSection = sections.FirstOrDefault(x => x.CreateChildren != null && x.CreateCategories == null);
-        if (menuSection?.CreateChildren != null)
+        if (entries.FirstOrDefault(x => x.CreateChildren != null)?.CreateChildren is { } createMenu)
         {
-            _parts[SpacingArea.Menus] = CreateMenu(menuSection.CreateChildren());
+            _parts[SpacingArea.Menus] = CreateMenu(createMenu());
         }
 
-        MainNavigationSection? toolSection = sections.FirstOrDefault(x => x.CreateCategories != null);
-        if (toolSection?.CreateCategories != null)
+        if (entries.FirstOrDefault(x => x.CreateCategories != null)?.CreateCategories is { } createCategories)
         {
-            _parts[SpacingArea.ToolMenus] = CreateToolMenu(toolSection.CreateCategories());
+            _parts[SpacingArea.ToolMenus] = CreateToolMenu(createCategories());
         }
 
         foreach (Control part in _parts.Values)
@@ -109,45 +103,6 @@ internal sealed class SpacingPreview : UserControl
         }
     }
 
-    private static Control CreateSidebar(IReadOnlyList<MainNavigationSection> sections)
-    {
-        StackPanel panel = new()
-        {
-            Spacing = 0,
-            HorizontalAlignment = HorizontalAlignment.Stretch
-        };
-        panel.Bind(MarginProperty, panel.GetResourceObservable("ShareX.Density.Nav.PanelMargin"));
-
-        int index = 0;
-        foreach (MainNavigationSection section in sections.Take(SidebarSectionCount))
-        {
-            // Same separator position as the real sidebar.
-            if (index == 4)
-            {
-                panel.Children.Add(new Separator { Margin = new Thickness(5, 2) });
-            }
-
-            panel.Children.Add(new Button
-            {
-                Classes = { "nav-button" },
-                Content = MainWindow.CreateNavigationContent(section),
-                Focusable = false
-            });
-            index++;
-        }
-
-        Border sidebar = new()
-        {
-            Child = panel,
-            BorderThickness = new Thickness(0, 0, 1, 0),
-            VerticalAlignment = VerticalAlignment.Top
-        };
-        sidebar.Bind(MinWidthProperty, sidebar.GetResourceObservable("ShareX.Density.Nav.MinWidth"));
-        sidebar.Bind(Border.BackgroundProperty, sidebar.GetResourceObservable("ShareX.Brush.Background.Toolbar"));
-        sidebar.Bind(Border.BorderBrushProperty, sidebar.GetResourceObservable("ShareX.Brush.Border"));
-        return sidebar;
-    }
-
     private static Control CreateMenu(IReadOnlyList<MainMenuEntry> entries)
     {
         ContextMenu menu = new()
@@ -174,7 +129,7 @@ internal sealed class SpacingPreview : UserControl
 
             if (!string.IsNullOrEmpty(entry.Icon))
             {
-                item.Icon = MainWindow.CreateAccentMenuIcon(entry.Icon, 16);
+                item.Icon = MainMenuPresenter.CreateAccentMenuIcon(entry.Icon, 16);
             }
 
             // An empty placeholder child draws the submenu arrow without building the real submenu.
@@ -203,7 +158,7 @@ internal sealed class SpacingPreview : UserControl
             Orientation = Orientation.Vertical,
             HorizontalAlignment = HorizontalAlignment.Stretch
         };
-        MainWindow.PopulateGridMenuCategories(content, preview, isEditing: false, execute: _ => { });
+        MainMenuPresenter.PopulateGridMenuCategories(content, preview, isEditing: false, execute: _ => { });
 
         FlyoutPresenter presenter = new()
         {

@@ -221,11 +221,7 @@ namespace ShareX.AvaloniaUI.Theming
 
         private static bool TryGetSpacingArea(string key, out SpacingArea area)
         {
-            if (key.StartsWith("ShareX.Density.Nav.", StringComparison.Ordinal))
-            {
-                area = SpacingArea.Sidebar;
-            }
-            else if (key.StartsWith("ShareX.Density.Menu.", StringComparison.Ordinal) ||
+            if (key.StartsWith("ShareX.Density.Menu.", StringComparison.Ordinal) ||
                 key is "MenuFlyoutPresenterThemePadding" or "MenuIconPresenterMargin")
             {
                 area = SpacingArea.Menus;

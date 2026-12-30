@@ -79,7 +79,9 @@ function Get-SxButtons($Process) {
     $cond = New-Object System.Windows.Automation.AndCondition(
         (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, $Process.Id)),
         (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
-    [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    # A window that opens or closes during the search can make UI Automation fail. The callers wait and search again.
+    try { [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond) }
+    catch [System.Runtime.InteropServices.COMException] { @() }
 }
 
 function Wait-SxButton($Process, [string]$Name, [int]$TimeoutSec = 20) {
@@ -100,9 +102,9 @@ function Wait-SxLog([string]$Pattern, [int]$TimeoutSec = 30) {
     $false
 }
 
-# Opens Settings from the main window sidebar and selects a page, for example 'Shortcuts'. Start the app without -silent, so the main window shows.
+# Opens Settings from the library toolbar of the main window and selects a page, for example 'Shortcuts'. Start the app without -silent, so the main window shows.
 function Open-SxSettings($Process, [string]$Page = 'General') {
-    $nav = Wait-SxButton $Process 'Settings...' 30
+    $nav = Wait-SxButton $Process 'Settings' 30
     if (-not $nav) { throw 'Settings button not found in the main window' }
     Invoke-SxButton $nav
     $win = $null

@@ -150,7 +150,7 @@ public partial class ActionsToolbarWindow : Window
             MenuItem item = new()
             {
                 Header = entry.Header,
-                Icon = MainWindow.CreateAccentMenuIcon(entry.Icon, 16),
+                Icon = MainMenuPresenter.CreateAccentMenuIcon(entry.Icon, 16),
                 IsEnabled = entry.IsEnabled
             };
             ToolTip.SetTip(item, entry.ToolTip);

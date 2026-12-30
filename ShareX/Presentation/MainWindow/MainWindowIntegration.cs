@@ -39,15 +39,20 @@ public static class MainWindowIntegration
 {
     private static MainWindow? _window;
     private static ITrayIconService? _trayIconService;
+    private static MainMenuPresenter? _menuPresenter;
     private static bool _isVisible;
     private static bool _isTemporarilyHidden;
+    private static bool _warmUpScheduled;
+    private static bool _isClosed;
 
-    public static bool IsInitialized => _window != null;
+    public static bool IsInitialized => _menuPresenter != null;
     public static bool IsVisible => _isVisible;
     public static bool IsTemporarilyHidden => _isTemporarilyHidden;
     internal static IntPtr WindowHandle => _window?.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
     internal static MainWindow? Instance => _window;
     internal static ITrayIconService TrayIconService => _trayIconService ??
+        throw new InvalidOperationException("The main window integration is not initialized.");
+    internal static MainMenuPresenter MenuPresenter => _menuPresenter ??
         throw new InvalidOperationException("The main window integration is not initialized.");
 
     internal static void Prepare(ITrayIconService trayIconService)
@@ -56,7 +61,7 @@ public static class MainWindowIntegration
         {
             if (_trayIconService != null) _trayIconService.RightButtonUp -= ActivateWelcome;
             _trayIconService = trayIconService;
-            if (_window == null) _trayIconService.RightButtonUp += ActivateWelcome;
+            if (_menuPresenter == null) _trayIconService.RightButtonUp += ActivateWelcome;
         });
     }
 
@@ -70,48 +75,116 @@ public static class MainWindowIntegration
         RunOnUiThread(() =>
         {
             if (ApplicationLifecycle.IsClosing) return;
-            if (_window == null)
+            _isClosed = false;
+
+            if (_menuPresenter == null)
             {
                 if (_trayIconService != null) _trayIconService.RightButtonUp -= ActivateWelcome;
                 _trayIconService = trayIconService;
-                MainWindow window = new MainWindow(trayIconService);
-                _window = window;
+                _menuPresenter = new MainMenuPresenter(trayIconService);
+            }
 
-                if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
-                {
-                    desktop.MainWindow = window;
-                }
-
-                window.Closed += (_, _) =>
-                {
-                    if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime &&
-                        ReferenceEquals(lifetime.MainWindow, window))
-                    {
-                        lifetime.MainWindow = null;
-                    }
-
-                    _window = null;
-                    _isVisible = false;
-                };
+            if (!_warmUpScheduled)
+            {
+                _warmUpScheduled = true;
+                DispatcherTimer.RunOnce(() => Dispatcher.UIThread.Post(WarmUpRegionCapture, DispatcherPriority.ApplicationIdle),
+                    TimeSpan.FromSeconds(2));
             }
 
             if (show)
             {
-                _window.ShowAndActivate();
+                MainWindow window = EnsureWindow();
+                window.ShowAndActivate();
                 _isVisible = true;
             }
         });
+    }
+
+    private static MainWindow EnsureWindow()
+    {
+        if (_window != null)
+        {
+            return _window;
+        }
+
+        ITrayIconService trayIconService = TrayIconService;
+        MainMenuPresenter menuPresenter = MenuPresenter;
+        MainWindow window = new MainWindow(trayIconService, menuPresenter);
+        _window = window;
+
+        if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        {
+            desktop.MainWindow = window;
+        }
+
+        window.Closed += (_, _) =>
+        {
+            if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime lifetime &&
+                ReferenceEquals(lifetime.MainWindow, window))
+            {
+                lifetime.MainWindow = null;
+            }
+
+            _window = null;
+            _isVisible = false;
+
+            if (_isClosed && _menuPresenter != null)
+            {
+                _menuPresenter.Dispose();
+                _menuPresenter = null;
+            }
+        };
+
+        return window;
+    }
+
+    // The first region capture after startup used to open several hundred ms slower than later ones because of
+    // JIT, XAML loading, templates, icons and font enumeration. Pay that once while the app is idle instead.
+    private static void WarmUpRegionCapture()
+    {
+        if (_isClosed)
+        {
+            return;
+        }
+
+        long start = System.Diagnostics.Stopwatch.GetTimestamp();
+
+        try
+        {
+            // Only the screen list: a warm-up screenshot is silent on Windows, but goes through the screenshot portal on GNOME
+            // and KDE and runs screencapture on macOS.
+            CaptureHelpers.GetScreenBounds();
+        }
+        catch (Exception e)
+        {
+            DebugHelper.WriteException(e, "Screen capture warm-up failed.");
+        }
+
+        ScreenCaptureLib.Presentation.RegionCapture.RegionCaptureIntegration.WarmUp();
+
+        DebugHelper.WriteLine($"Region capture warm-up: {System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms");
     }
 
     public static void Activate()
     {
         RunOnUiThread(() =>
         {
-            if (ApplicationLifecycle.IsClosing) return;
+            if (ApplicationLifecycle.IsClosing || _isClosed) return;
             _isTemporarilyHidden = false;
-            if (_window == null) StartScreenWindow.ActivateCurrent();
-            _window?.ShowAndActivate();
-            _isVisible = _window?.IsVisible == true;
+
+            if (_menuPresenter == null)
+            {
+                StartScreenWindow.ActivateCurrent();
+                return;
+            }
+
+            bool firstOpen = _window == null;
+            MainWindow window = EnsureWindow();
+            window.ShowAndActivate();
+            _isVisible = window.IsVisible;
+
+            // After a silent start, the icon pack prompt waits for the first opened main window.
+            if (firstOpen) IconPackPromptWindow.ShowOnceWithMainWindow();
         });
     }
 
@@ -134,9 +207,20 @@ public static class MainWindowIntegration
     {
         RunOnUiThread(() =>
         {
+            _isClosed = true;
             if (_trayIconService != null) _trayIconService.RightButtonUp -= ActivateWelcome;
             StartScreenWindow.CloseCurrent();
-            _window?.CloseFromHost();
+
+            if (_window != null)
+            {
+                _window.CloseFromHost();
+            }
+            else if (_menuPresenter != null)
+            {
+                _menuPresenter.Dispose();
+                _menuPresenter = null;
+            }
+
             _isVisible = false;
             _isTemporarilyHidden = false;
         });
@@ -155,9 +239,12 @@ public static class MainWindowIntegration
 
     public static void SetTrayIcon(byte[] iconBytes) => RunOnUiThread(() => _trayIconService?.SetIcon(iconBytes));
 
-    public static void ShowTrayMenu() => RunOnUiThread(() => _window?.ShowTrayMenu());
+    public static void ShowTrayMenu() => RunOnUiThread(() => _menuPresenter?.ShowTrayMenu());
 
     public static void RefreshMenus() => RunOnUiThread(() => _window?.RefreshMenus());
+
+    // A backup import or export reconnects History, so the library reads the new database.
+    public static void ReloadLibrary() => RunOnUiThread(() => _window?.ReloadLibrary());
 
     public static void RefreshCaptureFile(string filePath) => RunOnUiThread(() => _window?.RefreshCaptureFile(filePath));
 

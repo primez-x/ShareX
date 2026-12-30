@@ -53,7 +53,7 @@ public partial class ImageHistoryWindow : Window
     private readonly HistoryManagerSQLite _historyManager;
     private readonly ImageHistorySettings _settings;
     private readonly HistoryWindowServices _services;
-    private readonly ImageHistoryThumbnailLoader _thumbnailLoader = new();
+    private readonly ThumbnailLoader _thumbnailLoader = new();
     private readonly DispatcherTimer _filterTimer;
     private readonly ObservableCollection<ImageHistoryRow> _rows = [];
     private readonly List<ImageHistoryEntry> _loadedEntries = [];

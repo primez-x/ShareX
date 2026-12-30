@@ -23,25 +23,28 @@
 
 #endregion License Information (GPL v3)
 
-using Avalonia.Automation.Peers;
-using Avalonia.Controls;
+#nullable enable
+
 using System;
+using System.Collections.Generic;
 
-namespace ShareX;
+namespace ShareX.HistoryLib;
 
-/// <summary>A task row or thumbnail that screen readers announce as a list item with its file name.</summary>
-public class TaskTile : Border
+public enum HistoryChangeKind
 {
-    protected override Type StyleKeyOverride => typeof(Border);
+    Added,
+    Edited,
+    Deleted
+}
 
-    protected override AutomationPeer OnCreateAutomationPeer() => new TaskTileAutomationPeer(this);
-
-    private sealed class TaskTileAutomationPeer(TaskTile owner) : ControlAutomationPeer(owner)
+public sealed class HistoryChangedEventArgs : EventArgs
+{
+    public HistoryChangedEventArgs(HistoryChangeKind kind, IReadOnlyList<HistoryItem> items)
     {
-        protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
-
-        protected override bool IsContentElementCore() => true;
-
-        protected override bool IsControlElementCore() => true;
+        Kind = kind;
+        Items = items;
     }
+
+    public HistoryChangeKind Kind { get; }
+    public IReadOnlyList<HistoryItem> Items { get; }
 }

@@ -28,6 +28,7 @@ using Newtonsoft.Json;
 using ShareX.HelpersLib;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -35,6 +36,12 @@ namespace ShareX.HistoryLib
 {
     public class HistoryManagerSQLite : HistoryManager, IDisposable
     {
+        /// <summary>
+        /// Raised after items are appended, edited or deleted, on the thread that changed the history.
+        /// The event is static, so subscribers keep working when the history database reconnects.
+        /// </summary>
+        public static event EventHandler<HistoryChangedEventArgs> HistoryChanged;
+
         private SqliteConnection connection;
         // One connection serves the history window, uploads finishing in the background and shutdown; SQLite connections are not
         // thread safe, and closing one during another thread's transaction failed with "cannot rollback - no transaction is active".
@@ -109,9 +116,64 @@ CREATE TABLE IF NOT EXISTS History (
 
         private List<HistoryItem> LoadCore()
         {
+            using (SqliteCommand cmd = new SqliteCommand("SELECT * FROM History;", EnsureConnection()))
+            {
+                return ReadItems(cmd);
+            }
+        }
+
+        /// <summary>
+        /// Returns up to <paramref name="count"/> items that have a file path, newest first (highest Id first).
+        /// To get the next page, pass the Id of the last returned item as <paramref name="beforeId"/>. Pass 0 for the first page.
+        /// <paramref name="search"/> matches the file name, the file path or the tags, which hold the text recognized in a capture.
+        /// SQLite LIKE ignores case for ASCII letters only. Returns no items after the database closed.
+        /// </summary>
+        public List<HistoryItem> GetFileHistoryPage(long beforeId, int count, string search)
+        {
+            lock (connectionLock)
+            {
+                return disposed ? new List<HistoryItem>() : GetFileHistoryPageCore(beforeId, count, search);
+            }
+        }
+
+        private List<HistoryItem> GetFileHistoryPageCore(long beforeId, int count, string search)
+        {
+            using (SqliteCommand cmd = EnsureConnection().CreateCommand())
+            {
+                bool hasSearch = !string.IsNullOrEmpty(search);
+                string idClause = beforeId > 0 ? "AND Id < @BeforeId" : "";
+                string searchClause = hasSearch
+                    ? "AND (FileName LIKE @Pattern ESCAPE '!' OR FilePath LIKE @Pattern ESCAPE '!' OR Tags LIKE @Pattern ESCAPE '!')"
+                    : "";
+                cmd.CommandText = $@"
+SELECT * FROM History
+WHERE FilePath IS NOT NULL AND FilePath <> ''
+{idClause}
+{searchClause}
+ORDER BY Id DESC
+LIMIT @Count;";
+                if (beforeId > 0)
+                {
+                    cmd.Parameters.AddWithValue("@BeforeId", beforeId);
+                }
+                if (hasSearch)
+                {
+                    cmd.Parameters.AddWithValue("@Pattern", "%" + EscapeLikePattern(search) + "%");
+                }
+                cmd.Parameters.AddWithValue("@Count", count);
+                return ReadItems(cmd);
+            }
+        }
+
+        private static string EscapeLikePattern(string text)
+        {
+            return text.Replace("!", "!!").Replace("%", "!%").Replace("_", "!_");
+        }
+
+        private static List<HistoryItem> ReadItems(SqliteCommand cmd)
+        {
             List<HistoryItem> items = new List<HistoryItem>();
 
-            using (SqliteCommand cmd = new SqliteCommand("SELECT * FROM History;", EnsureConnection()))
             using (SqliteDataReader reader = cmd.ExecuteReader())
             {
                 int id = reader.GetOrdinal("Id");
@@ -154,14 +216,24 @@ CREATE TABLE IF NOT EXISTS History (
 
         protected override bool Append(string dbPath, IEnumerable<HistoryItem> historyItems)
         {
+            HistoryItem[] items = historyItems.ToArray();
+
             lock (connectionLock)
             {
                 // A write that arrives after shutdown is reported as not saved instead of failing on a closed connection.
-                return !disposed && AppendCore(historyItems);
+                if (disposed)
+                {
+                    return false;
+                }
+
+                AppendCore(items);
             }
+
+            OnHistoryChanged(HistoryChangeKind.Added, items);
+            return true;
         }
 
-        private bool AppendCore(IEnumerable<HistoryItem> historyItems)
+        private void AppendCore(IEnumerable<HistoryItem> historyItems)
         {
             SqliteConnection connection = EnsureConnection();
 
@@ -192,19 +264,29 @@ SELECT last_insert_rowid();";
 
                 transaction.Commit();
             }
+        }
 
-            return true;
+        private void OnHistoryChanged(HistoryChangeKind kind, IReadOnlyList<HistoryItem> items)
+        {
+            if (items.Count > 0)
+            {
+                HistoryChanged?.Invoke(this, new HistoryChangedEventArgs(kind, items));
+            }
         }
 
         public void Edit(HistoryItem item)
         {
             lock (connectionLock)
             {
-                if (!disposed)
+                if (disposed)
                 {
-                    EditCore(item);
+                    return;
                 }
+
+                EditCore(item);
             }
+
+            OnHistoryChanged(HistoryChangeKind.Edited, new[] { item });
         }
 
         private void EditCore(HistoryItem item)
@@ -246,37 +328,43 @@ WHERE Id = @Id;";
 
         public void Delete(params HistoryItem[] items)
         {
+            if (items == null || items.Length == 0)
+            {
+                return;
+            }
+
             lock (connectionLock)
             {
-                if (!disposed)
+                if (disposed)
                 {
-                    DeleteCore(items);
+                    return;
                 }
+
+                DeleteCore(items);
             }
+
+            OnHistoryChanged(HistoryChangeKind.Deleted, items);
         }
 
         private void DeleteCore(HistoryItem[] items)
         {
-            if (items != null && items.Length > 0)
+            SqliteConnection connection = EnsureConnection();
+
+            using (SqliteTransaction transaction = connection.BeginTransaction())
+            using (SqliteCommand cmd = connection.CreateCommand())
             {
-                SqliteConnection connection = EnsureConnection();
+                cmd.CommandText = "DELETE FROM History WHERE Id = @Id;";
+                SqliteParameter idParam = cmd.CreateParameter();
+                idParam.ParameterName = "@Id";
+                cmd.Parameters.Add(idParam);
 
-                using (SqliteTransaction transaction = connection.BeginTransaction())
-                using (SqliteCommand cmd = connection.CreateCommand())
+                foreach (HistoryItem item in items)
                 {
-                    cmd.CommandText = "DELETE FROM History WHERE Id = @Id;";
-                    SqliteParameter idParam = cmd.CreateParameter();
-                    idParam.ParameterName = "@Id";
-                    cmd.Parameters.Add(idParam);
-
-                    foreach (HistoryItem item in items)
-                    {
-                        idParam.Value = item.Id;
-                        cmd.ExecuteNonQuery();
-                    }
-
-                    transaction.Commit();
+                    idParam.Value = item.Id;
+                    cmd.ExecuteNonQuery();
                 }
+
+                transaction.Commit();
             }
         }
 

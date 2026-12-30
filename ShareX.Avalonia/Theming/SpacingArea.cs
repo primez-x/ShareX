@@ -28,7 +28,6 @@ namespace ShareX.AvaloniaUI.Theming;
 /// <summary>Parts of the interface whose spacing can be adjusted separately.</summary>
 public enum SpacingArea
 {
-    Sidebar,
     Menus,
     ToolMenus,
     SettingsWindows

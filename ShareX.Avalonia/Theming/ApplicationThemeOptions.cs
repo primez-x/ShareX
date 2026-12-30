@@ -103,16 +103,9 @@ public sealed class ApplicationThemeOptions : INotifyPropertyChanged
     public const int DefaultSpacing = 100;
     public const int MaximumSpacing = 200;
 
-    private int? _sidebarSpacing;
     private int? _menuSpacing;
     private int? _toolMenuSpacing;
     private int? _settingsSpacing;
-
-    public int? SidebarSpacing
-    {
-        get => _sidebarSpacing;
-        set => SetField(ref _sidebarSpacing, ClampSpacing(value));
-    }
 
     public int? MenuSpacing
     {
@@ -136,7 +129,6 @@ public sealed class ApplicationThemeOptions : INotifyPropertyChanged
     {
         int? spacing = area switch
         {
-            SpacingArea.Sidebar => SidebarSpacing,
             SpacingArea.Menus => MenuSpacing,
             SpacingArea.ToolMenus => ToolMenuSpacing,
             SpacingArea.SettingsWindows => SettingsSpacing,
@@ -150,9 +142,6 @@ public sealed class ApplicationThemeOptions : INotifyPropertyChanged
     {
         switch (area)
         {
-            case SpacingArea.Sidebar:
-                SidebarSpacing = spacing;
-                break;
             case SpacingArea.Menus:
                 MenuSpacing = spacing;
                 break;
@@ -175,7 +164,7 @@ public sealed class ApplicationThemeOptions : INotifyPropertyChanged
     }
 
     public static bool IsSpacingProperty(string? propertyName) => propertyName is
-        nameof(CompactMode) or nameof(SidebarSpacing) or nameof(MenuSpacing) or nameof(ToolMenuSpacing) or nameof(SettingsSpacing);
+        nameof(CompactMode) or nameof(MenuSpacing) or nameof(ToolMenuSpacing) or nameof(SettingsSpacing);
 
     private static int? ClampSpacing(int? spacing) =>
         spacing.HasValue ? Math.Clamp(spacing.Value, CompactSpacing, MaximumSpacing) : null;

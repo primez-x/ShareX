@@ -65,9 +65,9 @@ namespace ShareX
 {
     public static class TaskHelpers
     {
-        public static async Task ExecuteJob(HotkeyType job, string filePath = null)
+        public static async Task ExecuteJob(HotkeyType job, string filePath = null, bool autoHideMainWindow = false)
         {
-            await ExecuteJob(ApplicationState.DefaultTaskSettings, job, filePath);
+            await ExecuteJob(ApplicationState.DefaultTaskSettings, job, filePath, autoHideMainWindow);
         }
 
         public static async Task ExecuteJob(TaskSettings taskSettings)
@@ -75,7 +75,8 @@ namespace ShareX
             await ExecuteJob(taskSettings, taskSettings.Job);
         }
 
-        public static async Task ExecuteJob(TaskSettings taskSettings, HotkeyType job, string filePath = null)
+        /// <param name="autoHideMainWindow">Hides the main window while a screen capture runs, so the capture does not show the main window.</param>
+        public static async Task ExecuteJob(TaskSettings taskSettings, HotkeyType job, string filePath = null, bool autoHideMainWindow = false)
         {
             if (job == HotkeyType.None) return;
 
@@ -131,28 +132,28 @@ namespace ShareX
                     break;
                 // Screen capture
                 case HotkeyType.PrintScreen:
-                    new CaptureFullscreen().Capture(safeTaskSettings);
+                    new CaptureFullscreen().Capture(safeTaskSettings, autoHideMainWindow);
                     break;
                 case HotkeyType.ActiveWindow:
-                    new CaptureActiveWindow().Capture(safeTaskSettings);
+                    new CaptureActiveWindow().Capture(safeTaskSettings, autoHideMainWindow);
                     break;
                 case HotkeyType.ActiveMonitor:
-                    new CaptureActiveMonitor().Capture(safeTaskSettings);
+                    new CaptureActiveMonitor().Capture(safeTaskSettings, autoHideMainWindow);
                     break;
                 case HotkeyType.RectangleRegion:
-                    new CaptureRegion().Capture(safeTaskSettings);
+                    new CaptureRegion().Capture(safeTaskSettings, autoHideMainWindow);
                     break;
                 case HotkeyType.RectangleTransparent:
                     new CaptureRegionTransparent().Capture(safeTaskSettings);
                     break;
                 case HotkeyType.CustomRegion:
-                    new CaptureCustomRegion().Capture(safeTaskSettings);
+                    new CaptureCustomRegion().Capture(safeTaskSettings, autoHideMainWindow);
                     break;
                 case HotkeyType.CustomWindow:
-                    new CaptureCustomWindow().Capture(safeTaskSettings);
+                    new CaptureCustomWindow().Capture(safeTaskSettings, autoHideMainWindow);
                     break;
                 case HotkeyType.LastRegion:
-                    new CaptureLastRegion().Capture(safeTaskSettings);
+                    new CaptureLastRegion().Capture(safeTaskSettings, autoHideMainWindow);
                     break;
                 case HotkeyType.ScrollingCapture:
                     await OpenScrollingCapture(safeTaskSettings);
@@ -718,14 +719,18 @@ namespace ShareX
         /// Asks before deleting local files unless the user turned the confirmation off with "Don't remind me again"
         /// (it can be turned back on in Application settings).
         /// </summary>
-        public static bool ConfirmFileDelete()
+        public static bool ConfirmFileDelete(int fileCount = 1)
         {
             if (!ApplicationState.Settings.ShowFileDeleteConfirmation)
             {
                 return true;
             }
 
-            MessageBoxResult result = MessageBox.Show(Strings.MainForm_tsmiDeleteSelectedFile_Click_Do_you_really_want_to_delete_this_file_,
+            string message = fileCount == 1
+                ? Strings.MainForm_tsmiDeleteSelectedFile_Click_Do_you_really_want_to_delete_this_file_
+                : string.Format(Strings.FileDeleteConfirmation_DeleteFiles, fileCount);
+
+            MessageBoxResult result = MessageBox.Show(message,
                 "ShareX - " + Strings.MainForm_tsmiDeleteSelectedFile_Click_File_delete_confirmation,
                 MessageBoxButtons.YesNo, Strings.FileDeleteConfirmation_DontRemindAgain, out bool dontRemindAgain);
 
@@ -1493,10 +1498,11 @@ namespace ShareX
         /// Opens a saved capture in the editor. Done writes the edits back to the same file and copies the result.
         /// Close leaves the file unchanged. No new capture file is made.
         /// </summary>
-        public static void EditCaptureFile(string filePath, TaskSettings taskSettings = null)
+        public static void EditCaptureFile(string filePath, TaskSettings taskSettings = null, Bitmap inMemoryImage = null)
         {
             if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
             {
+                inMemoryImage?.Dispose();
                 MessageBox.Show(string.Format(Strings.TaskHelpers_FileDoesNotExist, filePath), "ShareX", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -1506,6 +1512,7 @@ namespace ShareX
             // The editor edits one frame, so a write back would drop the other frames. Edit a copy instead.
             if (IsAnimatedImageFile(filePath))
             {
+                inMemoryImage?.Dispose();
                 AnnotateImageFromFile(filePath, taskSettings);
                 return;
             }
@@ -1514,7 +1521,7 @@ namespace ShareX
 
             worker.DoWork += () =>
             {
-                using Bitmap bmp = SkiaImageHelpers.LoadImage(filePath);
+                using Bitmap bmp = inMemoryImage ?? SkiaImageHelpers.LoadImage(filePath);
                 if (bmp == null) return;
 
                 using Bitmap editedImage = AnnotateImage(bmp, filePath, taskSettings, true);
@@ -1522,10 +1529,15 @@ namespace ShareX
 
                 // Encode with the task's image settings (quality, bit depth), as the first save of the capture did.
                 bool saved;
+                byte[] preEncodedPng = null;
                 if (SkiaImageHelpers.TryGetImageFormat(filePath, out EImageFormat imageFormat))
                 {
                     using ImageData imageData = new ImageData { ImageStream = SaveImageAsStream(editedImage, imageFormat, taskSettings), ImageFormat = imageFormat };
                     saved = imageData.Write(filePath);
+                    if (imageFormat == EImageFormat.PNG && imageData.ImageStream is MemoryStream ms)
+                    {
+                        preEncodedPng = ms.ToArray();
+                    }
                 }
                 else
                 {
@@ -1540,7 +1552,7 @@ namespace ShareX
 
                 if (taskSettings.AfterCaptureJob.HasFlag(AfterCaptureTasks.CopyImageToClipboard))
                 {
-                    InvokeOnUiThread(() => ClipboardHelpers.CopyImage(editedImage, Path.GetFileName(filePath)));
+                    InvokeOnUiThread(() => ClipboardHelpers.CopyImage(editedImage, Path.GetFileName(filePath), preEncodedPng));
                     DebugHelper.WriteLine("Image copied to clipboard.");
                 }
             };
@@ -1696,13 +1708,21 @@ namespace ShareX
 
             if (skBitmapResult != null)
             {
-                using (skBitmapResult)
-                {
-                    bmpResult = skBitmapResult.Copy();
-                }
+                bmpResult = skBitmapResult;
             }
 
             return bmpResult;
+        }
+
+        /// <summary>
+        /// True when uploads are enabled and the destination has valid settings.
+        /// The editor and the capture library show Share only when this is true.
+        /// </summary>
+        public static bool IsShareAvailable(FileDestination destination)
+        {
+            UploadersConfig config = ApplicationState.UploadersConfigOrNull;
+            return !SystemOptions.DisableUpload && !ApplicationState.Settings.DisableUpload && config != null &&
+                UploadersConfigValidator.Validate(destination, config);
         }
 
         // Give the editor an independent copy of the captured pixels.
